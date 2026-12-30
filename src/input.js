@@ -1,7 +1,7 @@
 export class Input{
 constructor(){this.keys=new Set();this.edge=new Set();this.joy={x:0,y:0};this.touches=new Set();this.canvas=document.getElementById('scene');this.orbit=0;this.bind()}
 bind(){const listening=()=>!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName);
-window.addEventListener('keydown',e=>{if(!listening()||!document.getElementById('creator').classList.contains('hidden'))return;const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(!this.keys.has(k))this.edge.add(k);this.keys.add(k)});
+window.addEventListener('keydown',e=>{if(!listening())return;const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(!this.keys.has(k))this.edge.add(k);this.keys.add(k)});
 window.addEventListener('keyup',e=>this.keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>this.reset());document.addEventListener('visibilitychange',()=>{if(document.hidden)this.reset()});
 const j=document.getElementById('joystick'),knob=document.getElementById('knob');let pid=null;
 const update=e=>{const r=j.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,lim=r.width*.30,m=Math.max(lim,Math.hypot(dx,dy));this.joy={x:dx/m,y:dy/m};knob.style.transform='translate('+dx/m*lim+'px,'+dy/m*lim+'px)'};

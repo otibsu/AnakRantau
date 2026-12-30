@@ -25,7 +25,6 @@
             "hair":{".validate":"newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"},
             "body":{".validate":"newData.isNumber() && newData.val() >= 0.85 && newData.val() <= 1.2"},
             "shirt":{".validate":"newData.isString() && newData.val().matches(/^(teal|navy|cream|brick|black|orange|olive)$/)"},
-            "details":{".validate":"newData.isString() && newData.val().matches(/^([01][0-9][0-9]|200){4}[012]{7}$/)"},
             "updatedAt":{".validate":"newData.isNumber()"},
             "$other":{".validate":false}
           }

@@ -4,9 +4,6 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#172725"><meta name="description" content="ANAK RANTAU - petualangan merintis hidup di kota industri fiktif.">
 <title>ANAK RANTAU · Kota, kerja, juara</title><link rel="icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="src/style.css">
-<link rel="stylesheet" href="src/cinema.css">
-<link rel="preload" as="image" href="assets/rantau/senja.webp">
-<link rel="preload" as="font" type="font/woff" href="assets/rantau/BarlowCondensed_700Bold.woff" crossorigin>
 </head>
 <body>
 <div id="game"><canvas id="scene" aria-label="Dunia game 3D"></canvas><div id="vignette"></div>
@@ -21,51 +18,25 @@
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="mobile" class="hidden"><div id="joystick"><div id="knob"></div></div><div class="touch-actions"><button data-action="sprint" aria-label="Lari">↟</button><button data-action="attack" aria-label="Serang">A</button><button data-action="block" aria-label="Tahan">B</button><button data-action="interact" aria-label="Interaksi">E</button></div></div>
   <div id="desktopHelp" class="hidden">W A S D · bergerak <span>SHIFT · lari</span><span>E · interaksi</span><span>J · serang</span><span>K · tangkis</span> <span>ESC · menu</span></div>
-  <section id="start" class="screen landing" aria-label="Menu utama">
-    <img class="backdrop" src="assets/rantau/senja.webp" fetchpriority="high" alt="">
-    <div class="warmth" aria-hidden="true"></div>
-    <div class="coverTop">
-      <div class="journey"><svg viewBox="0 0 36 27" aria-hidden="true"><path d="M1 22h34M6 26h24M4 18a14 14 0 0 1 28 0M1 18h34M18 0v5M5 4l4 4m22-4-4 4M1 10l4 2m30-2-4 2"/></svg> KARAWANG <i></i> BEKASI</div>
-      <div class="coverTools">
-        <button id="guide" title="Cara bermain" aria-label="Cara bermain"><svg viewBox="0 0 24 24"><path d="M12 6C8 3 4 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-3-1-6-2-10 1v14"/></svg><span>Panduan</span></button>
-        <button id="coverAudio" title="Efek suara" aria-label="Efek suara" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="soundOn" d="M16 8q3 4 0 8m3-11q5 7 0 14"/><path class="soundOff" d="M16 10l5 5m0-5-5 5"/></svg></button>
-      </div>
-    </div>
-    <main class="keyart">
-      <h1>ANAK <em>RANTAU</em></h1>
-      <p>Satu tas. Kota baru. Nasib di tanganmu.</p>
-      <div class="playActions">
-        <button id="continueBtn" class="advance hidden"><span>Lanjutkan <small id="lastPlayer"></small></span><span aria-hidden="true">→</span></button>
-        <button id="startBtn" class="advance" disabled><span id="newLabel">Mulai perjalanan</span><span aria-hidden="true">→</span></button>
-      </div>
-    </main>
-    <footer class="signature"><span>13+</span><span>v0.2.0</span></footer>
+  <section id="start" class="screen intro">
+    <div class="intro-shade"></div><div class="brand"><span class="brand-mark">AR</span><span>ANAK RANTAU</span></div>
+    <main class="intro-content"><div class="kicker"><span class="status-dot"></span> KARAWANG — BEKASI FIKTIF</div><h1>ANAK<br><em>RANTAU.</em></h1><p>Mulai dari nol. Cari rezeki, bangun pertemanan, latih kemampuan, dan taklukkan arena kompetisi.</p><div class="start-actions"><button id="startBtn" class="btn primary large">Mulai perjalanan <b>→</b></button><button id="continueBtn" class="btn ghost large hidden">Lanjutkan</button></div><div class="intro-footer">OPEN WORLD 3D <i></i> SINGLE PLAYER <i></i> MULTIPLAYER</div></main>
+    <div class="bottom-brand">KOTA. KERJA. JUARA. <span>v0.1.0</span></div>
   </section>
-  <section id="creator" class="screen workshop hidden" aria-label="Studio karakter">
-    <aside id="builder">
-      <div class="makerHead">
-        <button class="studioIcon" id="creatorBack" aria-label="Kembali tanpa menyimpan" title="Kembali tanpa menyimpan"><svg viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button>
-        <h2 id="makerTitle">Buat karakter</h2>
-        <button class="studioIcon" id="randomize" title="Acak penampilan" aria-label="Acak penampilan"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3" d="M8 8h.1M12 12h.1M16 16h.1"/></svg></button>
-        <button class="studioIcon" id="restore" title="Pulihkan penampilan awal" aria-label="Pulihkan penampilan awal"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg></button>
-      </div>
-      <label class="nameField">Nama <input id="nameInput" placeholder="Nama panggilan" autocomplete="off" maxlength="22" spellcheck="false"></label>
-      <nav id="groups" aria-label="Bagian karakter"><button data-section="0">Wajah</button><button data-section="1">Rambut</button><button data-section="2">Busana</button><button data-section="3">Postur</button></nav>
-      <div id="choices"></div>
-      <div class="makerFoot"><button id="launchBtn" class="advance"><span id="submitLabel">Masuk ke kota</span><span aria-hidden="true">→</span></button></div>
-    </aside>
-    <div id="studioStage" data-light="0" data-view="0">
-      <div id="turn" aria-label="Seret untuk memutar model"></div>
-      <button id="lamps" title="Ganti pencahayaan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span id="lighting">Senja</span></button>
-      <button id="front" class="studioIcon" title="Hadap depan" aria-label="Hadap depan"><svg viewBox="0 0 24 24"><path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M12 7c-4 0-4 3-3 6 1 5 5 5 6 0 1-3 1-6-3-6z"/></svg></button>
-      <button id="turnLeft" class="studioIcon rot" title="Putar ke kiri" aria-label="Putar ke kiri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
-      <button id="turnRight" class="studioIcon rot" title="Putar ke kanan" aria-label="Putar ke kanan"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
-      <nav id="views" aria-label="Jarak kamera"><button data-frame="0">Wajah</button><button data-frame="1">Torso</button><button data-frame="2">Seluruh tubuh</button></nav>
-    </div>
+  <section id="creator" class="screen creator hidden">
+    <div class="creator-panel"><div class="topline"><button id="creatorBack" class="icon-btn" aria-label="Kembali">←</button><span>BUAT KARAKTER</span></div><h2>Awal perjalanan.</h2><label>Nama panggilan <input id="nameInput" maxlength="22" placeholder="Nama kamu" autocomplete="off"></label>
+      <label>Wajah <select id="faceInput"><option value="0">Oval</option><option value="1">Tegas</option><option value="2">Bulat</option></select></label>
+      <label>Warna kulit <select id="skinInput"><option value="0">Sawo matang</option><option value="1">Cerah</option><option value="2">Cokelat</option></select></label>
+      <label>Rambut <select id="hairInput"><option value="0">Cepak</option><option value="1">Klasik</option><option value="2">Ikal</option><option value="3">Gundul</option></select></label>
+      <label>Postur <input id="bodyInput" type="range" min="0.85" max="1.2" step="0.05" value="1"></label>
+      <label>Pakaian awal <select id="shirtInput"><option value="teal">Hijau gelap</option><option value="navy">Biru dongker</option><option value="cream">Krem</option></select></label>
+      <label>Aliran bela diri <select id="styleInput"><option>Silat</option><option>Karate</option><option>Boxing</option></select></label>
+      <p class="subtle">Karakter dapat diubah lagi melalui profil.</p><button id="launchBtn" class="btn primary large">Masuk ke kota <b>→</b></button>
+    </div><div class="creator-caption">PUTAR KARAKTER · <span>Pratinjau 3D</span></div>
   </section>
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card"><header><div><div id="modalEyebrow" class="eyebrow">ANAK RANTAU</div><h2 id="modalTitle"></h2></div><button id="modalClose" class="icon-btn" aria-label="Tutup">×</button></header><div id="modalBody"></div></div></div>
   <div id="pancoOverlay" class="panco hidden"><div class="panco-card"><span class="eyebrow">KOMPETISI WARGA</span><h2>Panco</h2><div class="versus"><strong id="pancoA">Kamu</strong><span>VS</span><strong id="pancoB">Lawan</strong></div><div class="panco-meter"><div id="pancoFill"></div><i></i></div><div id="pancoTime">15</div><small id="pancoHint"></small><div class="panco-keys"><button id="pancoLeft" class="btn primary">J · Dorong</button><button id="pancoRight" class="btn secondary hidden">L · Dorong</button></div></div></div>
-  <div id="fatal" class="fatal hidden">Game belum bisa dimuat. Pastikan berkas pembaruan sudah lengkap dan buka lagi halaman melalui HTTPS atau localhost.</div>
+  <div id="fatal" class="fatal hidden">Game membutuhkan browser dengan WebGL 2 aktif. Coba Chrome atau Edge yang mendukung akselerasi grafis.</div>
 </div>
-<script src="src/bootstrap.js"></script>
+<script type="module" src="src/main.js"></script>
 </body></html>

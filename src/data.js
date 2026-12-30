@@ -1,4 +1,4 @@
-export const VERSION='0.2.0';
+export const VERSION='0.1.0';
 export const SAVE_KEY='anak-rantau.profile.v1';
 export const COLORS={teal:'#264d48',navy:'#283a60',cream:'#c9bda2',brick:'#a84e38',black:'#292d30',orange:'#e68d35',olive:'#718050'};
 export const SKINS=['#a9714c','#d5aa84','#805137'];
@@ -17,12 +17,10 @@ export const STYLES={Silat:{damage:13,range:2.1,cooldown:.52},Karate:{damage:15,
 const cleanName=s=>String(s||'Perantau').trim().slice(0,22)||'Perantau';
 const finite=(x,d,min,max)=>Number.isFinite(Number(x))?Math.min(max,Math.max(min,Number(x))):d;
 export function initialProfile(name='Perantau',look={}){
-return {name:cleanName(name),face:0,skin:0,hair:1,jaw:0,eyes:0,nose:0,mouth:0,hairTint:0,hat:0,eyewear:0,print:0,cut:0,denim:0,shoes:0,body:1,shirt:'teal',style:'Silat',cash:2500,xp:0,fitness:1,inventory:['teal','navy','cream'],work:0,wins:0,races:0,training:0,panco:0,position:[8,11],...look};
+return {name:cleanName(name),face:0,skin:0,hair:0,body:1,shirt:'teal',style:'Silat',cash:2500,xp:0,fitness:1,inventory:['teal','navy','cream'],work:0,wins:0,races:0,training:0,panco:0,position:[8,11],...look};
 }
 export function normalize(p){
 const d=initialProfile(p?.name),v={...d,...p};v.name=cleanName(v.name);v.face=Math.round(finite(v.face,0,0,2));v.skin=Math.round(finite(v.skin,0,0,2));v.hair=Math.round(finite(v.hair,0,0,3));v.body=finite(v.body,1,.85,1.2);
-for(const k of ['jaw','eyes','nose','mouth'])v[k]=Math.round(finite(v[k],0,-100,100));
-for(const k of ['hairTint','hat','eyewear','print','cut','denim','shoes'])v[k]=Math.round(finite(v[k],0,0,2));
 v.inventory=[...new Set([...d.inventory,...(Array.isArray(v.inventory)?v.inventory:[])].filter(x=>Object.hasOwn(COLORS,x)))];v.shirt=v.inventory.includes(v.shirt)?v.shirt:'teal';v.style=Object.hasOwn(STYLES,v.style)?v.style:'Silat';
 for(const k of ['cash','xp','work','wins','races','training','panco'])v[k]=Math.floor(finite(v[k],d[k],0,1e8));
 v.fitness=finite(v.fitness,1,1,5);
@@ -33,15 +31,3 @@ export function saveProfile(p){try{localStorage.setItem(SAVE_KEY,JSON.stringify(
 export function level(p){return 1+Math.floor(p.xp/100)}
 export function rupiah(n){return Math.floor(n).toLocaleString('id-ID')}
 export function quest(p){if(!p.work)return ['Awal yang baru','Temui mandor di Kawasan Industri.','0/1 tugas kerja'];if(!p.training)return ['Latihan untuk berkembang','Kunjungi Sasana Rantau dan lakukan latihan.','0/1 latihan'];if(!p.wins)return ['Langkah menuju juara','Menangkan duel di Gelanggang Bela Diri.','0/1 kemenangan'];if(!p.races)return ['Kejar garis finis','Ikuti balap di Sirkuit Sepeda.','0/1 balapan'];if(!p.panco)return ['Kuatkan mental','Menangkan pertandingan di Warung Panco.','0/1 kemenangan'];return ['Merintis masa depan','Tingkatkan level, koleksi pakaian, dan jelajahi kota.','Perjalanan bebas']}
-
-// Satu kolom tambahan dan opsional untuk klien ruang yang sudah mendukung v0.2.
-const faceKeys=['jaw','eyes','nose','mouth'];
-const outfitKeys=['hairTint','hat','eyewear','print','cut','denim','shoes'];
-export function packLook(p){
-  const v=normalize(p);
-  return faceKeys.map(k=>String(100+v[k]).padStart(3,'0')).join('')+outfitKeys.map(k=>v[k]).join('')
-}
-export function unpackLook(s){
-  if(typeof s!=='string'||!/^([01][0-9][0-9]|200){4}[012]{7}$/.test(s))return {};
-  return Object.fromEntries([...faceKeys,...outfitKeys].map((k,i)=>[k,i<4?Number(s.slice(i*3,i*3+3))-100:Number(s[8+i])]))
-}

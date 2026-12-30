@@ -1,13 +1,11 @@
 # ANAK RANTAU — Kota, Kerja, Juara
-**v0.2.0 · Studio karakter dan kota senja** | 29 Desember 2026
+**v0.1.0 · Fondasi game web 3D** | 29 Desember 2026
 
 Game orisinal bertema perjalanan seorang perantau di wilayah industri fiktif Karawang Baru dan Bekasi Raya. Target remaja 13+, tanpa darah/gore dan tanpa transaksi uang asli.
 
-**Memasang patch dari 0.1.0** — Ikuti [panduan pembaruan](docs/PATCH-v0.2.0.md). Arsip patch memerlukan folder proyek lama.
- 
 ## Apa yang ada pada versi ini?
 - Kota mini 3D dengan tujuh titik interaksi, jalan, bangunan, pohon, papan lokasi, NPC berjalan, dan minimap.
-- Pembuatan karakter 3D: nama, bentuk wajah, warna kulit, rambut, postur, pakaian dan gaya bela diri. Studio memiliki kamera putar, tiga cahaya, empat penggeser wajah, aksesori, motif kain dan peragaan bela diri.
+- Pembuatan karakter 3D: nama, bentuk wajah, warna kulit, rambut, postur, pakaian dan gaya bela diri. Pilihan visual masih berupa model prosedural/low-poly, **bukan karakter fotorealistik**.
 - Mode jelajah, kegiatan kerja dan latihan, uang virtual, EXP, level, toko pakaian, inventaris, progres misi dan autosave lokal.
 - Duel melawan AI (Silat, Karate, Boxing), dan duel dua pemain lokal melalui keyboard.
 - Balap sepeda 3D melawan tiga pembalap AI, delapan checkpoint satu putaran.
@@ -16,9 +14,9 @@ Game orisinal bertema perjalanan seorang perantau di wilayah industri fiktif Kar
 - PWA dan aset Three.js lokal. Offline setelah kunjungan pertama dan cache berhasil.
 - Integrasi Firebase opsional: autentikasi anonim, room kota, sinkronisasi avatar/posisi, dan cadangan/pulih profil manual.
 
-**Tahap pengembangan** — Prototipe. Ekonomi dan pertandingan lokal bersifat client-side. Room online belum mengotorisasi pertandingan PvP, balap, hadiah, peringkat atau anti-cheat. Firebase belum terhubung ke proyek nyata dan belum diuji integrasinya. 
+**Status:** prototype fondasi, bukan game rilis final. Ekonomi dan pertandingan lokal bersifat client-side. Room online belum mengotorisasi pertandingan PvP, balap, hadiah, peringkat atau anti-cheat. Firebase belum terhubung ke proyek nyata dan belum diuji integrasinya. 
 ## Jalankan di PC
-1. Gabungkan patch dengan proyek 0.1.0 terlebih dahulu. Buka terminal di folder proyek gabungan.
+1. Ekstrak ZIP ke satu folder. Buka terminal/Command Prompt pada folder hasil ekstrak.
 2. Pasang Node.js jika belum ada. Jalankan:
    ```sh
    npm start
@@ -74,13 +72,13 @@ tests/                       unit dan smoke test browser
 docs/                        desain game, Firebase, QA
 ```
 
-## Batas versi 0.2.0
+## Batas versi 0.1.0
 - Semua lokasi, NPC dan aset grafis merupakan rancangan original; dunia mini masih geometri prosedural dan bukan replika lokasi nyata.
 - Belum memakai model GLB realistis, motion capture, Rapier, kendaraan jalan raya, interior lengkap, atau simulasi kerja mendalam.
 - Panco berupa adu ketuk dengan pose 3D sederhana, bukan simulasi fisika lengan.
 - Duel belum memiliki combo lanjutan, banyak gaya, ragdoll, atau hitbox tulang. Posisi dan jarak menentukan hit.
 - Belum ada futsal (diprioritaskan kemudian jika dibutuhkan).
 - Belum ada server pertandingan otoritatif, matchmaking, leaderboard global, co-op quest, atau sinkronisasi hasil kompetisi. Room online terbatas pada jelajah; Firebase adalah konfigurasi opsional.
-- Editor, menu, kota dan duel sudah diperiksa di browser dengan renderer CPU. WebGL 2, integrasi Firebase dan instalasi PWA memerlukan uji lanjut di perangkat tujuan.
+- Rendering WebGL2, performa GPU HP dan instalasi PWA harus diuji di perangkat sebenarnya; browser otomatis di lingkungan produksi file ini tidak dapat dijalankan karena executable Chromium tidak tersedia.
 
 Lihat `docs/GAME-DESIGN.md`, `docs/FIREBASE.md`, dan `docs/QA.md`.

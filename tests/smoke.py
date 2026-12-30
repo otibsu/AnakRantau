@@ -8,10 +8,9 @@ with sync_playwright() as p:
  page=ctx.new_page();errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
  page.goto('http://localhost:8080/',wait_until='domcontentloaded');page.wait_for_function('window.__AR_GAME__ !== undefined',timeout=60000);page.wait_for_timeout(700)
  page.screenshot(path=str(out/'intro.png'))
- page.locator('#startBtn').click();page.locator('#nameInput').fill('Rantau Test');page.get_by_role('button',name='Rambut',exact=True).click();page.get_by_role('button',name='Ikal',exact=True).click();page.get_by_role('button',name='Bulat',exact=True).click();page.get_by_role('button',name='Busana',exact=True).click();page.get_by_role('button',name='Kawung',exact=True).click();page.wait_for_timeout(600);page.screenshot(path=str(out/'creator.png'))
+ page.locator('#startBtn').click();page.locator('#nameInput').fill('Rantau Test');page.locator('#hairInput').select_option('2');page.wait_for_timeout(600);page.screenshot(path=str(out/'creator.png'))
  page.locator('#launchBtn').click();page.wait_for_timeout(500);page.screenshot(path=str(out/'world.png'))
  assert page.locator('#playerName').inner_text()=='Rantau Test'
- assert page.evaluate('window.__AR_GAME__.profile.print===2 && window.__AR_GAME__.profile.eyewear===2 && window.__AR_GAME__.profile.hair===2')
  pos=page.evaluate('window.__AR_GAME__.player.position.z');page.keyboard.down('w');page.wait_for_timeout(1100);page.keyboard.up('w');assert page.evaluate('window.__AR_GAME__.player.position.z')<pos
  # UI travel and work
  page.locator('#mapExpand').click();page.get_by_role('button',name='Kawasan Industri',exact=False).click();page.wait_for_timeout(200);page.locator('#interactBtn').click()

@@ -20,6 +20,3 @@
 
 ## Batas keamanan
 Firebase Web App config adalah konfigurasi client; jangan memasukkan service-account JSON, private key, token server atau kredensial admin ke frontend. Rules ini merupakan baseline prototype dan belum diuji emulator/proyek nyata. Rules melarang akses tanpa auth, membatasi write per UID dan validasi field presence, tetapi **bukan anti-cheat**. Client dapat memodifikasi profil sendiri. Jangan gunakan data client sebagai hasil kompetisi resmi, saldo nyata, atau hadiah bernilai uang. Untuk produksi: App Check, autentikasi tetap, membership/ACL, rate limits server-side, kuota/monitoring, server otoritatif untuk match, reward dan ekonomi. Jangan mengumpulkan data pribadi siswa; gunakan nama panggilan.
-
-## Penampilan lengkap di versi 0.2.0
-Ruang dapat menerima kolom opsional `details`. Gabungkan validator pada `rooms/$room/players/$uid/details` dari berkas aturan terbaru bila ingin menyinkronkan fitur wajah, motif, celana, sepatu dan aksesori. Lihat [panduan patch](PATCH-v0.2.0.md). Pengujian format data sudah dilakukan secara lokal. Sambungan ke proyek Firebase nyata belum diuji.
