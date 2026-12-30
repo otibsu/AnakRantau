@@ -169,7 +169,7 @@ export class SoftwareRenderer{
     const V=this.pool,P=this.projected;
     const mat=mesh.material,col=mat.color;
     const srgb=new T.Color().copy(col).convertLinearToSRGB();
-    this.tex=pixels(mat.map);this.mips=levels(this.tex);
+    this.tex=pixels(mat.map);this.mips=mat.alphaTest>0?[this.tex]:levels(this.tex);
     this.shadow=!!mesh.userData.shadow;this.isSky=!!mesh.userData.sky;
     const m=tmp.multiplyMatrices(this.pv,mesh.matrixWorld).elements;
     const nm=normalMatrix.getNormalMatrix(mesh.matrixWorld).elements;

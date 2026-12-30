@@ -1,3 +1,4 @@
+import {horizontal} from './display.js';
 import * as T from '../vendor/three.module.min.js';
 import {initialProfile,normalize,level,COLORS,COSTUMES} from './data.js';
 import {makeCharacter,animateCharacter,releaseRig} from './character.js';
@@ -5,7 +6,7 @@ import {texture,readyMaps} from './surfaces.js';
 import {studioLight} from './world.js';
 import {el,text,hide,button,para} from './ui.js';
 
-const fields=['face','skin','hair','hairTint','hat','eyewear','print','jaw','eyes','nose','mouth','body','cut','shirt','denim','shoes','style'];
+const fields=['face','beard','skin','hair','hairTint','hat','eyewear','print','jaw','eyes','nose','mouth','body','cut','shirt','denim','shoes','style'];
 const copy=p=>Object.fromEntries(fields.map(k=>[k,p[k]]));
 const elem=(tag,cls,txt)=>{
   const e=document.createElement(tag);e.className=cls;
@@ -43,8 +44,9 @@ export class Creator{
     const g=this.game;
     el('guide').onclick=()=>g.ui.modal('Cara bermain',[
       para('Buat karakter, lalu buka peta Lokasi dan pilih Kawasan Industri untuk memulai kerja pertamamu.'),
-      para('Di HP, gerakkan joystick dengan ibu jari kiri. Geser layar untuk memutar kamera. Ketuk E untuk berinteraksi, A untuk menyerang, dan B untuk menangkis.'),
-      para('Di PC, gunakan WASD untuk berjalan, Shift untuk berlari, E untuk berinteraksi, J dan K untuk bertarung, serta Esc untuk membuka menu.'),
+      para('Buka Kompetisi lalu Futsal untuk bermain 3 lawan 3. Enam pemain dapat memakai kode ruang yang sama. Untuk langsung berlatih, pilih Futsal 3v3 di halaman awal.'),
+      para('Di HP, gerakkan joystick dengan ibu jari kiri. Geser layar untuk memutar kamera. Tombol Peta berubah menjadi Aksi di tujuan atau Sapa saat bertemu warga. Di arena, ketuk Serang atau tahan Tangkis.'),
+      para('Di PC, gunakan WASD untuk berjalan, Shift untuk berlari, E untuk berinteraksi atau menyapa warga, J dan K untuk bertarung di arena, serta Esc untuk membuka menu.'),
       button('Mengerti',()=>g.ui.close())
     ],'PANDUAN');
     el('coverAudio').onclick=()=>{el('soundBtn').click();active(el('coverAudio'),g.sound)};
@@ -61,7 +63,7 @@ export class Creator{
     el('launchBtn').onclick=()=>this.commit();
     el('restore').onclick=()=>{this.look={...this.initial};this.yaw=0;this.buildControls();this.rebuild=true};
     el('randomize').onclick=()=>{
-      const next={face:r(3),skin:r(3),hair:r(4),hairTint:r(3),hat:Math.max(0,r(5)-2),eyewear:Math.max(0,r(5)-2),print:r(3),shirt:this.owned[r(this.owned.length)],
+      const next={face:r(3),beard:r(3),skin:r(3),hair:r(4),hairTint:r(3),hat:Math.max(0,r(5)-2),eyewear:Math.max(0,r(5)-2),print:r(3),shirt:this.owned[r(this.owned.length)],
         cut:r(3),denim:r(3),shoes:r(3),body:(85+r(36))/100};
       for(const k of Object.keys(morphLabels))next[k]=r(161)-80;
       Object.assign(this.look,next);this.buildControls();this.rebuild=true
@@ -76,11 +78,11 @@ export class Creator{
     const turn=el('turn');let grab;
     turn.onpointerdown=e=>{
       if(!e.isPrimary||e.button!==0)return;
-      grab={id:e.pointerId,x:e.clientX};turn.setPointerCapture(e.pointerId)
+      grab={id:e.pointerId,x:horizontal(e)};turn.setPointerCapture(e.pointerId)
     };
     turn.onpointermove=e=>{
       if(e.pointerId!==grab?.id)return;
-      this.turn((e.clientX-grab.x)*Math.PI/Math.max(170,turn.clientWidth*.51));grab.x=e.clientX
+      this.turn((horizontal(e)-grab.x)*Math.PI/Math.max(170,turn.clientWidth*.51));grab.x=horizontal(e)
     };
     turn.onlostpointercapture=()=>{grab=null};
     window.addEventListener('keydown',e=>{
@@ -174,7 +176,7 @@ export class Creator{
             el('hairTintInput').classList.toggle('hidden',p.hair===3);
             if(p.hat){p.hat=0;this.buildControls()}
           }
-          if(key==='hat')this.view(0);
+          if(key==='hat'||key==='beard')this.view(0);
           if(key==='eyewear')this.view(0);
           if(key==='style')this.action=performance.now();
           if(key==='shoes'||key==='denim')this.view(2);
@@ -199,6 +201,7 @@ export class Creator{
     switch(this.section){
       case 0:
         group('face','Bentuk dasar',['Oval','Tegas','Bulat'],null,[0,1,2],'portraits');
+        group('beard','Rambut wajah',['Bersih','Jenggot tengah tanpa kumis','Janggut dan kumis'],null,[0,1,2],'beards');
         group('skin','Warna kulit',['Sawo matang','Kuning langsat','Cokelat'],['#b87954','#deac87','#815339']);
         for(const [key,title] of Object.entries(morphLabels))slider(key,title);
         break;
