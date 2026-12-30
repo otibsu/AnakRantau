@@ -48,6 +48,7 @@ export class Creator{
     el('guide').onclick=()=>g.ui.modal('Cara bermain',[
       para('Buat karakter, lalu buka peta Lokasi dan pilih Kawasan Industri untuk memulai kerja pertamamu.'),
       para('Duel cepat langsung membuka latihan dengan lawan komputer. Latihan tidak mengubah uang, EXP atau rekor kemenangan.'),
+      para('Jawara di halaman awal untuk latihan bebas. Dari kota, buka Menu → Jawara daerah untuk berburu gelar. Cari tanda wajik di peta atau tekan Temui. Kalahkan tiga preman setempat untuk membuka bosnya.'),
       para('Buka Kompetisi lalu Futsal untuk bermain 3 lawan 3. Enam pemain dapat memakai kode ruang yang sama. Untuk langsung berlatih, pilih Futsal 3v3 di halaman awal.'),
       para('Di HP, gerakkan joystick dengan ibu jari kiri. Geser layar untuk memutar kamera. Tombol Peta berubah menjadi Aksi di tujuan atau Sapa saat bertemu warga. Di arena, ketuk Tinju atau Tendang, lalu tahan Tangkis untuk bertahan.'),
       para('Di PC, gunakan WASD untuk berjalan, Shift untuk berlari, E untuk berinteraksi atau menyapa warga, J untuk tinju, L untuk menendang, K untuk menangkis, serta Esc untuk membuka menu.'),
@@ -105,7 +106,8 @@ export class Creator{
     this.light=id;studioLight(this.game.studio,id);
     this.stage.dataset.light=id;text('lighting',lamps[id]);this.dirty=true
   }
-  show(edit){
+  show(edit,returnRival=null){
+    this.returnRival=returnRival;
     const g=this.game;
     if(edit)g.save();
     this.action=0;this.editing=edit;
@@ -136,6 +138,12 @@ export class Creator{
     this.leave();const g=this.game;
     if(this.editing){g.ui.playing(true);g.snapCamera()}
     else{this.home();hide('start',false)}
+    this.backToRival()
+  }
+  backToRival(){
+    const id=this.returnRival;this.returnRival=null;
+    if(!id)return false;
+    this.game.roster.open(id);return true
   }
   commit(){
     const name=el('nameInput').value.trim(),g=this.game;
@@ -145,6 +153,7 @@ export class Creator{
     }
     g.profile=normalize(this.editing?{...g.profile,...this.look,name}:initialProfile(name,this.look));
     this.leave();g.enterWorld();
+    if(this.backToRival())return;
     g.ui.toast(this.editing?'Penampilan diperbarui.':'Selamat datang, '+g.profile.name+'!')
   }
   select(section){

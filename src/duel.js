@@ -1,3 +1,4 @@
+import {initOpponent,challengePlan} from './jawara.js';
 import * as faceRig from './head.js';
 import * as T from '../vendor/three.module.min.js';
 import {STYLES} from './data.js';
@@ -16,10 +17,11 @@ const fighter=(style,side)=>({
   forward:0,strafe:0,strike:null,flinch:0,vx:0,vz:0,pushX:0,pushZ:0,lastHand:1,nextKick:0,
   chainLeft:0,pending:null,againstGuard:false
 });
-export function newDuel(p,opp,style,local,looks=[]){
+export function newDuel(p,opp,style,local,looks=[],champion=null){
   const models=[p,opp],fighters=[fighter(style,0),fighter(local?'Karate':'Silat',1)];
   const m={type:'fight',local,opp,models,fighters,hp:[100,100],time:60,clock:0,cool:[0,0],attack:[0,0],
     block:[false,false],move:[0,0],aiWait:.78,aiStep:0,angle:0,shake:0,freeze:0,flashes:[],trails:[[],[]],style:fighters.map(f=>f.style),sequence:0};
+  if(champion&&!local)initOpponent(m,champion);
   for(let i=0;i<2;i++){
     const u=models[i].userData;
     if(looks[i]&&typeof faceRig.prepareExpression==='function'){
@@ -94,7 +96,8 @@ function impact(m,i,a,result,fitness,send){
     dir:new T.Vector3(Math.sin(a.yaw),0,Math.cos(a.yaw))});
   cue(m,i,guarded?'guard':a.kind,a,send)
 }
-function botPlan(m,d){
+function botPlan(m,d,dt){
+  if(m.champion)return challengePlan(m,d,dt);
   const bot=m.fighters[1],foe=m.fighters[0].strike;
   const threat=foe&&!foe.resolved&&foe.age>Math.min(.082,foe.peak*.42)&&m.aiStep%3===1&&d<1.39;
   const pressing=d>1.016,retreat=d<.77;
@@ -115,7 +118,7 @@ function motion(m,i,cmd,dt){
   else if(cmd.tap)f.pending={kind:cmd.kind,choice:kickChoice(cmd,i),life:.155};
   if(f.pending&&(f.pending.life-=dt)<=0)f.pending=null;
   const wanted=f.pending?.kind||cmd.kind;
-  if(wanted)beginStrike(m,i,wanted,f.pending?f.pending.choice:kickChoice(cmd,i));
+  if(wanted)beginStrike(m,i,wanted,f.pending?f.pending.choice:(cmd.variant??kickChoice(cmd,i)));
   const a=f.strike,turn=a&&!a.resolved?a.yaw:to;
   model.rotation.y+=delta(model.rotation.y,turn)*(1-Math.exp(-dt*32));
   let step=0;
@@ -180,7 +183,7 @@ export function stepDuel(m,elapsed,commands,fitness=1,send){
     remain-=dt;
     m.clock+=dt;m.aiWait-=dt;if(!m.finished)m.time=Math.max(0,m.time-dt);
     const rangeNow=range(hero.position,rival.position);
-    const cmds=m.finished?[still,still]:[inputs[0]||still,m.local?inputs[1]||still:botPlan(m,rangeNow)];
+    const cmds=m.finished?[still,still]:[inputs[0]||still,m.local?inputs[1]||still:botPlan(m,rangeNow,dt)];
     for(let i=0;i<2;i++){
       motion(m,i,cmds[i],dt);
       if(cmds[i].tap){cmds[i].tap=false;if(!cmds[i].held)cmds[i].kind=null}

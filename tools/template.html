@@ -1,49 +1,52 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="ar-build" content="0.4.4"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta charset="utf-8"><meta name="ar-build" content="0.4.5"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101e32"><meta name="description" content="ANAK RANTAU - petualangan merintis hidup di kota industri fiktif.">
-<title>ANAK RANTAU · Kota, kerja, juara</title><link rel="icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="src/style.css?v=0.4.4">
-<link rel="stylesheet" href="src/cinema.css?v=0.4.4">
-<link rel="stylesheet" href="src/futsal.css?v=0.4.4">
-<link rel="stylesheet" href="src/title.css?v=0.4.4">
+<title>ANAK RANTAU · Kota, kerja, juara</title><link rel="icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="src/style.css?v=0.4.5">
+<link rel="stylesheet" href="src/cinema.css?v=0.4.5">
+<link rel="stylesheet" href="src/futsal.css?v=0.4.5">
+<link rel="stylesheet" href="src/title.css?v=0.4.5">
 <link rel="preload" as="image" href="assets/rantau/peron.webp">
 <link rel="preload" as="font" type="font/woff" href="assets/rantau/DMSans_700Bold.woff" crossorigin>
 <script type="importmap">{
   "imports": {
-    "./src/market.js": "./src/market.js?v=0.4.4",
-    "./src/market-scene.js": "./src/market-scene.js?v=0.4.4",
-    "./src/market-props.js": "./src/market-props.js?v=0.4.4",
-    "./src/market-sounds.js": "./src/market-sounds.js?v=0.4.4",
-    "./src/poles.js": "./src/poles.js?v=0.4.4",
-    "./src/ringside.js": "./src/ringside.js?v=0.4.4",
-    "./src/impact.js": "./src/impact.js?v=0.4.4",
-    "./src/fight-pose.js": "./src/fight-pose.js?v=0.4.4",
-    "./src/duel.js": "./src/duel.js?v=0.4.4",
-    "./src/arena-sounds.js": "./src/arena-sounds.js?v=0.4.4",
-    "./src/accessories.js": "./src/accessories.js?v=0.4.4",
-    "./src/character.js": "./src/character.js?v=0.4.4",
-    "./src/court.js": "./src/court.js?v=0.4.4",
-    "./src/creator.js": "./src/creator.js?v=0.4.4",
-    "./src/data.js": "./src/data.js?v=0.4.4",
-    "./src/display.js": "./src/display.js?v=0.4.4",
-    "./src/district.js": "./src/district.js?v=0.4.4",
-    "./src/firebase-options.js": "./src/firebase-options.js?v=0.4.4",
-    "./src/football.js": "./src/football.js?v=0.4.4",
-    "./src/futsal-room.js": "./src/futsal-room.js?v=0.4.4",
-    "./src/futsal.js": "./src/futsal.js?v=0.4.4",
-    "./src/head.js": "./src/head.js?v=0.4.4",
-    "./src/input.js": "./src/input.js?v=0.4.4",
-    "./src/main.js": "./src/main.js?v=0.4.4",
-    "./src/net.js": "./src/net.js?v=0.4.4",
-    "./src/panco.js": "./src/panco.js?v=0.4.4",
-    "./src/social.js": "./src/social.js?v=0.4.4",
-    "./src/software.js": "./src/software.js?v=0.4.4",
-    "./src/streets.js": "./src/streets.js?v=0.4.4",
-    "./src/surfaces.js": "./src/surfaces.js?v=0.4.4",
-    "./src/transport.js": "./src/transport.js?v=0.4.4",
-    "./src/ui.js": "./src/ui.js?v=0.4.4",
-    "./src/world.js": "./src/world.js?v=0.4.4"
+    "./src/jawara.js": "./src/jawara.js?v=0.4.5",
+    "./src/pesilat.js": "./src/pesilat.js?v=0.4.5",
+    "./src/roster.js": "./src/roster.js?v=0.4.5",
+    "./src/market.js": "./src/market.js?v=0.4.5",
+    "./src/market-scene.js": "./src/market-scene.js?v=0.4.5",
+    "./src/market-props.js": "./src/market-props.js?v=0.4.5",
+    "./src/market-sounds.js": "./src/market-sounds.js?v=0.4.5",
+    "./src/poles.js": "./src/poles.js?v=0.4.5",
+    "./src/ringside.js": "./src/ringside.js?v=0.4.5",
+    "./src/impact.js": "./src/impact.js?v=0.4.5",
+    "./src/fight-pose.js": "./src/fight-pose.js?v=0.4.5",
+    "./src/duel.js": "./src/duel.js?v=0.4.5",
+    "./src/arena-sounds.js": "./src/arena-sounds.js?v=0.4.5",
+    "./src/accessories.js": "./src/accessories.js?v=0.4.5",
+    "./src/character.js": "./src/character.js?v=0.4.5",
+    "./src/court.js": "./src/court.js?v=0.4.5",
+    "./src/creator.js": "./src/creator.js?v=0.4.5",
+    "./src/data.js": "./src/data.js?v=0.4.5",
+    "./src/display.js": "./src/display.js?v=0.4.5",
+    "./src/district.js": "./src/district.js?v=0.4.5",
+    "./src/firebase-options.js": "./src/firebase-options.js?v=0.4.5",
+    "./src/football.js": "./src/football.js?v=0.4.5",
+    "./src/futsal-room.js": "./src/futsal-room.js?v=0.4.5",
+    "./src/futsal.js": "./src/futsal.js?v=0.4.5",
+    "./src/head.js": "./src/head.js?v=0.4.5",
+    "./src/input.js": "./src/input.js?v=0.4.5",
+    "./src/main.js": "./src/main.js?v=0.4.5",
+    "./src/net.js": "./src/net.js?v=0.4.5",
+    "./src/panco.js": "./src/panco.js?v=0.4.5",
+    "./src/social.js": "./src/social.js?v=0.4.5",
+    "./src/software.js": "./src/software.js?v=0.4.5",
+    "./src/streets.js": "./src/streets.js?v=0.4.5",
+    "./src/surfaces.js": "./src/surfaces.js?v=0.4.5",
+    "./src/transport.js": "./src/transport.js?v=0.4.5",
+    "./src/ui.js": "./src/ui.js?v=0.4.5",
+    "./src/world.js": "./src/world.js?v=0.4.5"
   }
 }</script>
 </head>
@@ -121,7 +124,8 @@
     </main>
     <footer class="titleFoot">
       <button disabled id="guide" title="Cara bermain" aria-label="Cara bermain"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6C8 3 4 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-3-1-6-2-10 1v14"/></svg><span>Panduan bermain</span></button>
-      <span class="edition"><b>13+</b> <span class="buildID">v0.4.4</span></span>
+      <button disabled id="coverJawara" aria-label="Jawara daerah" title="Latihan bersama jawara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 5.25 5L12 3l3.75 8L21 6l-2 11H5zM6 21h12"/></svg>Jawara daerah</button>
+      <span class="edition"><b>13+</b> <span class="buildID">v0.4.5</span></span>
     </footer>
   </section>
   <section id="creator" class="screen workshop hidden" aria-label="Studio karakter">
@@ -147,6 +151,46 @@
     </div>
   </section>
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card"><header><div><div id="modalEyebrow" class="eyebrow">ANAK RANTAU</div><h2 id="modalTitle"></h2></div><button id="modalClose" class="icon-btn" aria-label="Tutup">×</button></header><div id="modalBody"></div></div></div>
+  <section id="roster" aria-label="Jawara daerah" class="hidden">
+    <header class="jTop">
+      <button id="jBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></svg><span>Kembali</span></button>
+      <nav aria-label="Pilih wilayah">
+        <button id="jKarawang" aria-pressed="true">Karawang <small id="jCount0"></small></button>
+        <button id="jBekasi" aria-pressed="false">Bekasi <small id="jCount1"></small></button>
+      </nav>
+      <span class="jRank"><svg viewBox="0 0 24 24"><path d="m3 6 5.25 5L12 3l3.75 8L21 6l-2 11H5zM6 21h12"/></svg><span id="jTitle"></span></span>
+    </header>
+    <div class="jPage">
+      <div id="jStage">
+        <span id="jNumber" aria-hidden="true"></span>
+        <svg class="jMark" viewBox="0 0 240 130" aria-hidden="true"><path d="M0 100 100 0m-38 118L180 0M126 113 240 0m-44 115 44-44"/></svg>
+        <button id="jDemo" aria-pressed="false" title="Peragakan jurus (L)"><svg viewBox="0 0 24 24"><path class="jPlay" d="M6 4v16l13-8z"/><path class="jStop" d="M5 5h14v14H5z"/></svg><span id="jDemoText">Lihat jurus</span></button>
+        <span class="jPlace"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><b id="jSpot"></b></span>
+      </div>
+      <article class="jDetails" aria-live="polite">
+        <div class="jLead">
+          <b id="jType"></b><i></i><span id="jStars"></span>
+        </div>
+        <div class="jHero"><h2 id="jName"></h2><strong id="jAlias"></strong></div>
+        <p id="jQuote"></p>
+        <div class="jAdvice">
+          <div><b id="jSkill"></b><span id="jStyle"></span></div>
+          <p id="jHint"></p>
+        </div>
+        <div id="jPrize"></div>
+        <div class="jActions">
+          <button id="jMeet"><svg viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2-8z"/></svg><span id="jFind"></span></button>
+          <button id="jGo"><span id="jEnter"></span><svg viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></button>
+        </div>
+      </article>
+    </div>
+    <footer class="jSlots" aria-label="Pilih lawan">
+        <button class="jPick" id="jSlot0"><span class="jIndex" id="jKey0"></span><span class="jNames"><strong id="jLabel0"></strong><small id="jInfo0"></small></span></button>
+        <button class="jPick" id="jSlot1"><span class="jIndex" id="jKey1"></span><span class="jNames"><strong id="jLabel1"></strong><small id="jInfo1"></small></span></button>
+        <button class="jPick" id="jSlot2"><span class="jIndex" id="jKey2"></span><span class="jNames"><strong id="jLabel2"></strong><small id="jInfo2"></small></span></button>
+        <button class="jPick" id="jSlot3"><span class="jIndex" id="jKey3"></span><span class="jNames"><strong id="jLabel3"></strong><small id="jInfo3"></small></span></button>
+    </footer>
+  </section>
   <section id="marketOverlay" class="hidden" aria-label="Kedai dan pasar">
     <header class="mTop">
       <button id="mBack"><svg viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg><span id="mExit">Kembali</span></button>
@@ -196,5 +240,5 @@
     <button id="retryGame" onclick="location.reload()">Coba lagi</button>
   </div>
 </div></div>
-<script src="src/bootstrap.js?v=0.4.4" onerror="document.getElementById('fatal').classList.remove('hidden');document.getElementById('start').setAttribute('aria-busy','false')"></script>
+<script src="src/bootstrap.js?v=0.4.5" onerror="document.getElementById('fatal').classList.remove('hidden');document.getElementById('start').setAttribute('aria-busy','false')"></script>
 </body></html>

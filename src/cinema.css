@@ -446,3 +446,130 @@ kbd{font:700 .95em DM,sans-serif;padding:2px 6px;background:#d6ecf81f;border:1px
   #mName{font-size:20px}
   #marketOverlay #mBuy{min-width:89px}
 }
+
+/* Daftar jawara. Pratinjau 3D dan tombol berada di ruang masing-masing. */
+#start #coverJawara{display:flex;align-items:center;gap:.6em;min-height:42px;padding:0;font:700 clamp(12px,1.15cqw,17px) DM,sans-serif;text-shadow:0 1px 6px #041024;color:#ffcf89;margin-right:auto;margin-left:1.6em}
+#start #coverJawara svg{width:1.4em;height:1.4em}
+#roster{--zone:#76e7cd;--dark:#0c4a4b;--hot:#208d81;--gap:max(3.5cqw,env(safe-area-inset-right),env(safe-area-inset-left));display:grid;grid-template-rows:clamp(52px,10.4cqh,90px) minmax(0,1fr) clamp(82px,14.6cqh,142px);position:absolute;inset:0;isolation:isolate;z-index:24;background:#09171a;color:#fff6e5;font:400 clamp(13px,min(1.36cqw,2.22cqh),21px)/1.34 DM,sans-serif;user-select:none}
+#roster[data-city="1"]{--zone:#ffa66e;--dark:#632b1e;--hot:#bf593a}
+#game.rosterLive :is(#toast,#hitFX,#vignette){display:none}
+#roster button{border:0;display:inline-flex;justify-content:center;align-items:center;gap:.64em;font:700 1em DM,system-ui,sans-serif;min-width:0;min-height:42px;color:inherit;white-space:nowrap;touch-action:manipulation}
+#roster button:focus-visible{outline-offset:-3px;outline-color:#fff2b4}
+#roster button svg,.jRank svg{width:1.37em;height:1.37em;flex:none}
+#roster button:enabled:active{transform:translateY(1px)}
+.jTop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 var(--gap);border-bottom:1px solid #e7eee028;z-index:2}
+#roster #jBack{justify-self:start;padding:0}
+.jTop nav,.jRank{display:flex;align-items:center;gap:.63em;height:100%}
+.jTop nav{gap:1.6em}
+#roster .jTop nav button{color:#a8b7b6;padding:0 .4em;height:100%;border-radius:0;border-bottom:3px solid transparent;letter-spacing:.01em}
+#roster .jTop nav button[aria-pressed=true]{border-color:var(--zone);color:var(--zone)}
+.jTop small{font-variant-numeric:tabular-nums;font-size:.8em;letter-spacing:.03em}
+.jRank{justify-self:end;font-weight:700;font-size:.94em;color:#fed089}
+.jPage{min-height:0;display:grid;grid-template-columns:46% 54%;overflow:hidden;background:linear-gradient(103deg,#142428,#0c1a1d 56%,#0b181d)}
+#jStage{position:relative;isolation:isolate;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 49% 48%,var(--hot),var(--dark) 63%,#0d2022 104%)}
+#jStage #scene{z-index:1;pointer-events:none}
+#jStage:before,#jStage:after{position:absolute;content:"";inset:0;pointer-events:none}
+#jStage:before{background:repeating-linear-gradient(126deg,#09191a18,#09191a18 1px,transparent 1.7px,transparent 7px)}
+#jStage:after{background:linear-gradient(0deg,#07161be5,transparent 24%),linear-gradient(90deg,transparent 79%,#102024 100%);z-index:2}
+#jNumber{position:absolute;left:4%;top:-8%;font:700 min(54cqh,34cqw)/1 Barlow,sans-serif;letter-spacing:-.05em;color:#ffffff08;-webkit-text-stroke:1.55px #fffdea42;pointer-events:none;transform:skewX(-8deg)}
+#game #jStage .jMark{position:absolute;width:85%;height:70%;bottom:-20%;left:-23%;color:var(--zone);opacity:.17;stroke-width:18}
+.jPlace{position:absolute;bottom:5%;left:var(--gap);display:flex;gap:.5em;align-items:center;font-size:.94em;letter-spacing:.045em;color:#fffbec;z-index:3;text-shadow:0 1px 6px #091418}
+#game .jPlace svg{color:var(--zone);width:1.27em;height:1.27em}
+.jDetails{display:flex;flex-flow:column;justify-content:safe center;align-items:stretch;overflow:auto;padding:2cqh 5.5cqw 2cqh 2.8cqw;scrollbar-width:thin;scrollbar-color:var(--dark) transparent;gap:clamp(6px,1.68cqh,20px);min-width:0}
+.jDetails p,.jDetails h2{margin:0}
+.jLead{display:flex;gap:1em;align-items:center;text-transform:uppercase;font-size:.78em;color:var(--zone);letter-spacing:.15em;font-weight:700}
+.jLead i{height:1px;width:3em;background:currentColor;opacity:.6}
+#jStars{color:#ffd398}
+.jHero h2{font:700 clamp(37px,min(7.5cqw,11.8cqh),131px)/.98 Barlow,sans-serif;letter-spacing:-.018em;text-transform:uppercase}
+.jHero strong{font:700 clamp(17px,3.8cqh,36px)/1.2 Barlow,sans-serif;color:var(--zone);letter-spacing:.045em;text-transform:uppercase}
+#jQuote{font-style:italic;color:#dddcd2;font-size:1.06em;line-height:1.45;max-width:37em}
+.jAdvice{border-left:3px solid var(--zone);padding:.25em 0 .25em 1em}
+.jAdvice>div{display:flex;align-items:baseline;gap:.8em;flex-wrap:wrap}
+#jStyle{font-weight:700;color:var(--zone);font-size:.85em}
+#jHint{font-size:.92em;line-height:1.42;margin-top:.28em;color:#bfcfca;max-width:38em}
+#jPrize{color:#ffda99;font-weight:700;font-size:.9em;line-height:1.26}
+.jActions{display:grid;grid-template-columns:1fr 1.21fr;gap:.9em}
+#roster .jActions button{height:clamp(44px,7.55cqh,78px);border:1px solid #cbe9e055;border-radius:9px;background:#192e32}
+#roster #jGo{background:var(--zone);border-color:transparent;color:#081c1d}
+#roster #jGo:disabled{background:#314443;opacity:1;color:#a5bcb8}
+#roster #jGo:disabled svg{display:none}
+.jSlots{padding:1.55cqh var(--gap) max(1.5cqh,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2cqw;border-top:1px solid #e6fff51a}
+#roster .jPick{background:#102327;display:flex;justify-content:flex-start;min-width:0;padding:0 1.54cqw;border:1px solid #93bab629;border-radius:10px;text-align:left;gap:1.24cqw}
+#roster .jPick[aria-pressed=true]{background:linear-gradient(108deg,var(--dark),#122327);border-color:var(--zone)}
+.jIndex{color:#9cacaa;font:700 clamp(22px,min(4.3cqw,5.8cqh),54px)/1 Barlow,sans-serif}
+.jPick:is([aria-pressed=true],.defeated) .jIndex{color:var(--zone)}
+.jNames{display:flex;flex-direction:column;gap:.15em;min-width:0}
+.jNames strong,.jNames small{text-overflow:ellipsis;overflow:hidden}
+.jNames strong{font-size:1.03em}
+.jNames small{font-size:.82em;color:#bdcbc8}
+.jPick[aria-pressed=true] small{color:var(--zone)}
+@media (hover:hover){#roster .jPick:hover,#roster #jMeet:hover{border-color:#fff8d1}#roster #jGo:enabled:hover{filter:brightness(1.12)}#coverJawara:hover{filter:brightness(1.25)}}
+@container (max-height:600px) or (max-width:825px){
+ #roster{font-size:clamp(12px,1.52cqw,14px);grid-template-rows:44px minmax(0,1fr) clamp(59px,15.7cqh,77px);--gap:max(2.6cqw,env(safe-area-inset-left),env(safe-area-inset-right))}
+ .jDetails{padding:1.2cqh 3.1cqw 1.2cqh 2.45cqw;gap:1.08cqh}
+ .jHero h2{font-size:clamp(33px,min(6.7cqw,10.4cqh),56px)}
+ .jHero strong{font-size:clamp(16px,3.68cqh,22px)}
+ #jQuote{font-size:.96em;line-height:1.27}
+ #jHint{font-size:.96em;line-height:1.26}
+ .jAdvice{padding:.11em 0 .11em .72em}
+ .jSlots{padding-top:1.2cqh;padding-bottom:max(1.15cqh,env(safe-area-inset-bottom))}
+ #roster .jActions button{min-height:40px;height:40px}
+ #roster .jActions,.jTop nav{gap:.7em}
+ #start #coverJawara{font-size:11px;min-height:36px}
+}
+@container (max-height:405px) or (max-width:710px){
+ #jQuote{display:none}
+ .jPage{grid-template-columns:41% 59%}
+ .jTop nav{gap:.34em}
+ .jHero{display:flex;align-items:baseline;gap:1em;flex-wrap:wrap;row-gap:0}
+ .jHero strong{font-size:15px}
+ #roster .jPick{padding:0 1.1cqw}
+ .jNames small{font-size:10px}
+ #roster .jRank{font-size:.86em}
+}
+@container (max-width:640px){
+ #jBack span,.jRank span{display:none}
+ #roster .jPick{gap:1cqw}
+ #roster .jPick .jIndex{font-size:16px}
+ .jDetails{padding-right:2.5cqw;padding-left:1.35cqw}
+ .jNames strong{font-size:11px}
+ #start #coverJawara{margin-left:.4em}
+}
+@container (max-height:340px){
+ #roster{grid-template-rows:42px minmax(0,1fr) 54px}
+ .jDetails{gap:3px;padding-block:3px}
+ .jHero h2{font-size:29px}
+ .jHero strong{font-size:14px}
+ .jLead{font-size:10px}
+}
+@container (orientation:portrait){
+ .jPage{grid-template-columns:100%;grid-template-rows:41% minmax(0,1fr)}
+ .jDetails{padding:1.2cqh 5cqw;gap:1cqh}
+ .jPlace{font-size:.86em}
+ #jStage:after{background:linear-gradient(0deg,#102024,transparent 25%)}
+ .jSlots{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #roster{grid-template-rows:45px minmax(0,1fr) 112px}
+ #roster .jPick{padding-inline:3.5cqw;gap:2.6cqw}
+ .jHero{display:flex;align-items:baseline;gap:.75em}
+ #start #coverJawara{margin:0}
+}
+#game[data-mode=fight] .opponent.phaseTwo{--tint:#ff9954}
+#game[data-mode=fight] .opponent.phaseTwo strong{color:#ffc285}
+
+#roster #jDemo{position:absolute;z-index:4;left:var(--gap);top:5%;font-size:.88em;min-height:39px;border:1px solid #fff5db54;background:#0b1e21d9;border-radius:90px;padding:.59em 1.1em .59em .88em;color:#fffbef}
+#roster #jDemo svg{height:1.07em;width:1.07em;color:var(--zone);fill:currentColor}
+#jDemo[aria-pressed=true] .jPlay,#jDemo[aria-pressed=false] .jStop{display:none}
+@container (max-height:460px){
+ #roster #jDemo{min-height:35px;left:1.3cqw;top:4%;font-size:11px;gap:.35em;padding:.43em .82em}
+ .jPlace{font-size:11px}
+}
+@container (orientation:portrait) and (max-width:460px){
+ #game #start #guide span{display:none}
+ #start #guide{min-width:36px;justify-content:center}
+ #start #coverJawara{font-size:12px}
+}
+
+@container (orientation:landscape) and (max-width:650px){
+ #roster #jDemo{top:3%;left:1.2cqw;min-height:36px;padding:.42em .65em;font-size:11px}
+ #roster #jDemo svg{display:none}
+}

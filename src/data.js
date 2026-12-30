@@ -1,5 +1,6 @@
+import {cleanWins} from './jawara.js';
 import {RESIDENTS} from './streets.js';
-export const VERSION='0.4.4';
+export const VERSION='0.4.5';
 export const SAVE_KEY='anak-rantau.profile.v1';
 export const COLORS={teal:'#264d48',navy:'#283a60',cream:'#c9bda2',brick:'#a84e38',black:'#292d30',orange:'#e68d35',olive:'#718050'};
 export const SKINS=['#a9714c','#d5aa84','#805137'];
@@ -20,7 +21,7 @@ export const STYLES={Silat:{damage:13,range:2.1,cooldown:.52},Karate:{damage:15,
 const cleanName=s=>String(s||'Perantau').trim().slice(0,22)||'Perantau';
 const finite=(x,d,min,max)=>Number.isFinite(Number(x))?Math.min(max,Math.max(min,Number(x))):d;
 export function initialProfile(name='Perantau',look={}){
-return {name:cleanName(name),face:0,beard:0,skin:0,hair:1,jaw:0,eyes:0,nose:0,mouth:0,hairTint:0,hat:0,eyewear:0,print:0,cut:0,denim:0,shoes:0,body:1,shirt:'teal',style:'Silat',cash:2500,xp:0,fitness:1,inventory:['teal','navy','cream'],work:0,wins:0,races:0,training:0,panco:0,met:[],position:[8,11],...look};
+return {name:cleanName(name),face:0,beard:0,skin:0,hair:1,jaw:0,eyes:0,nose:0,mouth:0,hairTint:0,hat:0,eyewear:0,print:0,cut:0,denim:0,shoes:0,body:1,shirt:'teal',style:'Silat',cash:2500,xp:0,fitness:1,inventory:['teal','navy','cream'],work:0,wins:0,jawara:[],races:0,training:0,panco:0,met:[],position:[8,11],...look};
 }
 export function normalize(p){
 const d=initialProfile(p?.name),v={...d,...p};v.name=cleanName(v.name);v.face=Math.round(finite(v.face,0,0,2));v.skin=Math.round(finite(v.skin,0,0,2));v.hair=Math.round(finite(v.hair,0,0,3));v.body=finite(v.body,1,.85,1.2);
@@ -29,6 +30,7 @@ for(const k of ['beard','hairTint','hat','eyewear','print','cut','denim','shoes'
 v.inventory=[...new Set([...d.inventory,...(Array.isArray(v.inventory)?v.inventory:[])].filter(x=>Object.hasOwn(COLORS,x)))];v.shirt=v.inventory.includes(v.shirt)?v.shirt:'teal';v.style=Object.hasOwn(STYLES,v.style)?v.style:'Silat';
 for(const k of ['cash','xp','work','wins','races','training','panco'])v[k]=Math.floor(finite(v[k],d[k],0,1e8));
 v.fitness=finite(v.fitness,1,1,5);
+v.jawara=cleanWins(v.jawara);
 v.met=RESIDENTS.map(row=>row[0]).filter(id=>Array.isArray(v.met)&&v.met.includes(id));
 v.position=Array.isArray(v.position)&&v.position.length===2?v.position.map((x,i)=>finite(x,d.position[i],-43,43)):d.position;return v;
 }

@@ -1,4 +1,4 @@
-# ANAK RANTAU v0.4.4
+# ANAK RANTAU v0.4.5
 
 ## Membuka permainan
 
@@ -6,14 +6,39 @@ Buka `index.html` di Chrome, Edge, atau Firefox untuk mencoba perjalanan, bela d
 
 ## Memperbarui situs GitHub Pages
 
-Gunakan patch ini untuk memperbarui v0.4.3 ke v0.4.4. Paket memuat berkas yang berubah atau baru.
+Gunakan patch ini untuk memperbarui v0.4.4 ke v0.4.5. Paket memuat berkas yang berubah atau baru.
 
 1. Buat cadangan folder game. Ekstrak ZIP di folder yang memuat `index.html` lama. Gabungkan subfolder dan timpa berkas yang namanya sama. Biarkan `src/firebase-config.js` tetap di tempatnya.
 2. Unggah semua isi patch dalam satu commit ke folder yang diterbitkan GitHub Pages. Pastikan `index.html` dan `sw.js` sejajar di folder itu. Jangan menaruhnya di dalam subfolder tambahan.
-3. Setelah GitHub Pages selesai menerbitkan perubahan, tutup tab game dan aplikasi lama. Buka [ANAK RANTAU v0.4.4](https://otibsu.github.io/AnakRantau/?v=0.4.4) satu kali saat terhubung ke internet.
-4. Cek tulisan **v0.4.4** pada halaman awal. Jika masih muncul versi lama, tekan Ctrl+Shift+R di PC atau buka kembali alamat tadi di Chrome Android. Cek juga cabang dan folder publik di pengaturan Pages. Pertahankan data situs dan pilih **Lanjutkan** untuk memuat karakter lama.
+3. Setelah GitHub Pages selesai menerbitkan perubahan, tutup tab game dan aplikasi lama. Buka [ANAK RANTAU v0.4.5](https://otibsu.github.io/AnakRantau/?v=0.4.5) satu kali saat terhubung ke internet.
+4. Cek tulisan **v0.4.5** pada halaman awal. Jika masih muncul versi lama, tekan Ctrl+Shift+R di PC atau buka kembali alamat tadi di Chrome Android. Cek juga cabang dan folder publik di pengaturan Pages. Pertahankan data situs dan pilih **Lanjutkan** untuk memuat karakter lama.
 
-## Menjajal gerakan baru
+## Jawara daerah
+
+Pilih **Jawara daerah** di halaman awal untuk **Latihan bebas**. Pilih kota, pilih lawan, lalu tekan **Lihat jurus** untuk mempelajari gerakan pembukanya. Tekan **Latihan** untuk mencobanya di arena. Hasil latihan tidak menambah uang, EXP atau rekor. Bos yang masih terkunci dapat memperagakan jurusnya.
+
+Untuk bermain dengan progres, pilih **Buat karakter** atau **Mode cerita** di layar yang sama. Jika sudah berada di kota, buka **Menu → Jawara daerah**. Pilih **Tantang** untuk langsung berduel atau **Temui** untuk berpindah ke dekat lawan. Ketika berada di dekat penanda wajik, tekan **E** atau ketuk **Tantang** untuk membuka kartu lawan.
+
+| Wilayah | Lawan | Lokasi | Gerakan khas |
+| --- | --- | --- | --- |
+| Karawang | Ocid “Si Kancil” | Bengkel Cikampek | Tinju kembar |
+| Karawang | Jalu “Sabit Sawah” | Pematang Telukjambe | Sapu pematang |
+| Karawang | Darsa “Benteng Rel” | Depo Klari | Balik arah |
+| Karawang | Bah Ranu “Maung Tarum” | Bantaran Tarum | Cakar Tarum |
+| Bekasi | Bimo “Kilat Pabrik” | Gerbang Cikarang | Dorong gerbang |
+| Bekasi | Emon “Guntur Pasar” | Los Tambun | Gedor tiga kali |
+| Bekasi | Bayu “Belut Kali” | Gang Jatiasih | Langkah silang |
+| Bekasi | Bang Gading “Palang Besi” | Simpang Bekasi Timur | Pintu besi |
+
+Semua karakter dan kisahnya fiktif. Nama tempat dipakai sebagai latar dunia permainan.
+
+Kalahkan tiga preman berbeda di satu wilayah untuk membuka bos wilayah itu. Urutan kota bebas. Ketika HP bos tinggal separuh atau kurang, Bah Ranu beralih dari silat ke karate dan Bang Gading beralih dari karate ke tinju. Perhatikan perubahan aliran di sebelah nama bos. Jawara berpengalaman dapat membalas jika kamu mengulang serangan yang sama. Coba variasikan jurus dan mundur ketika lawan menangkis.
+
+Kemenangan pertama memberi Rp1.900–Rp5.000 dan 55–140 EXP sesuai tingkat kesulitan. Menang lagi melawan orang yang sama memberi hadiah lebih kecil. Mengalahkan kedua bos memberi gelar **Jawara Dua Kota**. Periksa gelar dan jumlah lawan yang sudah dikalahkan di profil. Yang tersimpan adalah progres tiap karakter. Pertarungan ini melawan komputer, termasuk saat menjelajah bersama pemain lain.
+
+Di layar pilihan lawan, gunakan panah kiri dan kanan untuk berganti lawan, panah atas dan bawah untuk berganti kota, **L** untuk melihat jurus, **J** untuk bertanding, **E** untuk tombol kedua dan **Esc** untuk kembali. Saat duel dimulai, gunakan kontrol pertarungan di bawah.
+
+## Kontrol duel
 
 Untuk langsung menguji gerakan, pilih **Duel cepat** di halaman awal. Kamu akan berlatih melawan Raka dengan karakter yang sudah ada atau karakter sementara. Progres tidak berubah. Pilih Menu lalu Halaman awal untuk keluar. Permainan akan dijeda jika tab disembunyikan.
 
@@ -70,7 +95,7 @@ Lampu berada di trotoar dan menghadap ke jalan. Setiap kabel memanjang dari isol
 
 ## Pemulihan saat halaman gagal dimuat
 
-Versi ini juga memuat perbaikan ekspresi panco. Bila konsol masih merujuk ke `bootstrap.js?v=0.4.1` atau `panco.js:4`, periksa halaman yang diterbitkan. Berkas `index.html` baru berukuran sekitar 6,6 MB, memiliki penanda `ar-build` 0.4.4 dan berakhir dengan penanda `ar-finish-0.4.4`. Pembaruan PWA tersimpan setelah berkas lengkap tersedia. Jika salah satu server sempat mengirim versi lama, PWA yang sudah memuat v0.4.4 tetap memakai salinan terbaru di perangkat.
+Versi ini juga memuat perbaikan ekspresi panco. Bila konsol masih merujuk ke `bootstrap.js?v=0.4.1` atau `panco.js:4`, periksa halaman yang diterbitkan. Berkas `index.html` baru berukuran sekitar 6,6 MB, memiliki penanda `ar-build` 0.4.5 dan berakhir dengan penanda `ar-finish-0.4.5`. Pembaruan PWA tersimpan setelah berkas lengkap tersedia. Jika salah satu server sempat mengirim versi lama, PWA yang sudah memuat v0.4.5 tetap memakai salinan terbaru di perangkat.
 
 ## Mode daring dan pemeliharaan
 

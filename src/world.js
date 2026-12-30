@@ -1,3 +1,4 @@
+import {addChampions,updateChampions} from './pesilat.js';
 import {roadside,postBounds,pinOffsets} from './poles.js';
 import {RESIDENTS,walkable,ground,updateResident} from './streets.js';
 import {texture} from './surfaces.js';
@@ -146,7 +147,9 @@ const fans=[
   fan.visible=false;fan.userData.breath=i;return fan
 });
 const checkpoint=new T.Mesh(new T.TorusGeometry(1.7,.11,8,40),new T.MeshBasicMaterial({color:'#d6ff76',transparent:true,opacity:.9}));checkpoint.visible=false;scene.add(checkpoint);
-return {scene,coll,posts,markers,npcs,checkpoint,fans,sky:scene.userData.district.sky,labels:scene.children.filter(o=>o.userData.label),update(dt,player=null){
+const challengers=addChampions(coll);
+return {scene,coll,posts,markers,npcs,challengers,checkpoint,fans,sky:scene.userData.district.sky,labels:scene.children.filter(o=>o.userData.label),update(dt,player=null,profile=null){
+  updateChampions(scene,challengers,player,dt,profile);
   for(const [i,c] of fans.entries())if(c.visible){
     animateCharacter(c,dt,{});
     const rig=c.userData;

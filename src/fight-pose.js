@@ -60,7 +60,8 @@ export function poseFighter(model,state,gap=1.35){
   const pivot=round?1.14:sideKick?1.4:lowKick?.88:.25;
   const lean=round?.365:sideKick?.465:lowKick?.074:.23;
   const breath=Math.sin(3.6*clock),sway=Math.sin(2*step)*pace;
-  const ready=(silat?.103:box?.066:.083)+guard*.027;
+  const intent=state.intent||0;
+  const ready=.04*intent+(silat?.103:box?.066:.083)+guard*.027;
   const recoil=hit*(state.blocked?.32:1);
   // Tekuk lutut, pindahkan berat ke kaki tumpu, lalu putar pinggul.
   u.body.position.set(-side*(sideKick?.087:.05)*legUp+.014*sway+.016*side*p,
@@ -68,7 +69,7 @@ export function poseFighter(model,state,gap=1.35){
     .028+.066*p+.014*k-.035*load-.08*recoil);
   u.hips.rotation.set(0,.24+.1*load-side*pivot*k-(hand?.48:-.12)*p,.04*sway+side*(sideKick?.15:.072)*legUp,'YXZ');
   u.spine.rotation.set(.105+.093*p-lean*k+.055*guard-.22*recoil-.06*load,
-    (box?.44:silat?.28:.39)*(1-coil)+.38*load*side-.65*side*p-side*(sideKick?.98:round?.63:lowKick?.47:.21)*k+.18*hit*twist+.035*breath,
+    (box?.44:silat?.28:.39)*(1-coil)+.155*intent+.38*load*side-.65*side*p-side*(sideKick?.98:round?.63:lowKick?.47:.21)*k+.18*hit*twist+.035*breath,
     -.04*sway+side*(round?.166:sideKick?.22:lowKick?-.12:.055)*k-.07*side*p+.088*hit*twist,'YXZ');
   u.spine.position.y=.915+.003*breath;
   u.head.rotation.set(-.037+.12*guard+.068*p+.14*k-.18*hit,
