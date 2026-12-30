@@ -31,14 +31,14 @@
 .titleMain h1 img{width:100%;height:auto;display:block;pointer-events:none}
 .titleMain p{margin:clamp(12px,2cqh,22px) 0 clamp(21px,4.4cqh,50px);font-size:clamp(16px,min(1.58cqw,2.9cqh),25px);letter-spacing:-.01em;text-shadow:0 2px 8px #001022;color:#fffbf2}
 .titleActions{display:grid;grid-template-columns:auto auto;gap:clamp(10px,1.1cqw,18px);width:max-content;max-width:60cqw;align-items:center}
-#start .launch,#game #start #quickBall{
+#start .launch,#game #start :is(#quickBall,#quickFight){
   display:flex;align-items:center;justify-content:center;gap:.65em;padding:0 1.4em;height:var(--btnh);
   font-size:var(--label);border-radius:9px;font-weight:700;white-space:nowrap;line-height:1.14;
 }
 #start .launch {min-width:13.35em;color:#111b27;background:linear-gradient(115deg,#ffd468,#ffad2f);box-shadow:inset 0 -3px #be5d0840,0 7px 30px #090f2252;grid-column:1;grid-row:1}
 #game #start .goIcon{fill:currentColor;stroke:none;width:1.12em;height:1.12em}
-#game #start #quickBall {grid-column:2;grid-row:1;color:#fffaf0;background:#061728bb;border:1px solid #fff7e380;backdrop-filter:blur(8px);padding:0 1.24em}
-#game #start #quickBall svg{display:block;width:1.35em;height:1.35em}
+#game #start :is(#quickBall,#quickFight) {grid-column:2;grid-row:1;color:#fffaf0;background:#061728bb;border:1px solid #fff7e380;backdrop-filter:blur(8px);padding:0 1.24em}
+#game #start :is(#quickBall,#quickFight) svg{display:block;width:1.35em;height:1.35em}
 #start #lastPlayer{font-size:.72em;text-align:left;font-weight:700;opacity:.8;max-width:14em;margin-top:.15em}
 #start #continueBtn{text-align:left}
 #start #startBtn.quiet{grid-row:2;grid-column:1 / -1;background:transparent;color:#fffaee;box-shadow:none;min-width:0;height:40px;justify-self:start;padding:0 .4em 0 0;font-size:clamp(13px,1.12cqw,17px);text-shadow:0 1px 7px #031321}
@@ -60,7 +60,7 @@
 @keyframes arrive{from{opacity:.01;translate:0 12px}to{opacity:1;translate:0 0}}
 @media(hover:hover){
   #start button:enabled:hover{filter:brightness(1.13);transform:translateY(-2px)}
-  #game #start .titleSettings button:enabled:hover,#game #start #quickBall:enabled:hover{background:#263749e6}
+  #game #start .titleSettings button:enabled:hover,#game #start :is(#quickBall,#quickFight):enabled:hover{background:#263749e6}
   #start #guide:enabled:hover,#start #startBtn.quiet:enabled:hover{color:var(--gold)}
 }
 @container (max-aspect-ratio:3/2) and (orientation:landscape){
@@ -71,7 +71,7 @@
 @container (max-width:920px) and (orientation:landscape){
   #start.landing{--label:13px;--btnh:46px;--edge:max(5cqw,env(safe-area-inset-left))}
   #start .launch{min-width:12.4em}
-  #start .launch,#game #start #quickBall{padding:0 1.1em}
+  #start .launch,#game #start :is(#quickBall,#quickFight){padding:0 1.1em}
 }
 @container (max-height:560px) and (orientation:landscape){
   #start.landing{--ey:max(3.2cqh,env(safe-area-inset-top));--foot:max(2.5cqh,env(safe-area-inset-bottom));--limit:min(43cqw,78cqh);--btnh:clamp(40px,11.2cqh,48px);--label:clamp(12px,3.4cqh,15px)}
@@ -91,7 +91,7 @@
   #start.landing{--label:clamp(11px,2.1cqw,13px);--right:max(3cqw,env(safe-area-inset-right))}
   .titleActions{max-width:84cqw}
   #start .launch{min-width:0}
-  #start .launch,#game #start #quickBall{padding:0 .85em;gap:.5em}
+  #start .launch,#game #start :is(#quickBall,#quickFight){padding:0 .85em;gap:.5em}
   #start #lastPlayer{max-width:10em;font-size:10px}
   .routeTitle{font-size:9px}
 }
@@ -111,7 +111,7 @@
   .titleMain h1{width:var(--limit);margin-left:-2%}
   .titleMain p{font-size:clamp(14px,4.1cqw,20px);margin:1.8cqh 0 3.5cqh}
   .titleActions{width:100%;max-width:535px;gap:2.4cqw;grid-template-columns:1.35fr 1fr}
-  #start .launch,#game #start #quickBall{min-width:0;gap:.5em;padding:0 .5em}
+  #start .launch,#game #start :is(#quickBall,#quickFight){min-width:0;gap:.5em;padding:0 .5em}
   #start #lastPlayer{max-width:11em}
   #start #startBtn.quiet{grid-column:1 / -1;justify-self:start;height:34px}
   .titleFoot{right:auto;min-height:44px}
@@ -137,6 +137,35 @@
 .titleMain h1 .plainMark{display:block;font:700 min(12.5cqw,18cqh)/.83 Barlow,Impact,sans-serif;transform:skew(-8deg);color:#ffefd3;padding-left:.1em}
 .titleMain h1 .plainMark b{color:#ffb535;display:block}
 @container (orientation:portrait){.titleMain h1 .plainMark{font-size:min(21cqw,12cqh)}}
-@container (max-width:340px){#start .launch,#game #start #quickBall{font-size:11px}}
+@container (max-width:340px){#start .launch,#game #start :is(#quickBall,#quickFight){font-size:11px}}
 
 .titleMain h1:not(.noLogo) .plainMark{display:none}
+
+/* Akses langsung ke dua arena tanpa membuka profil. */
+.titleActions{grid-template-columns:auto auto auto;max-width:76cqw}
+#game #start #quickBall{grid-column:3}
+#game #start #quickFight{grid-column:2}
+#game #start #quickFight svg{color:#ffc56e}
+#game #start #quickBall svg{color:#83dddf}
+@container (orientation:landscape) and (max-height:560px){
+  #start #startBtn.quiet{grid-column:1;justify-self:start}
+  .titleActions{gap:7px}
+}
+@container (orientation:landscape) and (max-width:560px){
+  #game #start :is(#quickBall,#quickFight) svg{display:none}
+  #game #start .titleActions{gap:5px;max-width:94cqw}
+  #game #start .titleActions button{font-size:clamp(10px,2.55cqw,12px);padding-inline:.7em}
+}
+@container (orientation:portrait){
+  .titleActions{max-width:min(100%,470px);grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,1.35cqh,12px)}
+  #start .launch{grid-column:1 / -1}
+  #game #start #quickFight{grid-column:1;grid-row:2}
+  #game #start #quickBall{grid-column:2;grid-row:2}
+  #start #startBtn.quiet{grid-column:1 / -1;grid-row:3;justify-self:center}
+  #start #lastPlayer{max-width:17em}
+}
+@container (orientation:portrait) and (max-height:620px){
+  #start.landing{--limit:min(74cqw,40cqh);--btnh:41px}
+  #start.returning .titleMain p{display:none}
+  #start.returning .titleActions{margin-top:2cqh}
+}

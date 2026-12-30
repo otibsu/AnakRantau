@@ -1,26 +1,49 @@
-# ANAK RANTAU v0.4.2
+# ANAK RANTAU v0.4.3
 
 ## Membuka permainan
 
-Buka `index.html` di Chrome, Edge, atau Firefox untuk mencoba perjalanan dan latihan lokal. Berkas ini sudah membawa mesin 3D, ekspresi panco, tata letak, font dan tekstur. Untuk melihat progres lama atau memakai Firebase, gunakan situs yang biasa dipakai bermain melalui profil browser yang sama.
+Buka `index.html` di Chrome, Edge, atau Firefox untuk mencoba perjalanan, bela diri, panco dan latihan futsal lokal. Kode 3D, tekstur, ekspresi dan suara pertarungan sudah ada di dalamnya. Untuk melanjutkan progres lama, gunakan alamat situs dan profil peramban yang sama seperti sebelumnya.
 
 ## Memperbarui situs GitHub Pages
 
-1. Buat salinan cadangan folder game. Ekstrak patch di folder yang memuat `index.html` lama, gabungkan subfolder dan pilih timpa untuk nama yang sama. Pertahankan `src/firebase-config.js`. Patch tidak mengubah konfigurasi itu.
-2. Unggah isi hasil ekstraksi ke cabang dan folder yang diterbitkan oleh GitHub Pages, termasuk `index.html` dan `sw.js` pada tingkat yang sama. Jangan unggah ZIP mentah atau menambah subfolder di atasnya. Simpan dalam satu commit.
-3. Setelah deployment selesai, tutup semua tab game dan buka [ANAK RANTAU v0.4.2](https://otibsu.github.io/AnakRantau/?v=0.4.2). Cek tulisan v0.4.2 di layar awal. Di ponsel, tutup PWA lama dan buka tautan di Chrome saat terhubung internet satu kali.
-4. Jika tulisan masih v0.4.1, gunakan Ctrl+Shift+R di PC atau periksa cabang dan folder deployment GitHub Pages. Jangan menghapus data situs atau penyimpanan lokal. Hindari membuat karakter baru jika ingin mempertahankan progres.
-5. Pilih **Lanjutkan** atau buat karakter pertama. Masuk ke kota dan pilih **Menu → Kompetisi → Panco**. Pilih lawan komputer atau teman. Tekan J atau ketuk Dorong. Tombol kembali di kiri atas mengembalikan pemain ke kota.
+Patch kumulatif ini berlaku untuk v0.4.1 dan v0.4.2. Tidak perlu memasang v0.4.2 terlebih dahulu.
 
-## Tentang pesan prepareExpression
+1. Buat cadangan folder game. Ekstrak ZIP di folder yang memuat `index.html` lama. Gabungkan subfolder dan timpa berkas yang namanya sama. Biarkan `src/firebase-config.js` tetap di tempatnya.
+2. Unggah semua isi patch dalam satu commit ke folder yang diterbitkan GitHub Pages. Pastikan `index.html` dan `sw.js` sejajar di folder itu. Jangan menaruhnya di dalam subfolder tambahan.
+3. Setelah GitHub Pages selesai menerbitkan perubahan, tutup tab game dan aplikasi lama. Buka [ANAK RANTAU v0.4.3](https://otibsu.github.io/AnakRantau/?v=0.4.3) satu kali saat terhubung ke internet.
+4. Cek tulisan **v0.4.3** pada halaman awal. Jika masih muncul versi lama, tekan Ctrl+Shift+R di PC atau buka kembali alamat tadi di Chrome Android. Cek juga cabang dan folder publik di pengaturan Pages. Pertahankan data situs dan pilih **Lanjutkan** untuk memuat karakter lama.
 
-Versi sebelumnya meminta fungsi ekspresi wajah dari berkas kepala yang terpisah. Jika `head.js` dan `panco.js` berasal dari versi berbeda, browser bisa menghentikan seluruh pemuatan. Versi 0.4.2 memakai satu halaman yang memuat seluruh kode permainan dan perubahan ekspresi. Versi ini tidak membutuhkan unduhan modul terpisah saat masuk. Sumber kedua modul juga diperbarui agar salinan modular lama dapat diperbaiki.
+## Menjajal gerakan baru
 
-Jika konsol masih merujuk ke `bootstrap.js?v=0.4.1` atau `panco.js:4`, browser masih memuat halaman lama. Periksa `index.html` di folder publik. Berkas baru berukuran sekitar 6 MB dan mempunyai penanda `ar-build` untuk versi 0.4.2. Unduhan pertama bisa lebih lama di jaringan pelan. Cache PWA disiapkan setelah berkas lengkap tersedia.
+Untuk langsung menguji gerakan, pilih **Duel cepat** di halaman awal. Kamu akan berlatih melawan Raka dengan karakter yang sudah ada atau karakter sementara. Progres tidak berubah. Pilih Menu lalu Halaman awal untuk keluar. Permainan akan dijeda jika tab disembunyikan.
+
+Untuk pertandingan yang memberi hadiah, pilih **Menu → Kompetisi → Bela diri** di kota. Pilih **Lawan komputer** atau **Duel satu perangkat**. Hadiah hanya berlaku untuk kemenangan melawan komputer dalam mode perjalanan. Pemain kedua tersedia untuk duel lokal.
+
+| Aksi | Pemain 1 | Pemain 2 | Ponsel |
+| --- | --- | --- | --- |
+| Gerak | WASD | Tombol panah | Joystick masing-masing |
+| Tinju | J | U | Tinju |
+| Tendang | L | O | Tendang |
+| Tangkis | Tahan K | Tahan I | Tahan Tangkis |
+| Jeda | Esc | Esc | Menu |
+
+Coba pukul sekali dari posisi awal. Jika terlalu jauh, hanya terdengar ayunan dan HP lawan tetap. Majulah sekitar satu langkah dan tinju lagi. Tekan berurutan untuk berganti tangan. Tendangan butuh persiapan lebih lama dan bisa menjangkau lebih jauh. Mundur sebelum serangan lawan sampai untuk menghindar.
+
+Kilatan keemasan muncul saat tangan atau kaki mengenai sasaran. Kilatan biru menunjukkan tangkisan yang mengurangi dampak. Tombol suara mengaktifkan atau mematikan efek audio. Periksa juga volume media perangkat. Pengaturan sistem untuk mengurangi gerakan akan meniadakan getaran kamera dan jejak serangan.
+
+Di pembuatan karakter, pilih bagian tubuh dan aliran bela diri, lalu pilih **Peragakan gerakan**. Dalam pratinjau ini hanya terdengar ayunan karena tidak ada lawan.
+
+## Jalan dan lapangan
+
+Lampu berada di trotoar dan menghadap ke jalan. Setiap kabel memanjang dari isolator ke isolator di tiang berikutnya. Kaki tiang kanopi dan umbul-umbul mengikuti posisi penghalang saat berjalan. Kios Pasar Rantau mendapat ruang di depan bangunan. Penyangga dan dudukan lampu tribun futsal sudah sejajar.
+
+## Pemulihan saat halaman gagal dimuat
+
+Versi ini juga memuat perbaikan ekspresi panco. Bila konsol masih merujuk ke `bootstrap.js?v=0.4.1` atau `panco.js:4`, periksa halaman yang diterbitkan. Berkas `index.html` baru berukuran sekitar 6,4 MB, memiliki penanda `ar-build` 0.4.3 dan berakhir dengan penanda `ar-finish-0.4.3`. Pembaruan PWA baru tersimpan setelah berkas lengkap tersedia.
 
 ## Mode daring dan pemeliharaan
 
-Firebase hanya dibaca saat memilih gabung via Firebase atau cadangan profil. Tidak diperlukan perubahan Authentication atau Rules untuk mengatasi error ekspresi. Lihat [panduan Firebase](FIREBASE.md) jika memakai fitur daring. Berkas HTML mandiri yang dibuka langsung melalui pengelola berkas hanya mengaktifkan permainan lokal.
+Firebase hanya dibaca saat memilih gabung via Firebase atau cadangan profil. Pembaruan gerakan dan suara tidak memerlukan perubahan Authentication atau Rules. Lihat [panduan Firebase](FIREBASE.md) jika memakai fitur daring. Berkas HTML mandiri yang dibuka langsung melalui pengelola berkas hanya mengaktifkan permainan lokal.
 
 Sumber game tetap terpisah di `src`, `assets` dan `vendor`. Untuk pengembangan berikutnya, ubah sumber atau `tools/template.html` lalu jalankan `node tools/build.mjs` dengan Node.js 22 terbaru atau 24 di komputer pengembang. Ini dilakukan hanya jika mengubah sumber. ZIP ini sudah berisi hasil siap unggah. Ganti versi di sumber, template dan worker saat membuat rilis baru. Pembuat paket memeriksa impor, ekspor dan fungsi ekspresi sebelum menulis halaman. Berkas konfigurasi tidak disisipkan ke hasil pembuatan.
 
@@ -64,4 +87,4 @@ Untuk saling senggol, kedua pemain memilih Mode Usil hingga tertulis Aktif di me
 
 ## Batas pengujian
 
-Pengujian otomatis mencakup simulasi bola, aturan gol, kontrol, data avatar, senggolan dan enam klien program yang terhubung ke server LAN. Belum dilakukan uji langsung pada enam perangkat fisik dan proyek Firebase aktif. Peramban, jenis perangkat dan kualitas koneksi dapat memengaruhi respons kontrol. Futsal daring memakai perangkat pemandu sehingga ditujukan untuk laga persahabatan. Duel, panco dan balap mempertahankan mode v0.3.0.
+Pengujian otomatis mencakup waktu benturan, gerak sendi, kendali dua pemain, pemutaran efek dengan simulasi Web Audio, letak tiang, simulasi bola, aturan gol, kontrol, data avatar, senggolan dan enam klien program yang terhubung ke server LAN. Belum dilakukan uji langsung pada enam perangkat fisik dan proyek Firebase aktif. Peramban, jenis perangkat dan kualitas koneksi dapat memengaruhi respons kontrol. Futsal daring memakai perangkat pemandu sehingga ditujukan untuk laga persahabatan. Duel dan panco dapat dimainkan melawan komputer atau berdua pada satu perangkat. Balap sepeda memakai lawan komputer.

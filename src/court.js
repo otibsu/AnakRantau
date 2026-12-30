@@ -91,8 +91,10 @@ export function buildCourt(profiles,me=0,low=false){
   }
   // Tiang gedung, bangku cadangan, dan lampu di sisi panjang.
   for(let j=-2;j<=2;j++){
-    box('#172531',j*6.85,3,-8.92,.17,9,.24);
-    box(glow,j*6.63,3.66,-8.61,1.73,.1,.20)
+    const cx=j*6.54;
+    box('#172531',cx,3.5,-8.91,.17,7,.24);
+    box('#34404b',cx,3.66,-8.74,.09,.086,.35);
+    box(glow,cx,3.66,-8.55,1.73,.1,.20)
   }
   for(let j=0;j<40;j++){
     const x=(j-19.5)*.658;

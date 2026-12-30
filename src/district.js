@@ -1,3 +1,4 @@
+import {wirePoint} from './poles.js';
 // Permukaan lingkungan tersusun dalam kelompok per bahan untuk membatasi draw call.
 import * as T from '../vendor/three.module.min.js';
 import {texture} from './surfaces.js';
@@ -129,23 +130,21 @@ export function district(scene){
       }
     }
   }
-  function street(){
-    // Jaringan kabel yang melengkung di atas trotoar.
-    for(const z of [-3.67,3.67])for(let j=0;j<3;j++){
-      const left=-42+28*j;
+  function street({rows,flags}){
+    for(const row of rows)for(let j=1;j<row.length;j++){
       for(let k=0;k<3;k++){
-        const at=(t,off)=>[left+28*t,5.06+k*.22-2.65*t*(1-t)+off,z+.1*k];
-        for(let i=0;i<16;i++){
-          const u=i/16,v=(i+1)/16;
-          metal.quad(at(u,0),at(v,0),at(v,.027),at(u,.027),-1,.021)
+        const a=row[j-1].pins[k],b=row[j].pins[k];
+        for(let n=0;n<12;n++){
+          const u=wirePoint(a,b,n/12),v=wirePoint(a,b,(n+1)/12);
+          metal.quad(u,v,[v[0],v[1]+.019,v[2]],[u[0],u[1]+.019,u[2]],-1,.022);
+          const dx=a[2]===b[2]?0:.016,dz=dx?0:.016;
+          metal.quad(u,v,[v[0]+dx,v[1],v[2]+dz],[u[0]+dx,u[1],u[2]+dz],-1,.022)
         }
       }
     }
-    // Umbul merah putih di area permukiman dan gelanggang.
-    for(const [x,z] of [[4.72,11.7],[-8,13.3],[20,18.4],[-28,5.2],[6,-25.3]]){
-      metal.quad([x-.02,0,z],[x+.02,0,z],[x+.02,4.1,z],[x-.02,4.1,z],-1,.56);
+    for(const {x,z,y} of flags){
       for(let i=0;i<11;i++){
-        const point=(v,h)=>[x-v*1.42,4-h*.46-.23*v+.06*Math.sin(v*9),z+Math.sin(v*12)*.12];
+        const point=(v,h)=>[x-v*1.42,y+4-h*.46-.23*v+.06*Math.sin(v*9),z+Math.sin(v*12)*.12];
         const a=i/11,b=(i+1)/11;
         for(let h=0;h<2;h++)metal.quad(point(a,h),point(b,h),point(b,h+1),point(a,h+1),-1,h?.98:[.8,.018,.013])
       }

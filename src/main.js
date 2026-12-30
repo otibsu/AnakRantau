@@ -1,10 +1,14 @@
+import {newDuel,stepDuel,beginStrike,duelCamera} from './duel.js';
+import {resetFighter} from './fight-pose.js';
+import {paintDuel} from './impact.js';
+import {unlockArena,soundArena,quietArena} from './ringside.js';
 import {Football} from './football.js';
 import {closestPeer,gestureTick,sendGesture,gesturePose} from './social.js';
 import {walkCity,placePlayer,closestResident,ground,turnToward} from './streets.js';
 import {setupDisplay} from './display.js';
 import {makePanco,framePanco,resetPanco,posePanco,stepPanco,pushPanco,disposePanco} from './panco.js';
 import * as T from '../vendor/three.module.min.js';
-import {PLACES,ROUTE,STYLES,COLORS,initialProfile,normalize,unpackLook,loadProfile,saveProfile,level} from './data.js';
+import {PLACES,ROUTE,COLORS,initialProfile,normalize,unpackLook,loadProfile,saveProfile,level} from './data.js';
 import {Creator} from './creator.js';
 import {makeCharacter,animateCharacter,bicycle,releaseRig} from './character.js';
 import {makeWorld,makeStudio,makeRenderer,canMove} from './world.js';
@@ -13,7 +17,6 @@ import {UI,el,hide,text,button,para} from './ui.js';
 import {Network} from './net.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const dist=(a,b)=>Math.hypot(a.position.x-b.position.x,a.position.z-b.position.z);
-function lookAt(a,b){a.rotation.y=Math.atan2(b.position.x-a.position.x,b.position.z-a.position.z)}
 const angle=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t;
 export class Game{
 constructor(){
@@ -27,6 +30,12 @@ get world(){return this._world??=makeWorld()}
 set world(value){this._world=value}
 bind(){
   this.display=setupDisplay(this);
+  this.reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  this.impactCanvas=el('hitFX');
+  el('quickFight').onclick=()=>this.quickFight();
+  const unlock=()=>{if(this.mode==='fight'&&this.sound&&this.audio?.state!=='running')unlockArena(this)};
+  window.addEventListener('pointerdown',unlock,true);
+  window.addEventListener('keydown',unlock,true);
   window.addEventListener('keydown',e=>{
     if(this.mode!=='panco'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
     const k=e.key.toLowerCase();
@@ -46,6 +55,7 @@ bind(){
   };
   el('pancoPause').onclick=()=>this.pausePanco();
   document.addEventListener('visibilitychange',()=>{
+    if(document.hidden&&this.mode==='fight'&&!this.ui.open)this.ui.menu();
     if(document.hidden&&this.mode==='panco'&&this.match.phase==='live'&&!this.match.paused)this.pausePanco()
   })
 }
@@ -59,7 +69,7 @@ showCreator(edit){this.creator.show(edit)}
 enterWorld(){if(!this.profile)return;this.mode='world';this.moveAmount=0;this.match=null;hide('start');hide('creator');this.refreshCharacter();placePlayer(this.world,this.player,...this.profile.position);this.near=null;this.input.orbit=1.31;this.player.rotation.y=this.input.orbit-Math.PI;this.input.reset();this.ui.playing(true);this.ui.update();this.snapCamera();this.save()}
 goHome(){this.gesture=null;this.nudge=null;this.playful=false;this.save();this.net.leave().catch(()=>{});this.mode='start';this.ui.playing(false);hide('start',false);this.creator.home();this.input.reset()}
 refreshCharacter(){const old=this.player;this.player=makeCharacter(this.profile);this.player.position.copy(old.position);this.player.rotation.copy(old.rotation);releaseRig(old);this.world.scene.add(this.player)}
-save(){if(!this.profile)return;if(this.mode==='world'){this.profile.position=[this.player.position.x,this.player.position.z]}saveProfile(this.profile);this.ui.update()}
+save(){if(this.trial||!this.profile)return;if(this.mode==='world'){this.profile.position=[this.player.position.x,this.player.position.z]}saveProfile(this.profile);this.ui.update()}
 reward(cash,xp){const old=level(this.profile);this.profile.cash+=cash;this.profile.xp+=xp;this.save();if(level(this.profile)>old)this.ui.toast('Level naik! LV. '+level(this.profile))}
 travel(id){if(this.mode!=='world')return;const p=PLACES.find(x=>x.id===id);if(!p)return;this.player.userData.pace=0;this.moveAmount=0;this.near=null;this.talking=null;
   this.ui.speech();placePlayer(this.world,this.player,p.x,p.z);this.player.rotation.y=0;this.snapCamera();this.save()}
@@ -147,16 +157,56 @@ worldCamera(dt,snap=false){
   this.camera.lookAt(this.target)
 }
 prepareMatch(){this.talking=null;this.ui.speech?.();this.player.userData.pace=0;this.returnPos=this.player.position.clone();this.returnYaw=this.player.rotation.y;this.input.reset();this.ui.nearest(null);hide('quest');hide('mapHud');hide('prompt');this.near=null}
-startFight(local){this.prepareMatch();this.mode='fight';const opp=makeCharacter({shirt:'brick',face:1,cut:2,skin:2,hair:0,body:1.09});this.world.scene.add(opp);this.player.position.set(23.6,.33,26);opp.position.set(26.4,.33,26);lookAt(this.player,opp);lookAt(opp,this.player);this.camera?.position.set(25.7,2.65,26+Math.max(4.2,5/(this.camera.aspect*.79)));this.match={type:'fight',local,opp,hp:[100,100],time:60,cool:[0,0],attack:[0,0],block:[false,false],move:[0,0],aiWait:.35,style:[this.profile.style,'Boxing']};this.ui.fightHud(this.match);this.display?.controls()}
-fightAttack(i){const m=this.match;if(m.cool[i]>0)return;const a=i?m.opp:this.player,b=i?this.player:m.opp,st=STYLES[m.style[i]];m.cool[i]=st.cooldown;m.attack[i]=1;lookAt(a,b);if(dist(a,b)<=st.range){const fitness=i?1:this.profile.fitness;let dmg=st.damage*(.94+fitness*.06)*(m.block[1-i] ? .25 : 1);m.hp[1-i]-=dmg;this.sfx(m.block[1-i]?145:85);const push=b.position.clone().sub(a.position).setY(0).normalize();this.moveModel(b,push.x,push.z,.085,2.5,{x:25,z:26,r:3.7},false)}else this.sfx(260)}
-fightUpdate(dt,now){const m=this.match,bounds={x:25,z:26,r:3.7};m.time-=dt;m.cool=m.cool.map(x=>Math.max(0,x-dt));m.attack=m.attack.map(x=>Math.max(0,x-dt*3.0));const a=this.input.move();m.move[0]=a.len;m.block[0]=this.input.down('k','block');this.moveModel(this.player,a.x,a.z,dt,m.block[0]?1.1:2.5,bounds,false);
-if(m.local){const b=this.input.move(true);m.move[1]=b.len;m.block[1]=this.input.down('i');this.moveModel(m.opp,b.x,b.z,dt,m.block[1]?1.1:2.5,bounds,false)}
-else{
-const d=dist(this.player,m.opp);const dx=this.player.position.x-m.opp.position.x,dz=this.player.position.z-m.opp.position.z;const den=Math.max(.1,Math.hypot(dx,dz));m.move[1]=d>1.4 ? .8 : 0;m.block[1]=m.attack[0]>.45&&m.cool[1]<.08&&Math.sin(now*.002)>0.35;if(d>1.45)this.moveModel(m.opp,dx/den,dz/den,dt,1.65,bounds,false);m.aiWait-=dt;if(d<1.8&&m.aiWait<0&&!m.block[1]){this.fightAttack(1);m.aiWait=.55+Math.random()*.55}
+quickFight(){
+  if(this.mode!=='start'||this.trial)return;
+  unlockArena(this);this.ui.close();
+  this.trial={profile:this.profile};
+  this.profile=this.profile?{...this.profile}:initialProfile('Kamu');
+  this.mode='world';hide('start');this.refreshCharacter();this.ui.playing(true);
+  this.startFight(false)
 }
-if(this.input.down('j','attack')&&!m.block[0])this.fightAttack(0);if(m.local&&this.input.down('u')&&!m.block[1])this.fightAttack(1);
-if(dist(this.player,m.opp)<.75){let dx=this.player.position.x-m.opp.position.x,dz=this.player.position.z-m.opp.position.z;if(Math.abs(dx)+Math.abs(dz)<.01)dx=.1;const l=Math.hypot(dx,dz);this.moveModel(this.player,dx/l,dz/l,dt,1.1,bounds,false);this.moveModel(m.opp,-dx/l,-dz/l,dt,1.1,bounds,false)}
-lookAt(this.player,m.opp);lookAt(m.opp,this.player);animateCharacter(this.player,dt,{move:m.move[0],attack:m.attack[0],block:m.block[0],fight:true,style:m.style[0]});animateCharacter(m.opp,dt,{move:m.move[1],attack:m.attack[1],block:m.block[1],fight:true,style:m.style[1]});this.moveAmount=m.move[0];if(now-this.lastHud>105){this.ui.fightHud(m);this.lastHud=now}if(m.hp[0]<=0||m.hp[1]<=0||m.time<=0){let winner=m.hp[0]===m.hp[1]?'draw':m.hp[0]>m.hp[1]?'p1':'p2';this.endMatch(winner==='p1',false,winner==='draw'?'Seri':winner==='p1'?'Kamu menang':m.local?'Pemain 2 menang':'Lawan menang')}}
+leaveTrial(cancel,label){
+  const m=this.match;
+  releaseRig(m.opp);releaseRig(this.player);quietArena(this);
+  this.player=new T.Group();this.player.position.set(8,.02,11);
+  this.profile=this.trial.profile;this.trial=null;this.match=null;this.mode='start';
+  this.input.reset();this.ui.playing(false);this.display?.controls();
+  hide('start',false);this.creator.home();
+  if(!cancel)this.ui.modal(label||'Latihan selesai',[
+    para('HP akhir · '+Math.ceil(m.hp[0])+' – '+Math.ceil(m.hp[1])+' melawan Raka'),
+    button('Duel lagi',()=>{this.ui.close();this.quickFight()}),
+    button('Halaman awal',()=>this.ui.close(),'secondary')
+  ],'DUEL CEPAT')
+}
+startFight(local){
+  if(this.mode!=='world')return;
+  unlockArena(this);this.prepareMatch();this.mode='fight';
+  const rival={shirt:'brick',face:1,cut:2,skin:2,hair:0,body:1.09};
+  const opp=makeCharacter(rival);
+  this.world.scene.add(opp);
+  const m=this.match=newDuel(this.player,opp,this.profile.style,local,[this.profile,rival]);
+  duelCamera(m,this.camera,0,this.reducedMotion);
+  this.ui.fightHud(m);this.display?.controls();this.lastHud=0
+}
+fightAttack(i,kind='punch'){return this.mode==='fight'&&beginStrike(this.match,i,kind)}
+fightUpdate(dt,now){
+  const m=this.match,I=this.input;
+  const command=(p2)=>{
+    const fist=p2?['u']:['j','attack'],foot=p2?['o']:['l','kick'];
+    const tappedFoot=I.take(...foot),tappedFist=I.take(...fist);
+    const kind=tappedFoot?'kick':tappedFist?'punch':I.down(...foot)?'kick':I.down(...fist)?'punch':null;
+    const {x,z}=I.move(p2);
+    return {x,z,guard:p2?I.down('i'):I.down('k','block'),kind,tap:tappedFoot||tappedFist,
+      held:kind==='kick'?I.down(...foot):I.down(...fist)}
+  };
+  const done=stepDuel(m,dt,[command(false),m.local?command(true):null],this.profile.fitness,e=>soundArena(this,e));
+  this.moveAmount=m.move[0];
+  if(!this.lastHud||now-this.lastHud>80||m.finished){this.ui.fightHud(m);this.lastHud=now}
+  if(done==='done'){
+    const [a,b]=m.hp;
+    this.endMatch(a>b,false,a===b?'Seri':a>b?m.local?'Pemain 1 menang':'Kamu menang':m.local?'Pemain 2 menang':'Lawan menang')
+  }
+}
 startRace(){this.prepareMatch();this.mode='race';hide('mapHud',false);this.player.position.set(ROUTE[0][0],.02,ROUTE[0][1]);this.player.rotation.y=Math.PI;this.input.orbit=.0;const bike=bicycle();this.player.add(bike);let bots=[];for(let i=0;i<3;i++){const model=makeCharacter({shirt:['brick','navy','orange'][i],skin:i,hair:i});const b=bicycle();model.add(b);model.position.set(-33+(i-1)*.95,.02,5+i*.75);this.world.scene.add(model);bots.push({model,next:1,distance:0,speed:[6.9,7.55,6.45][i]})}this.match={type:'race',bike,bots,next:1,time:0,distance:0,finished:false};this.setCheckpoint();this.snapCamera();this.ui.raceHud(this.match);this.display?.controls()}
 setCheckpoint(){const p=ROUTE[this.match.next];if(!p){this.world.checkpoint.visible=false;return}this.world.checkpoint.position.set(p[0],1.2,p[1]);const prev=ROUTE[this.match.next-1];this.world.checkpoint.rotation.y=Math.atan2(p[0]-prev[0],p[1]-prev[1]);this.world.checkpoint.visible=true}
 routeDistance(n,x,z){let d=0;for(let i=1;i<n;i++)d+=Math.hypot(ROUTE[i][0]-ROUTE[i-1][0],ROUTE[i][1]-ROUTE[i-1][1]);if(n>=ROUTE.length)return d;const a=ROUTE[n-1],b=ROUTE[n],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);return d+clamp(((x-a[0])*dx+(z-a[1])*dz)/l,0,l)}
@@ -260,7 +310,10 @@ leavePanco(){
   }
   this.input.reset();this.ui.playing(true);this.snapCamera();this.save()
 }
-endMatch(won,cancel=false,label='',rank=0){if(this.mode==='panco')return this.leavePanco();const m=this.match;if(!m)return;let cash=0,xp=0;if(!cancel){if(m.type==='fight'&&!m.local&&won){this.profile.wins++;cash=1800;xp=55}else if(m.type==='race'&&rank>0){this.profile.races++;cash=rank===1?2500:650;xp=rank===1?65:28}}if(m.opp)releaseRig(m.opp);if(m.bike)releaseRig(m.bike);for(const b of m.bots||[])releaseRig(b.model);this.world.checkpoint.visible=false;this.match=null;this.mode='world';this.moveAmount=0;this.player.position.copy(this.returnPos||new T.Vector3(8,.02,11));this.player.rotation.y=this.returnYaw||0;this.player.userData.body.position.y=0;hide('matchHud');hide('pancoOverlay');this.ui.playing(true);this.snapCamera();this.input.reset();this.reward(cash,xp);if(!cancel){this.ui.modal('Hasil kompetisi',[para(label||'Pertandingan selesai'),para(cash||xp?'Hadiah: Rp'+cash.toLocaleString('id-ID')+' · +'+xp+' EXP':m.local?'Pertandingan lokal tidak menambah uang atau EXP.':'Tidak ada hadiah kali ini.'),button('Kembali ke kota',()=>this.ui.close())],'PERTANDINGAN SELESAI')}}
+endMatch(won,cancel=false,label='',rank=0){if(this.mode==='panco')return this.leavePanco();const m=this.match;if(!m)return;if(this.trial&&m.type==='fight')return this.leaveTrial(cancel,label);let cash=0,xp=0;if(!cancel){if(m.type==='fight'&&!m.local&&won){this.profile.wins++;cash=1800;xp=55}else if(m.type==='race'&&rank>0){this.profile.races++;cash=rank===1?2500:650;xp=rank===1?65:28}}if(m.opp){
+    resetFighter(this.player);releaseRig(m.opp);quietArena(this);
+    const c=this.impactCanvas;if(c)c.getContext('2d')?.clearRect(0,0,c.width,c.height)
+  }if(m.bike)releaseRig(m.bike);for(const b of m.bots||[])releaseRig(b.model);this.world.checkpoint.visible=false;this.match=null;this.mode='world';this.moveAmount=0;this.player.position.copy(this.returnPos||new T.Vector3(8,.02,11));this.player.rotation.y=this.returnYaw||0;this.player.userData.body.position.y=0;hide('matchHud');hide('pancoOverlay');this.ui.playing(true);this.snapCamera();this.input.reset();this.reward(cash,xp);if(!cancel){this.ui.modal('Hasil kompetisi',[para(label||'Pertandingan selesai'),para(cash||xp?'Hadiah: Rp'+cash.toLocaleString('id-ID')+' · +'+xp+' EXP':m.local?'Pertandingan lokal tidak menambah uang atau EXP.':'Tidak ada hadiah kali ini.'),button('Kembali ke kota',()=>this.ui.close())],'PERTANDINGAN SELESAI')}}
 update(dt,now){
 if(this.net?.wire&&this.mode!=='world'&&this.profile)this.net.tick(now,this.profile,{...this.pose(),visible:false,gesture:null,fun:false});
 if(this.football?.active)return this.football.step(Math.min(.25,this.elapsed||dt));
@@ -270,13 +323,7 @@ if(this.mode==='panco'){this.pancoUpdate(Math.min(1,this.elapsed||dt));return}
 if(this.input.take('escape')){if(this.ui.open)this.ui.close();else if(this.talking){this.talking=null;this.ui.speech()}else this.ui.menu()}
 if(!this.ui.open){if(this.mode==='world')this.worldMove(dt);else if(this.mode==='fight')this.fightUpdate(dt,now);else if(this.mode==='race')this.raceUpdate(dt,now);this.world.update(dt,this.mode==='world'?this.player.position:null)}
 if(this.mode==='fight'){
-  const a=this.player.position,b=this.match.opp.position;
-  const mid=new T.Vector3((a.x+b.x)/2,1.33,(a.z+b.z)/2);
-  const d=Math.max(4.2,1.95+a.distanceTo(b)*.72,(Math.abs(b.x-a.x)+2.2)/(this.camera.aspect*.79));
-  const desired=new T.Vector3(mid.x+d*.15,2.03+d*.116,mid.z+d);
-  if(this.camera.position.distanceTo(desired)>11)this.camera.position.copy(desired);
-  else this.camera.position.lerp(desired,Math.min(1,dt*8));
-  this.camera.lookAt(mid)
+  duelCamera(this.match,this.camera,dt,this.reducedMotion)
 }else this.worldCamera(dt)
 for(const r of this.remotes.values()){r.model.visible=this.mode==='world';const v=r.pose;r.model.position.lerp(new T.Vector3(v.x,ground(v.x,v.z),v.z),Math.min(1,dt*8));r.model.rotation.y=angle(r.model.rotation.y,v.yaw,Math.min(1,dt*8));animateCharacter(r.model,dt,{move:clamp(Number(v.move)||0,0,1.3)});
   if(this.net?.wire)gesturePose(r.model,v,this.net.wire.now())
@@ -284,7 +331,8 @@ for(const r of this.remotes.values()){r.model.visible=this.mode==='world';const 
 if(this.mode==='world')this.ui.peers?.(closestPeer(this));else hide('peerDock');
 if(this.mode==='world'){this.net.tick(now,this.profile,this.pose());if(now-this.lastSave>4500){this.save();this.lastSave=now}}
 if(now-this.lastMap>150){this.ui.drawMap();this.lastMap=now}
-for(const c of this.world.fans)c.visible=this.mode==='fight';
+for(const c of this.world.fans)c.visible=this.mode==='fight'&&c.position.distanceTo(this.camera.position)>2.74;
+for(const ring of this.world.markers||[])ring.visible=this.mode==='world';
 const sky=this.world.sky;
 sky.position.x=this.camera.position.x;sky.position.z=this.camera.position.z;
 for(const label of this.world.labels){
@@ -293,10 +341,14 @@ for(const label of this.world.labels){
   label.scale.setScalar(Math.min(1,d/14)*2.9);label.scale.y=label.scale.x/4
 }
 this.renderer.render(this.world.scene,this.camera);
+if(this.mode==='fight'&&this.impactCanvas){
+  const game=el('game');
+  paintDuel(this.impactCanvas,this.match,this.camera,game.clientWidth,game.clientHeight,this.reducedMotion)
+}
 }
 }
 if(typeof window!=='undefined'&&typeof document!=='undefined'){
   const game=new Game();window.__AR_GAME__=game;
-  for(const id of ['guide','quickBall','coverAudio','startBtn','continueBtn','coverScreen'])el(id).disabled=false;
+  for(const id of ['guide','quickFight','quickBall','coverAudio','startBtn','continueBtn','coverScreen'])el(id).disabled=false;
   el('start').setAttribute('aria-busy','false');
 }

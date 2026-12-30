@@ -1,3 +1,4 @@
+import {quietArena,unlockArena} from './ringside.js';
 import {networkError} from './firebase-options.js';
 import {PLACES,COLORS,COSTUMES,level,rupiah,quest} from './data.js';
 export const el=id=>document.getElementById(id);
@@ -8,7 +9,7 @@ export function button(label,action,type='primary'){const b=node('button','btn '
 export function menuItem(icon,label,description,action){const b=node('button','menu-item');const tile=node('span','tile',icon),body=node('span');body.append(node('strong','',label),node('small','',description));b.append(tile,body,node('span','next','›'));b.addEventListener('click',action);return b}
 export function para(s){return node('p','',s)}
 export class UI{
-constructor(game){this.g=game;this.open=false;this.timeout=null;el('modalClose').onclick=()=>this.close();el('modal').onclick=e=>{if(e.target===el('modal'))this.close()};el('menuBtn').onclick=()=>this.menu();el('profileBtn').onclick=()=>this.profile();el('mapExpand').onclick=()=>this.locations();el('soundBtn').onclick=()=>{this.g.sound=!this.g.sound;el('soundBtn').textContent=this.g.sound?'♪':'×';this.toast(this.g.sound?'Suara aktif':'Suara nonaktif')};el('interactBtn').onclick=()=>this.g.interact()}
+constructor(game){this.g=game;this.open=false;this.timeout=null;el('modalClose').onclick=()=>this.close();el('modal').onclick=e=>{if(e.target===el('modal'))this.close()};el('menuBtn').onclick=()=>this.menu();el('profileBtn').onclick=()=>this.profile();el('mapExpand').onclick=()=>this.locations();el('soundBtn').onclick=()=>{this.g.sound=!this.g.sound;if(!this.g.sound)quietArena(this.g);else unlockArena(this.g);el('soundBtn').textContent=this.g.sound?'♪':'×';el('soundBtn').setAttribute('aria-pressed',String(this.g.sound));if(this.g.mode!=='fight')this.toast(this.g.sound?'Suara aktif':'Suara nonaktif')};el('interactBtn').onclick=()=>this.g.interact()}
 toast(s){if(this.g.mode==='panco')return;text('toast',s);el('toast').classList.add('show');clearTimeout(this.timeout);this.timeout=setTimeout(()=>el('toast').classList.remove('show'),2600)}
 modal(title,body,eyebrow='ANAK RANTAU'){hide('peerDock');this.open=true;this.g.talking=null;this.speech();this.g.input.reset();text('modalTitle',title);text('modalEyebrow',eyebrow);el('modalBody').replaceChildren(...body);hide('modal',false)}
 close(){this.open=false;hide('modal');this.g.input.reset()}
@@ -18,7 +19,13 @@ playing(on){
   if(!on)for(const id of ['prompt','matchHud'])hide(id);
   if(on)this.g.display?.controls()
 }
-menu(){if(!this.g.profile||this.g.mode==='panco')return;const g=this.g;if(g.mode!=='world'){this.modal('Pertandingan dijeda',[para('Kembali ke kota akan mengakhiri kompetisi tanpa hadiah.'),menuItem('▶','Lanjutkan','Kembali ke pertandingan',()=>this.close()),menuItem('↩','Batalkan pertandingan','Kembali ke posisi awal',()=>{this.close();g.endMatch(false,true)})]);return}this.modal('Menu perjalanan',[
+menu(){if(!this.g.profile||this.g.mode==='panco')return;const g=this.g;if(g.mode==='fight'){
+  quietArena(g);
+  this.modal('Duel dijeda',[
+    menuItem('▶','Lanjutkan','Kembali ke arena',()=>this.close()),
+    menuItem('↩',g.trial?'Halaman awal':'Kembali ke kota',g.trial?'Akhiri latihan':'Akhiri duel tanpa hadiah',()=>{this.close();g.endMatch(false,true)})
+  ]);return
+}if(g.mode!=='world'){this.modal('Pertandingan dijeda',[para('Kembali ke kota akan mengakhiri kompetisi tanpa hadiah.'),menuItem('▶','Lanjutkan','Kembali ke pertandingan',()=>this.close()),menuItem('↩','Batalkan pertandingan','Kembali ke posisi awal',()=>{this.close();g.endMatch(false,true)})]);return}this.modal('Menu perjalanan',[
 menuItem('▶','Lanjutkan','Kembali ke kota',()=>this.close()),menuItem('AR','Profil & inventaris','Level, statistik dan kostum',()=>this.profile()),
 menuItem('⌖','Peta lokasi','Arahkan perjalanan ke tujuan',()=>this.locations()),menuItem('⚑','Kompetisi','Futsal, duel, balap sepeda, panco',()=>this.competitions()),
 menuItem('◎','Multiplayer online',g.netState,()=>this.online()),menuItem('⌨','Kontrol & pengaturan','Kamera, tombol, penyimpanan',()=>this.settings()),
@@ -28,13 +35,13 @@ const grid=node('div','shop-grid');for(const id of p.inventory){let c=node('div'
 this.modal(p.name,[stats,para('Aliran: '+p.style+' · EXP '+p.xp+' · Balap selesai '+p.races),button('Ubah penampilan',()=>{this.close();g.showCreator(true)},'secondary'),node('h3','','Inventaris pakaian'),grid]);}
 locations(){const g=this.g;if(g.mode!=='world')return;this.modal('Peta kota',[para('Pilih lokasi untuk perjalanan cepat. Bisa juga mendatangi penanda di dunia 3D.'),...PLACES.map(p=>menuItem(p.icon,p.name,p.desc,()=>{this.close();g.travel(p.id);this.toast('Tiba di '+p.name)}))]);}
 competitions(){const g=this.g;if(g.mode!=='world')return;this.modal('Arena kompetisi',[menuItem('⚽','Futsal 3 lawan 3','Latihan atau enam pemain online',()=>this.futsal()),menuItem('⚑','Bela diri','Silat, karate dan boxing',()=>this.arena()),menuItem('◎','Balap sepeda','Balap melawan tiga peserta AI',()=>this.race()),menuItem('✊','Panco','Adu kekuatan melawan AI / teman',()=>this.panco())]);}
-arena(){this.modal('Gelanggang bela diri',[para(this.g.touch?'Gerakkan joystick untuk mendekat. Ketuk Serang atau tahan Tangkis.':'Bergerak dengan WASD, serang dengan J dan tangkis dengan K.'),menuItem('AI','Lawan komputer','Menang untuk memperoleh EXP dan hadiah',()=>{this.close();this.g.startFight(false)}),menuItem('2P','Duel satu perangkat',this.g.touch?'Dua joystick dan tombol di sisi masing-masing':'P1 · WASD/J/K · P2 · panah/U/I',()=>{this.close();this.g.startFight(true)})]);}
+arena(){this.modal('Gelanggang bela diri',[para(this.g.touch?'Dekati lawan. Ketuk Tinju atau Tendang. Tahan Tangkis saat serangan tiba.':'WASD untuk mendekat, J untuk tinju, L untuk tendangan, dan tahan K untuk menangkis. Tekan J berurutan untuk kombinasi kiri dan kanan.'),menuItem('AI','Lawan komputer','Menang untuk memperoleh EXP dan hadiah',()=>{this.close();this.g.startFight(false)}),menuItem('2P','Duel satu perangkat',this.g.touch?'Dua joystick dan tombol di sisi masing-masing':'P1 · WASD dan J/K/L · P2 · panah dan U/I/O',()=>{this.close();this.g.startFight(true)})]);}
 race(){this.modal('Sirkuit sepeda',[para(this.g.touch?'Ikuti lingkaran hijau dengan joystick. Tahan Kayuh untuk mempercepat.':'Ikuti lingkaran hijau dengan WASD. Tahan Shift untuk mempercepat.'),button('Mulai balapan',()=>{this.close();this.g.startRace()})]);}
 panco(){this.modal('Warung panco',[para(this.g.touch?'Ketuk Dorong berulang. Dalam mode berdua, tiap pemain mengetuk sisinya.':'Tekan J berulang. Pemain kedua menggunakan L. Waktu berjalan mulai dorongan pertama.'),menuItem('AI','Lawan komputer','Adu kekuatan 15 detik',()=>{this.close();this.g.startPanco(false)}),menuItem('2P','Lawan teman','Dua pemain satu perangkat',()=>{this.close();this.g.startPanco(true)})]);}
 shop(){const g=this.g,p=g.profile;const grid=node('div','shop-grid');for(const item of COSTUMES){const owned=p.inventory.includes(item.id),e=node('div','shop-card'),s=node('div','swatch');s.style.background=COLORS[item.id];e.append(s,node('strong','',item.name),node('small','',owned?'Dimiliki':'Rp'+rupiah(item.price)));const b=button(owned?(p.shirt===item.id?'Dipakai':'Pakai'):'Beli',()=>{if(!owned){if(p.cash<item.price){this.toast('Uang belum cukup');return}p.cash-=item.price;p.inventory.push(item.id)}p.shirt=item.id;g.refreshCharacter();g.save();this.shop()},owned?'secondary':'primary');b.disabled=p.shirt===item.id;e.append(b);grid.append(e)}this.modal('Pasar Rantau',[para('Saldo Rp'+rupiah(p.cash)+' · pembelian menggunakan uang virtual game.'),grid]);}
 work(){const g=this.g;let done=0;const progress=node('p','','0/3 peti disortir'),b=button('Susun peti',()=>{done++;progress.textContent=done+'/3 peti disortir';if(done>=3){b.disabled=true;g.profile.work++;g.reward(2000,35);this.close();this.toast('Shift selesai · +Rp2.000 · +35 EXP')} });this.modal('Pekerjaan harian',[para('Mandor: "Tolong susun tiga peti barang ke rak gudang. Jangan sampai ketuker, ya!"'),progress,b],'KAWASAN INDUSTRI');}
 training(){const g=this.g;let reps=0;const p=node('p','','0/5 repetisi'),b=button('Lakukan repetisi',()=>{if(b.disabled)return;reps++;p.textContent=reps+'/5 repetisi';b.disabled=true;if(reps===5){g.profile.training++;g.profile.fitness=Math.min(5,g.profile.fitness+.2);g.reward(0,25);this.close();this.toast('Latihan selesai · kebugaran +0,2 (maks 5) · +25 EXP')}else setTimeout(()=>b.disabled=false,420)});this.modal('Sasana Rantau',[para('Selesaikan lima repetisi latihan. Kebugaran menambah sedikit kekuatan serangan dan panco.'),p,b],'LATIHAN');}
-settings(){const g=this.g;this.modal('Kontrol & pengaturan',[para('Panduan tombol menyesuaikan mode di PC. Di HP, gunakan joystick dan geser area kosong untuk memutar kamera. Tombol Peta berubah menjadi Aksi di tujuan dan Sapa di dekat warga. Gunakan ikon empat sudut untuk beralih layar penuh.'),para('Data offline tersimpan pada browser ini. Jangan hapus data situs jika belum membuat salinan.'),g.renderer.isSoftware?para('Mode grafis ringan aktif karena WebGL 2 tidak tersedia.'):button('Kualitas bayangan: '+(g.renderer.shadowMap.enabled?'aktif':'nonaktif'),()=>{g.renderer.shadowMap.enabled=!g.renderer.shadowMap.enabled;this.settings()},'secondary'),button('Ekspor profil JSON',()=>{const blob=new Blob([JSON.stringify(g.profile,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='anak-rantau-profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},'secondary'),para('Versi 0.4.2 · prototype. Tidak ada transaksi uang asli.')]);}
+settings(){const g=this.g;this.modal('Kontrol & pengaturan',[para('Panduan tombol menyesuaikan mode di PC. Di HP, gunakan joystick dan geser area kosong untuk memutar kamera. Tombol Peta berubah menjadi Aksi di tujuan dan Sapa di dekat warga. Gunakan ikon empat sudut untuk beralih layar penuh.'),para('Data offline tersimpan pada browser ini. Jangan hapus data situs jika belum membuat salinan.'),g.renderer.isSoftware?para('Mode grafis ringan aktif karena WebGL 2 tidak tersedia.'):button('Kualitas bayangan: '+(g.renderer.shadowMap.enabled?'aktif':'nonaktif'),()=>{g.renderer.shadowMap.enabled=!g.renderer.shadowMap.enabled;this.settings()},'secondary'),button('Ekspor profil JSON',()=>{const blob=new Blob([JSON.stringify(g.profile,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='anak-rantau-profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},'secondary'),para('Versi 0.4.3 · prototype. Tidak ada transaksi uang asli.')]);}
 futsal(){
   const g=this.g;
   this.modal('Futsal 3 lawan 3',[
@@ -99,7 +106,30 @@ nearest(p){
   text('interactBtn',meet?'Sapa':'Interaksi');
   hide('prompt',!p);if(p)text('promptText',meet?(this.g.touch?'Sapa ':'')+p.name:p.name)
 }
-fightHud(m){hide('matchHud',false);const e=el('matchHud');e.replaceChildren(node('div','match-title','RONDE · '+Math.max(0,Math.ceil(m.time))+' DETIK'));const bars=node('div','health-row');for(let i=0;i<2;i++){const b=node('div','health'+(i?' opp':'')),fill=node('i');fill.style.width=Math.max(0,m.hp[i])+'%';b.append(fill);bars.append(b)}const labels=node('div','match-labels');labels.append(node('strong','',this.g.profile.name+' · '+Math.max(0,Math.ceil(m.hp[0]))),node('strong','',(m.local?'Pemain 2':'Raka (AI)')+' · '+Math.max(0,Math.ceil(m.hp[1]))));e.append(bars,labels)}
+fightHud(m){
+  if(!m.panel){
+    hide('matchHud',false);
+    const clock=node('div','roundTime');
+    const fighters=[this.g.profile.name,m.local?'Pemain 2':'Raka'].map((name,i)=>{
+      const box=node('div','duelStatus'+(i?' opponent':''));
+      const label=node('div','duelTitle'),amount=node('b'),bar=node('div','duelEnergy');
+      label.append(node('strong','',name),amount);
+      const mark=node('i'),fill=node('i');bar.append(mark,fill);box.append(label,bar);
+      return {amount,box,mark,fill}
+    });
+    el('matchHud').replaceChildren(fighters[0].box,clock,fighters[1].box);
+    m.panel={clock,fighters}
+  }
+  const {clock,fighters}=m.panel,second=Math.max(0,Math.ceil(m.time));
+  if(m.shown!==second){m.shown=second;clock.textContent=String(second).padStart(2,'0');clock.classList.toggle('urgent',second<=10)}
+  fighters.forEach(({amount,box,fill,mark},i)=>{
+    const n=String(Math.max(0,Math.ceil(m.hp[i])));
+    if(n===amount.textContent)return;
+    amount.textContent=n;box.classList.toggle('warning',m.hp[i]<=25);
+    fill.style.transform=mark.style.transform='scaleX('+Math.max(0,m.hp[i]/100)+')'
+  })
+}
+
 raceHud(m){hide('matchHud',false);const e=el('matchHud');e.replaceChildren(node('div','match-title','BALAP SEPEDA · '+Math.floor(m.time)+'s'),node('strong','','Checkpoint '+Math.min(m.next,8)+'/8 · Posisi '+(1+m.bots.filter(b=>b.distance>m.distance).length)+'/4'),node('div','subtle','Ikuti lingkaran hijau'))}
 drawMap(){const g=this.g;if(!g.player)return;const c=el('map'),ctx=c.getContext('2d'),w=c.width,k=w/94,px=x=>w/2+x*k,pz=z=>w/2+z*k;ctx.fillStyle='#2b4336';ctx.fillRect(0,0,w,w);ctx.strokeStyle='#65746b';ctx.lineWidth=7*k;for(const line of [-33,0,33]){ctx.beginPath();ctx.moveTo(px(line),0);ctx.lineTo(px(line),w);ctx.stroke();ctx.beginPath();ctx.moveTo(0,pz(line));ctx.lineTo(w,pz(line));ctx.stroke()}ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';for(const p of PLACES){ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(px(p.x),pz(p.z),5.5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#1a2c22';ctx.fillText(p.name[0],px(p.x),pz(p.z))}if(g.mode==='race'&&g.match){const t=g.route[g.match.next];if(t){ctx.strokeStyle='#d6ff76';ctx.lineWidth=2;ctx.beginPath();ctx.arc(px(t[0]),pz(t[1]),8,0,Math.PI*2);ctx.stroke()}}
 if(g.mode==='world')for(const n of g.world.npcs){

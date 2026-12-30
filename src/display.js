@@ -6,8 +6,8 @@ export function guideFor(mode,local){
   if(mode==='futsal')return [['WASD','Gerak'],['Shift','Lari'],['J','Tembak'],['K','Oper'],['L','Rebut'],['Esc','Keluar']];
   if(mode==='race')return [['WASD','Kemudi'],['Shift','Kayuh cepat'],['Geser','Kamera'],['Esc','Jeda']];
   if(mode==='fight')return local?
-    [['P1 · WASD','Gerak'],['J / K','Serang / tangkis'],['P2 · ↑←↓→','Gerak'],['U / I','Serang / tangkis'],['Esc','Jeda']]:
-    [['WASD','Gerak'],['J','Serang'],['K','Tangkis'],['Esc','Jeda']];
+    [['P1 · WASD','Gerak'],['J / K','Tinju / tangkis'],['L','Tendang'],['P2 · ↑←↓→','Gerak'],['U / I','Tinju / tangkis'],['O','Tendang'],['Esc','Jeda']]:
+    [['WASD','Gerak'],['J','Tinju'],['L','Tendang'],['K','Tangkis'],['Esc','Jeda']];
   return [['WASD','Gerak'],['Shift','Lari'],['Geser','Kamera'],['E','Aksi / sapa'],['Esc','Menu']]
 }
 export function setupDisplay(g){
@@ -78,7 +78,7 @@ export function setupDisplay(g){
     if(touch)try{await screen.orientation?.lock?.('landscape')}catch{}
     schedule()
   }
-  for(const id of ['startBtn','continueBtn','launchBtn','quickBall'])$(id).addEventListener('click',()=>{
+  for(const id of ['startBtn','continueBtn','launchBtn','quickBall','quickFight'])$(id).addEventListener('click',()=>{
     if(!native())expand();
     else{started=true;schedule()}
   },true);

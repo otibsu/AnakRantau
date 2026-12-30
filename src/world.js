@@ -1,3 +1,4 @@
+import {roadside,postBounds,pinOffsets} from './poles.js';
 import {RESIDENTS,walkable,ground,updateResident} from './streets.js';
 import {texture} from './surfaces.js';
 import {district} from './district.js';
@@ -27,21 +28,32 @@ if(!big){
     box(scene,'#756e5d',x,.077,edge+side*.19,w+.16,.148,.42);
     const awning=box(scene,'#394e49',x,h-.315,edge+side*.39,w+.37,.076,1.14);
     awning.rotation.x=side*.15;
-    if(z!==15)for(const q of [-1,1])box(scene,'#534940',x+q*(w*.5-.053),h*.44,edge+side*.77,.078,h*.88,.078)
+    for(const q of [-1,1]){
+      const px=x+q*(w*.5-.093),pz=edge+side*.78;
+      const top=h-.38,base=ground(px,pz)>.05?ground(px,pz)-.02:-.032;
+      box(scene,'#534940',px,(top+base)*.5,pz,.084,top-base,.084);
+      coll.push(postBounds(px,pz,.042,'awning'))
+    }
     box(scene,'#292f32',x,h-.42,edge+side*.923,w+.39,.122,.071)
   }
 }
 coll.push({x,z,w:w/2+.25,d:d/2+.25});
 }
 function tree(s,x,z,size=1){s.userData.district.palm(x,z,size)}
-function lamppost(s,x,z){
-  const side=z<0?1:-1;
-  obj(s,'cyl','#364348',x,2.87,z,.073,5.74,.073);
-  box(s,'#303331',x,5.4,z,.13,.1,1.06);
-  box(s,'#394446',x,4.82,z+side*.71,.086,.09,1.61);
-  box(s,'#394447',x,4.81,z+side*1.45,.34,.13,.65);
-  const bulb=box(s,'#ffd998',x,4.737,z+side*1.45,.317,.067,.58,false);
-  bulb.material.emissive.set('#ffb05c');bulb.material.emissiveIntensity=2.4
+function lamppost(scene,post){
+  const {x,z,y,dx,dz}=post;
+  const pole=new T.Group();pole.name='Lampu trotoar';pole.position.set(x,y,z);
+  pole.rotation.y=Math.atan2(dx,dz);scene.add(pole);post.model=pole;
+  obj(pole,'cyl','#68645c',0,.19,0,.126,.38,.126);
+  obj(pole,'cyl','#4e5657',0,2.86,0,.068,5.50,.068);
+  box(pole,'#30393b',0,5.38,0,.113,.084,1.06);
+  for(const off of pinOffsets)obj(pole,'cyl','#b7b7a6',0,5.508,off,.046,.204,.046);
+  box(pole,'#495b5e',0,4.77,.70,.074,.082,1.47);
+  const brace=box(pole,'#475456',0,4.57,.39,.045,.047,.88);
+  brace.rotation.x=-.49;
+  box(pole,'#384448',0,4.768,1.45,.34,.126,.65);
+  const bulb=box(pole,'#ffe3a5',0,4.698,1.45,.308,.057,.55,false);
+  bulb.material.emissive.set('#ffb05c');bulb.material.emissiveIntensity=2.3
 }
 function road(s,x,z,w,d){
   const horiz=w>d;
@@ -65,8 +77,8 @@ for(let i=0;i<2;i++){obj(scene,'cyl','#a4a49a',-25+i*2.1,5.4,-28,.50,5,.50);obj(
 sign(scene,'KAWASAN INDUSTRI','Pekerjaan harian',-31,3,-23);
 for(let i=0;i<3;i++){building(scene,coll,7+i*8,15,6,5,3,['#c2ac91','#a6b2a0','#c1b9a2'][i],'#865d47')};sign(scene,'KONTRAKAN','Tempat tinggal',8,2.8,8);
 building(scene,coll,24,-19,11,7,4,'#b9b9a7','#314b45','factory');sign(scene,'SASANA RANTAU','Latihan fisik',28,2.8,-13);
-building(scene,coll,13,-24,6,7,3,'#bda58c','#a36d48');building(scene,coll,22,-28,7,5,2.8,'#c9c4a6','#63756b');sign(scene,'PASAR RANTAU','Toko kostum',7,2.8,-30);
-for(let i=0;i<3;i++){let x=6+i*4;box(scene,'#a68a5d',x,.45,-27,2.5,.9,1.6);box(scene,i%2?'#e9c887':'#ae6445',x,2,-27,2.8,.16,2);for(let side of [-1,1])obj(scene,'cyl','#655d4c',x+side*1.0,1.5,-27,.045,1.1,.045);}
+building(scene,coll,13,-20.45,6,7,3,'#bda58c','#a36d48');building(scene,coll,22,-28,7,5,2.8,'#c9c4a6','#63756b');sign(scene,'PASAR RANTAU','Toko kostum',7,2.8,-30);
+for(let i=0;i<3;i++){let x=6+i*4;box(scene,'#a68a5d',x,.45,-27,2.5,.9,1.6);box(scene,i%2?'#e9c887':'#ae6445',x,2,-27,2.8,.16,2);for(const side of [-1,1])for(const front of [-1,1])obj(scene,'cyl','#655d4c',x+side*1.12,1.404,-27+front*.68,.043,1.05,.043);}
 building(scene,coll,-20,18,9,6,3,'#c7b09a','#87664d');sign(scene,'WARUNG PANCO','Kompetisi kekuatan',-17,2.8,27);
 box(scene,'#735b41',-17,.7,24,2.3,.15,1.2);for(const side of [-1,1])box(scene,'#5b4938',-17+side*.9,.35,24,.12,.7,.12);
 box(scene,'#ac9472',24,.08,25,11,.16,11,false);box(scene,'#476664',25,.19,26,8.5,.22,8.5,false);for(const side of [-1,1]){box(scene,'#d9d6b8',25+side*4.1,.32,26,.10,.02,8.2,false);box(scene,'#d9d6b8',25,.32,26+side*4.1,8.2,.02,.10,false)}sign(scene,'GELANGGANG','Silat · Karate · Boxing',30,3.1,27);
@@ -74,23 +86,27 @@ sign(scene,'SIRKUIT SEPEDA','Balap keliling kota',-33,3.0,4);
 for(const [x,z] of [[-21,10],[-12,10],[-21,-8],[-12,-8],[14,-9],[21,8],[11,24],[-10,24]])building(scene,coll,x,z,5.8,5.3,2.5+rnd()*.6,['#cab89c','#b8bfae','#ceb4a3','#a9b5a2'][Math.floor(rnd()*4)],['#855c49','#748078','#987252'][Math.floor(rnd()*3)]);
 for(const x of [-39,-5,5,39])for(let z=-40;z<=40;z+=8){if(Math.abs(z)<5||Math.abs(z-33)<5||Math.abs(z+33)<5)continue;tree(scene,x,z,.75+rnd()*.35)}
 for(const z of [-39,39])for(let x=-28;x<=28;x+=8)if(Math.abs(x)>5)tree(scene,x,z,.9);
-for(let a=-42;a<=42;a+=14){lamppost(scene,a,3.67);lamppost(scene,a,-3.67);if(Math.abs(a)<35){lamppost(scene,-29.5,a);lamppost(scene,29.5,a)}}
+const posts=roadside();
+for(const row of posts.rows)for(const pole of row){
+  lamppost(scene,pole);coll.push(postBounds(pole.x,pole.z,.126,'lamp'))
+}
+for(const f of posts.flags){
+  const mast=obj(scene,'cyl','#9b9e9a',f.x,f.y+2.05,f.z,.026,4.1,.026);
+  mast.name='Tiang umbul';coll.push(postBounds(f.x,f.z,.046,'flag'))
+}
 for(let i=0;i<11;i++){
   const x=-40+i*8;
   for(const z of [-47,47])building(scene,coll,x,z,7.2,5,2.8+rnd()*1.8,'#a59a82','#8e5640',i%3===0?'shop':'house');
-  for(const side of [-1,1])building(scene,coll,side*47,x,5,7.3,3.2+rnd()*2.3,'#9a9382','#715649',i%4===1?'factory':'house')
+  for(const side of [-1,1])building(scene,coll,side*47,x,5,5.7,3.2+rnd()*2.3,'#9a9382','#715649',i%4===1?'factory':'house')
 }
-scene.userData.district.street();
+scene.userData.district.street(posts);
 
 sign(scene,'FUTSAL RANTAU','3 lawan 3',-8,2.9,16);
-for(const p of PLACES){let ring=new T.Mesh(new T.RingGeometry(.83,1.08,40),new T.MeshBasicMaterial({color:p.color,side:T.DoubleSide,transparent:true,opacity:.85}));ring.rotation.x=-Math.PI/2;ring.position.set(p.x,.22,p.z);scene.add(ring)}
+const markers=[];
+for(const p of PLACES){let ring=new T.Mesh(new T.RingGeometry(.83,1.08,40),new T.MeshBasicMaterial({color:p.color,side:T.DoubleSide,transparent:true,opacity:.85}));ring.rotation.x=-Math.PI/2;ring.position.set(p.x,.22,p.z);scene.add(ring);markers.push(ring)}
 // Penghalang rendah juga menahan kaki pemain.
 coll.push({x:-17,z:24,w:1.15,d:.60,low:true});
 for(const x of [6,10,14])coll.push({x,z:-27,w:1.25,d:.8,low:true});
-for(let a=-42;a<=42;a+=14){
-  for(const z of [3.67,-3.67])coll.push({x:a,z,w:.073,d:.073,low:true});
-  if(Math.abs(a)<35)for(const x of [-29.5,29.5])coll.push({x,z:a,w:.073,d:.073,low:true})
-}
 RESIDENTS.forEach(([id,name,a,b,lines],i)=>{
   const model=makeCharacter({skin:i%3,face:(i+1)%3,hair:i%4,cut:i%3,denim:i%3,
     beard:[1,0,2,0,1,0][i],shoes:(i+1)%3,shirt:['cream','navy','olive','brick','black','orange'][i]});
@@ -112,7 +128,7 @@ const fans=[
   fan.visible=false;fan.userData.breath=i;return fan
 });
 const checkpoint=new T.Mesh(new T.TorusGeometry(1.7,.11,8,40),new T.MeshBasicMaterial({color:'#d6ff76',transparent:true,opacity:.9}));checkpoint.visible=false;scene.add(checkpoint);
-return {scene,coll,npcs,checkpoint,fans,sky:scene.userData.district.sky,labels:scene.children.filter(o=>o.userData.label),update(dt,player=null){
+return {scene,coll,posts,markers,npcs,checkpoint,fans,sky:scene.userData.district.sky,labels:scene.children.filter(o=>o.userData.label),update(dt,player=null){
   for(const [i,c] of fans.entries())if(c.visible){
     animateCharacter(c,dt,{});
     const rig=c.userData;

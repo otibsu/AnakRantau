@@ -1,3 +1,6 @@
+import {moveInfo} from './duel.js';
+import {poseFighter,resetFighter} from './fight-pose.js';
+import {soundArena,unlockArena} from './ringside.js';
 import {horizontal} from './display.js';
 import * as T from '../vendor/three.module.min.js';
 import {initialProfile,normalize,level,COLORS,COSTUMES} from './data.js';
@@ -44,9 +47,10 @@ export class Creator{
     const g=this.game;
     el('guide').onclick=()=>g.ui.modal('Cara bermain',[
       para('Buat karakter, lalu buka peta Lokasi dan pilih Kawasan Industri untuk memulai kerja pertamamu.'),
+      para('Duel cepat langsung membuka latihan dengan lawan komputer. Latihan tidak mengubah uang, EXP atau rekor kemenangan.'),
       para('Buka Kompetisi lalu Futsal untuk bermain 3 lawan 3. Enam pemain dapat memakai kode ruang yang sama. Untuk langsung berlatih, pilih Futsal 3v3 di halaman awal.'),
-      para('Di HP, gerakkan joystick dengan ibu jari kiri. Geser layar untuk memutar kamera. Tombol Peta berubah menjadi Aksi di tujuan atau Sapa saat bertemu warga. Di arena, ketuk Serang atau tahan Tangkis.'),
-      para('Di PC, gunakan WASD untuk berjalan, Shift untuk berlari, E untuk berinteraksi atau menyapa warga, J dan K untuk bertarung di arena, serta Esc untuk membuka menu.'),
+      para('Di HP, gerakkan joystick dengan ibu jari kiri. Geser layar untuk memutar kamera. Tombol Peta berubah menjadi Aksi di tujuan atau Sapa saat bertemu warga. Di arena, ketuk Tinju atau Tendang, lalu tahan Tangkis untuk bertahan.'),
+      para('Di PC, gunakan WASD untuk berjalan, Shift untuk berlari, E untuk berinteraksi atau menyapa warga, J untuk tinju, L untuk menendang, K untuk menangkis, serta Esc untuk membuka menu.'),
       button('Mengerti',()=>g.ui.close())
     ],'PANDUAN');
     el('coverAudio').onclick=()=>{el('soundBtn').click();active(el('coverAudio'),g.sound)};
@@ -178,7 +182,7 @@ export class Creator{
           }
           if(key==='hat'||key==='beard')this.view(0);
           if(key==='eyewear')this.view(0);
-          if(key==='style')this.action=performance.now();
+          if(key==='style')this.practice();
           if(key==='shoes'||key==='denim')this.view(2);
           if(key==='cut'||key==='shirt'||key==='print')this.view(1)
         };
@@ -222,11 +226,15 @@ export class Creator{
       case 3:
         slider('body','Lebar tubuh',.85,1.2,.01);
         group('style','Aliran bela diri',['Silat','Karate','Boxing'],null,['Silat','Karate','Boxing']);
-        area.append(elem('p','editorHint','Silat punya jangkauan terjauh. Karate memberi pukulan terkuat. Boxing unggul dalam kecepatan.'));
+        area.append(elem('p','editorHint','Silat mengandalkan putaran pinggul. Pukulan karate lebih kuat, sedangkan tinju boxing lebih cepat.'));
         const action=elem('button','practice','Peragakan gerakan');
-        action.onclick=()=>{this.view(2);this.action=performance.now();this.dirty=true};
+        action.onclick=()=>this.practice();
         area.append(action);
     }
+  }
+  practice(){
+    this.view(2);this.action=performance.now();this.dirty=true;
+    this.lastSwish=-1;unlockArena(this.game)
   }
   view(id){
     if(id!==2)this.action=0;this.frame=id;this.stage.dataset.view=id;
@@ -263,12 +271,23 @@ export class Creator{
     const time=this.action?Math.max(0,(now-this.action)*.001):0;
     const phase=Math.min(1,time/2.25);
     const delta=Math.min(.22,(now-this.last)*.001);
-    this.model.rotation.y=this.yaw+(this.action?1.22*Math.sin(Math.PI*phase)**.55:0);
-    if(this.action){
-      const attack=Math.min(1,Math.max(0,(time-.52)/.98));
-      animateCharacter(this.model,delta,{fight:true,attack:attack===1?0:attack,style:this.look.style,block:time<.52||time>1.5&&time<1.88});
-      if(phase>=1){this.action=0;animateCharacter(this.model,.34,{})}
-    }else if(!this.reduced)animateCharacter(this.model,delta,{});
+    this.model.rotation.y=this.yaw+(this.action?1.11*Math.sin(Math.PI*phase)**.55:0);
+    if(this.action&&phase<1){
+      const style=this.look.style;
+      const slot=time<.71?0:time<1.34?1:2;
+      const a=moveInfo(style,slot===2?'kick':'punch',slot===1?1:0);
+      a.age=time-[.19,.71,1.34][slot];
+      const strike=a.age>=0&&a.age<a.duration?a:null;
+      poseFighter(this.model,{clock:time,style,strike},slot===2?1.24:1.04);
+      this.inPose=true;
+      if(strike&&a.age>=a.peak-.095&&a.age<a.peak+.08&&this.lastSwish!==slot){
+        soundArena(g,{sample:'swish',volume:.34,pitch:slot===2?.87:1.21,pan:0});this.lastSwish=slot
+      }
+    }else{
+      if(this.inPose){resetFighter(this.model);this.inPose=false}
+      this.action=0;
+      if(!this.reduced)animateCharacter(this.model,delta,{})
+    }
     if(cpu)g.renderer.last=-1;
     g.renderer.render(g.studio,this.camera);el('scene').style.visibility='visible';this.last=now;this.dirty=false
   }
