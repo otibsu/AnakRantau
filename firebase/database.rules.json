@@ -1,33 +1,227 @@
 {
-  "rules":{
-    ".read":false,".write":false,
-    "profiles":{
-      "$uid":{
-        ".read":"auth != null && auth.uid == $uid",
-        ".write":"auth != null && auth.uid == $uid",
-        ".validate":"newData.hasChildren(['name','cash','xp','position']) && newData.child('name').isString() && newData.child('name').val().length <= 22 && newData.child('cash').isNumber() && newData.child('cash').val() >= 0 && newData.child('xp').isNumber() && newData.child('xp').val() >= 0"
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "profiles": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.hasChildren(['name','cash','xp','position']) && newData.child('name').isString() && newData.child('name').val().length <= 22 && newData.child('cash').isNumber() && newData.child('cash').val() >= 0 && newData.child('xp').isNumber() && newData.child('xp').val() >= 0"
       }
     },
-    "rooms":{
-      "$room":{
-        "players":{
-          ".read":"auth != null",
-          "$uid":{
-            ".write":"auth != null && auth.uid == $uid && $room.matches(/^[A-Z0-9_-]{3,16}$/)",
-            ".validate":"newData.hasChildren(['name','x','z','yaw','move','face','skin','hair','body','shirt','updatedAt'])",
-            "name":{".validate":"newData.isString() && newData.val().length <= 22"},
-            "x":{".validate":"newData.isNumber() && newData.val() >= -44 && newData.val() <= 44"},
-            "z":{".validate":"newData.isNumber() && newData.val() >= -44 && newData.val() <= 44"},
-            "yaw":{".validate":"newData.isNumber() && newData.val() >= -100 && newData.val() <= 100"},
-            "move":{".validate":"newData.isNumber() && newData.val() >= 0 && newData.val() <= 2"},
-            "face":{".validate":"newData.isNumber() && newData.val() >= 0 && newData.val() <= 2"},
-            "skin":{".validate":"newData.isNumber() && newData.val() >= 0 && newData.val() <= 2"},
-            "hair":{".validate":"newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"},
-            "body":{".validate":"newData.isNumber() && newData.val() >= 0.85 && newData.val() <= 1.2"},
-            "shirt":{".validate":"newData.isString() && newData.val().matches(/^(teal|navy|cream|brick|black|orange|olive)$/)"},
-            "details":{".validate":"newData.isString() && newData.val().matches(/^([01][0-9][0-9]|200){4}[012]{7,8}$/)"},
-            "updatedAt":{".validate":"newData.isNumber()"},
-            "$other":{".validate":false}
+    "rooms": {
+      "$room": {
+        "players": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && auth.uid == $uid && $room.matches(/^[A-Z0-9_-]{3,16}$/)",
+            ".validate": "newData.hasChildren(['name','x','z','yaw','move','face','skin','hair','body','shirt','updatedAt'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 22"
+            },
+            "x": {
+              ".validate": "newData.isNumber() && newData.val() >= -44 && newData.val() <= 44"
+            },
+            "z": {
+              ".validate": "newData.isNumber() && newData.val() >= -44 && newData.val() <= 44"
+            },
+            "yaw": {
+              ".validate": "newData.isNumber() && newData.val() >= -100 && newData.val() <= 100"
+            },
+            "move": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2"
+            },
+            "face": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2"
+            },
+            "skin": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2"
+            },
+            "hair": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+            },
+            "body": {
+              ".validate": "newData.isNumber() && newData.val() >= 0.85 && newData.val() <= 1.2"
+            },
+            "shirt": {
+              ".validate": "newData.isString() && newData.val().matches(/^(teal|navy|cream|brick|black|orange|olive)$/)"
+            },
+            "details": {
+              ".validate": "newData.isString() && newData.val().matches(/^([01][0-9][0-9]|200){4}[012]{7,8}$/)"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "rantau4": {
+      "$code": {
+        "city": {
+          ".read": "auth != null && $code.matches(/^[A-Z0-9_-]{3,16}$/)",
+          "$key": {
+            "uid": {
+              ".validate": "newData.isString() && newData.val() == auth.uid"
+            },
+            "ts": {
+              ".validate": "newData.isNumber() && newData.val() == now"
+            },
+            "face": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2"
+            },
+            "skin": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2"
+            },
+            "hair": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 22"
+            },
+            "body": {
+              ".validate": "newData.isNumber() && newData.val() >= 0.85 && newData.val() <= 1.2"
+            },
+            "details": {
+              ".validate": "newData.isString() && newData.val().matches(/^([01][0-9][0-9]|200){4}[012]{7,8}$/)"
+            },
+            "x": {
+              ".validate": "newData.isNumber() && newData.val() >= -44 && newData.val() <= 44"
+            },
+            "z": {
+              ".validate": "newData.isNumber() && newData.val() >= -44 && newData.val() <= 44"
+            },
+            "yaw": {
+              ".validate": "newData.isNumber() && newData.val() >= -100 && newData.val() <= 100"
+            },
+            "move": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2"
+            },
+            "shirt": {
+              ".validate": "newData.isString() && newData.val().matches(/^(teal|navy|cream|brick|black|orange|olive)$/)"
+            },
+            "born": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < now + 60000 && (!data.exists() || data.val() == newData.val())"
+            },
+            "visible": {
+              ".validate": "newData.isBoolean()"
+            },
+            "fun": {
+              ".validate": "newData.isBoolean()"
+            },
+            "to": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,48}$/)"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() >= now - 60000 && newData.val() <= now + 5000"
+            },
+            "kind": {
+              ".validate": "newData.isString() && newData.val().matches(/^(wave|bump)$/)"
+            },
+            ".validate": "newData.hasChildren(['uid', 'ts', 'face', 'skin', 'hair', 'name', 'body', 'details', 'x', 'z', 'yaw', 'move', 'shirt', 'born', 'visible', 'fun'])",
+            ".write": "auth != null && $code.matches(/^[A-Z0-9_-]{3,16}$/) && $key.matches(/^[A-Za-z0-9_-]{1,48}$/) && (!data.exists() || data.child('uid').val() == auth.uid) && (!newData.exists() || (newData.child('uid').val() == auth.uid && true))",
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "squad": {
+          ".read": "auth != null && $code.matches(/^[A-Z0-9_-]{3,16}$/)",
+          "$key": {
+            "uid": {
+              ".validate": "newData.isString() && newData.val() == auth.uid"
+            },
+            "ts": {
+              ".validate": "newData.isNumber() && newData.val() == now"
+            },
+            "face": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2"
+            },
+            "skin": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2"
+            },
+            "hair": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 22"
+            },
+            "body": {
+              ".validate": "newData.isNumber() && newData.val() >= 0.85 && newData.val() <= 1.2"
+            },
+            "details": {
+              ".validate": "newData.isString() && newData.val().matches(/^([01][0-9][0-9]|200){4}[012]{7,8}$/)"
+            },
+            "ticket": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,48}$/)"
+            },
+            ".validate": "newData.hasChildren(['uid', 'ts', 'face', 'skin', 'hair', 'name', 'body', 'details', 'ticket'])",
+            ".write": "auth != null && $code.matches(/^[A-Z0-9_-]{3,16}$/) && $key.matches(/^[A-Za-z0-9_-]{1,48}$/) && (!data.exists() || data.child('uid').val() == auth.uid) && (!newData.exists() || (newData.child('uid').val() == auth.uid && root.child('rantau4').child($code).child('city').child($key).child('uid').val() == auth.uid))",
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "input": {
+          ".read": "auth != null && $code.matches(/^[A-Z0-9_-]{3,16}$/)",
+          "$key": {
+            "uid": {
+              ".validate": "newData.isString() && newData.val() == auth.uid"
+            },
+            "ts": {
+              ".validate": "newData.isNumber() && newData.val() == now"
+            },
+            "q": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000"
+            },
+            "a": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000"
+            },
+            "action": {
+              ".validate": "newData.isString() && newData.val().matches(/^(pass|shot|steal)?$/)"
+            },
+            "ticket": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,48}$/)"
+            },
+            "run": {
+              ".validate": "newData.isBoolean()"
+            },
+            "x": {
+              ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 1"
+            },
+            "z": {
+              ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 1"
+            },
+            ".validate": "newData.hasChildren(['uid', 'ts', 'q', 'a', 'action', 'ticket', 'run', 'x', 'z'])",
+            ".write": "auth != null && $code.matches(/^[A-Z0-9_-]{3,16}$/) && $key.matches(/^[A-Za-z0-9_-]{1,48}$/) && (!data.exists() || data.child('uid').val() == auth.uid) && (!newData.exists() || (newData.child('uid').val() == auth.uid && root.child('rantau4').child($code).child('city').child($key).child('uid').val() == auth.uid && root.child('rantau4').child($code).child('squad').child($key).child('uid').val() == auth.uid))",
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "screen": {
+          ".read": "auth != null && $code.matches(/^[A-Z0-9_-]{3,16}$/)",
+          "$key": {
+            "uid": {
+              ".validate": "newData.isString() && newData.val() == auth.uid"
+            },
+            "ts": {
+              ".validate": "newData.isNumber() && newData.val() == now"
+            },
+            "key": {
+              ".validate": "newData.isString() && newData.val().length <= 650"
+            },
+            "data": {
+              ".validate": "newData.isString() && newData.val().length <= 3050"
+            },
+            ".validate": "newData.hasChildren(['uid', 'ts', 'key', 'data'])",
+            ".write": "auth != null && $code.matches(/^[A-Z0-9_-]{3,16}$/) && $key.matches(/^[A-Za-z0-9_-]{1,48}$/) && (!data.exists() || data.child('uid').val() == auth.uid) && (!newData.exists() || (newData.child('uid').val() == auth.uid && root.child('rantau4').child($code).child('city').child($key).child('uid').val() == auth.uid && root.child('rantau4').child($code).child('squad').child($key).child('uid').val() == auth.uid))",
+            "$other": {
+              ".validate": false
+            }
           }
         }
       }

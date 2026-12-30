@@ -44,6 +44,7 @@ export class Creator{
     const g=this.game;
     el('guide').onclick=()=>g.ui.modal('Cara bermain',[
       para('Buat karakter, lalu buka peta Lokasi dan pilih Kawasan Industri untuk memulai kerja pertamamu.'),
+      para('Buka Kompetisi lalu Futsal untuk bermain 3 lawan 3. Enam pemain dapat memakai kode ruang yang sama. Untuk langsung berlatih, pilih Futsal 3v3 di halaman awal.'),
       para('Di HP, gerakkan joystick dengan ibu jari kiri. Geser layar untuk memutar kamera. Tombol Peta berubah menjadi Aksi di tujuan atau Sapa saat bertemu warga. Di arena, ketuk Serang atau tahan Tangkis.'),
       para('Di PC, gunakan WASD untuk berjalan, Shift untuk berlari, E untuk berinteraksi atau menyapa warga, J dan K untuk bertarung di arena, serta Esc untuk membuka menu.'),
       button('Mengerti',()=>g.ui.close())

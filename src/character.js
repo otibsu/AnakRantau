@@ -12,7 +12,7 @@ const skinColors=[
 ];
 const pants=['#4b5f73','#363a3d','#827760'];
 const sneakers=['#282827','#f1e6d3','#914b34'];
-const shirts={teal:'#3a6664',navy:'#36476a',cream:'#fff6de',brick:'#c46449',black:'#303437',orange:'#fe943e',olive:'#889056'};
+const shirts={karawang:'#16bfdb',bekasi:'#ff5935',kiperA:'#ffe468',kiperB:'#a88cff',teal:'#3a6664',navy:'#36476a',cream:'#fff6de',brick:'#c46449',black:'#303437',orange:'#fe943e',olive:'#889056'};
 const part=(parent,name,mat,rows,n,fn,seg)=>new Surface().loft(rows,n,seg||rows.length*2,fn).build(parent,mat,name);
 function uvCloth(tile,ao=.96){
   return (x,y,z,u,v,a)=>[x,y,z,...weave(tile,1-Math.abs(u-.5)*2,v),ao*(.88+.12*Math.abs(Math.cos(a)))]
@@ -129,8 +129,19 @@ function leg(hips,side,look,detail){
     const amt=.018*Math.sin(y*.1+3*Math.sin(t))+.009*Math.cos(11*t-v*14);
     return [x*(1+amt),y,z*(1+amt),...weave(1,.5+.47*Math.sin(t),v),.905-.35*bell(Math.sin(t)-side,.009)]
   }
+  if(look.kit){
+    const kit=surface(look.kit===1?'#12375b':'#79273a','bahan',.88);
+    const skin=surface(skinColors[look.face||0]?.[look.skin||0]||skinColors[0][0],'',.73);
+    part(a,'Celana tim',kit,[[-329,71,77],[-323,73,78],[-308,74,81],[-155,82,94],[-56,83,90,-3],[-12,75,79,-5],[15,72,75], [46,61,65]],n,denim,14);
+    part(a,'Pita kaki',surface('#faf1df'),[[-315,74,81],[-296,76,83]],n,denim,2);
+    part(a,'Lutut',skin,[[-469,18,19],[-445,55,61],[-399,60,65],[-321,66,72],[-283,65,68]],n,undefined,10);
+    part(b,'Betis',skin,[[-177,44,49],[-105,56,65,-8],[-22,56,63],[22,39,39]],n,undefined,8);
+    part(b,'Kaus kaki',surface(look.kit===1?'#d3f7ff':'#fff4e6','bahan'),[[-383,33,38],[-319,35,38],[-200,46,57,-9],[-123,56,65,-8],[-106,56,67,-8]],n,denim,12);
+    part(b,'Garis kaus kaki',kit,[[-157,54,64,-8],[-131,56,66,-8]],n,denim,2)
+  }else{
   part(a,'Paha',mat,[[-464,3,3],[-440,52,57],[-412,62,66],[-388,66,71],[-370,67,69],[-322,72,79],[-155,80,90],[-56,80,88,-3],[-12,73,77,-5],[15,70,74,-5],[46,61,65,-6]],n,denim,detail?40:19);
   part(b,'Celana',mat,[[-368,52,61],[-361,52,62],[-351,54,63],[-315,51,53],[-213,54,62,-4],[-145,61,70,-8],[-102,60,65,-6],[-62,58,61,1],[4,60,63],[25,55,53],[44,15,16]],n,denim,detail?35:17);
+  }
   const shoe=joint(b,'Sepatu',0,-397,0);shoe.rotation.y=.10*side;
   const upper=new Surface(),sole=new Surface();
   sole.loft([[-29,50,126,49],[-24,55,134,51],[-9,55,135,50],[-5,54,134,49]],n,6);
@@ -161,7 +172,7 @@ export function makeCharacter(look={},options={}){
   const scale=clamp(Number(look.body)||1,.85,1.2);
   body.scale.set(scale,1,.9+.1*scale);
   head.scale.x=(.82+.18*scale)/scale;head.scale.z=1/body.scale.z;
-  part(hips,'Pinggang denim',surface(pants[look.denim||0],'bahan',.9,.001),[[-83,45,42],[-66,116,78,-6],[-42,145,91,-8],[-6,150,99,-8],[60,135,93,-8],[84,110,74]],detail?32:16,uvCloth(1));
+  part(hips,'Pinggang denim',surface(look.kit?(look.kit===1?'#12375b':'#79273a'):pants[look.denim||0],'bahan',.9,.001),[[-83,45,42],[-66,116,78,-6],[-42,145,91,-8],[-6,150,99,-8],[60,135,93,-8],[84,110,74]],detail?32:16,uvCloth(1));
   torso(spine,look,skin,detail,options.panco);sculpt(head,look.hat?{...look,hair:0}:look,detail);accessories(head,look,detail);
   const upper=[],fore=[],legs=[],shins=[];
   for(const side of [-1,1]){

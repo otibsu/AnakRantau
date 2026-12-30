@@ -3,6 +3,7 @@ export const horizontal=e=>document.getElementById('viewport').classList.contain
 export function localDelta(dx,dy,turned){return turned?[dy,-dx]:[dx,dy]}
 export const isHandset=(coarse,points,canHover,mobile)=>!!(mobile||coarse||(points>0&&!canHover));
 export function guideFor(mode,local){
+  if(mode==='futsal')return [['WASD','Gerak'],['Shift','Lari'],['J','Tembak'],['K','Oper'],['L','Rebut'],['Esc','Keluar']];
   if(mode==='race')return [['WASD','Kemudi'],['Shift','Kayuh cepat'],['Geser','Kamera'],['Esc','Jeda']];
   if(mode==='fight')return local?
     [['P1 · WASD','Gerak'],['J / K','Serang / tangkis'],['P2 · ↑←↓→','Gerak'],['U / I','Serang / tangkis'],['Esc','Jeda']]:
@@ -26,7 +27,7 @@ export function setupDisplay(g){
   function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(fit)}
   function controls(){
     const mode=g.mode,local=!!g.match?.local;
-    const playing=['world','race','fight'].includes(mode);
+    const playing=['world','race','fight','futsal'].includes(mode)&&!(mode==='futsal'&&g.football?.done);
     g.touch=touch;game.dataset.input=touch?'touch':'keys';game.dataset.mode=mode;
     game.classList.toggle('split',mode==='fight'&&local);
     $('mobile').classList.toggle('hidden',!playing||!touch);
@@ -77,7 +78,7 @@ export function setupDisplay(g){
     if(touch)try{await screen.orientation?.lock?.('landscape')}catch{}
     schedule()
   }
-  for(const id of ['startBtn','continueBtn','launchBtn'])$(id).addEventListener('click',()=>{
+  for(const id of ['startBtn','continueBtn','launchBtn','quickBall'])$(id).addEventListener('click',()=>{
     if(!native())expand();
     else{started=true;schedule()}
   },true);

@@ -1,3 +1,5 @@
+import {Football} from './football.js';
+import {closestPeer,gestureTick,sendGesture,gesturePose} from './social.js';
 import {walkCity,placePlayer,closestResident,ground,turnToward} from './streets.js';
 import {setupDisplay} from './display.js';
 import {makePanco,framePanco,resetPanco,posePanco,stepPanco,pushPanco,disposePanco} from './panco.js';
@@ -15,7 +17,11 @@ function lookAt(a,b){a.rotation.y=Math.atan2(b.position.x-a.position.x,b.positio
 const angle=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t;
 export class Game{
 constructor(){
-this.mode='start';this.profile=loadProfile();this.input=new Input();this.world=makeWorld();this.studio=makeStudio();this.renderer=makeRenderer(el('scene'));this.camera=new T.PerspectiveCamera(48,1,.065,200);this.target=new T.Vector3();this.player=makeCharacter(this.profile||initialProfile());this.world.scene.add(this.player);this.player.position.set(8,.02,11);this.sound=true;this.ui=new UI(this);this.creator=new Creator(this);this.netState='Offline';this.remotes=new Map();this.net=new Network(p=>this.updateRemotes(p),s=>{this.netState=s;if(this.onlineStatus?.isConnected)this.onlineStatus.textContent=s});this.route=ROUTE;this.near=null;this.lastSave=0;this.lastMap=0;this.lastHud=0;this.clock=new T.Clock();this.input.orbit=.38;this.player.rotation.y=-.3;this.bind();this.resize();this.frame=()=>{this.elapsed=this.clock.getDelta();const dt=Math.min(.10,this.elapsed);this.update(dt,performance.now());requestAnimationFrame(this.frame)};requestAnimationFrame(this.frame);
+this.mode='start';this.profile=loadProfile();this.input=new Input();this.world=makeWorld();this.studio=makeStudio();this.renderer=makeRenderer(el('scene'));this.camera=new T.PerspectiveCamera(48,1,.065,200);this.target=new T.Vector3();this.player=makeCharacter(this.profile||initialProfile());this.world.scene.add(this.player);this.player.position.set(8,.02,11);this.sound=true;this.ui=new UI(this);this.creator=new Creator(this);this.netState='Offline';this.remotes=new Map();this.net=new Network(p=>this.updateRemotes(p),s=>{this.netState=s;if(this.onlineStatus?.isConnected)this.onlineStatus.textContent=s});this.route=ROUTE;this.near=null;this.lastSave=0;this.lastMap=0;this.lastHud=0;this.clock=new T.Clock();this.input.orbit=.38;this.player.rotation.y=-.3;
+this.playful=false;this.football=new Football(this);
+this.net.onDrop=reason=>{this.gesture=null;this.playful=false;this.nudge=null;
+ if(this.football.active&&this.football.room)this.football.finish(reason);else this.ui.toast(reason)};
+this.bind();this.resize();this.frame=()=>{this.elapsed=this.clock.getDelta();const dt=Math.min(.10,this.elapsed);this.update(dt,performance.now());requestAnimationFrame(this.frame)};requestAnimationFrame(this.frame);
 }
 bind(){
   this.display=setupDisplay(this);
@@ -49,19 +55,19 @@ resize(){
 }
 showCreator(edit){this.creator.show(edit)}
 enterWorld(){if(!this.profile)return;this.mode='world';this.moveAmount=0;this.match=null;hide('start');hide('creator');this.refreshCharacter();placePlayer(this.world,this.player,...this.profile.position);this.near=null;this.input.orbit=1.31;this.player.rotation.y=this.input.orbit-Math.PI;this.input.reset();this.ui.playing(true);this.ui.update();this.snapCamera();this.save()}
-goHome(){this.save();this.net.leave().catch(()=>{});this.mode='start';this.ui.playing(false);hide('start',false);this.creator.home();this.input.reset()}
+goHome(){this.gesture=null;this.nudge=null;this.playful=false;this.save();this.net.leave().catch(()=>{});this.mode='start';this.ui.playing(false);hide('start',false);this.creator.home();this.input.reset()}
 refreshCharacter(){const old=this.player;this.player=makeCharacter(this.profile);this.player.position.copy(old.position);this.player.rotation.copy(old.rotation);releaseRig(old);this.world.scene.add(this.player)}
 save(){if(!this.profile)return;if(this.mode==='world'){this.profile.position=[this.player.position.x,this.player.position.z]}saveProfile(this.profile);this.ui.update()}
 reward(cash,xp){const old=level(this.profile);this.profile.cash+=cash;this.profile.xp+=xp;this.save();if(level(this.profile)>old)this.ui.toast('Level naik! LV. '+level(this.profile))}
 travel(id){if(this.mode!=='world')return;const p=PLACES.find(x=>x.id===id);if(!p)return;this.player.userData.pace=0;this.moveAmount=0;this.near=null;this.talking=null;
   this.ui.speech();placePlayer(this.world,this.player,p.x,p.z);this.player.rotation.y=0;this.snapCamera();this.save()}
-pose(){return{x:this.player.position.x,z:this.player.position.z,yaw:this.player.rotation.y,move:this.moveAmount||0}}
-updateRemotes(players){const now=Date.now(), entries=Object.entries(players).filter(([,v])=>v&&Number.isFinite(v.x)&&Number.isFinite(v.z)&&Math.abs(v.x)<=44&&Math.abs(v.z)<=44&&Number.isFinite(v.yaw)&&(!v.updatedAt||now-v.updatedAt<90000)).slice(0,24);
+pose(){return{visible:this.mode==='world',fun:this.playful&&!this.ui.open,gesture:this.gesture,x:this.player.position.x,z:this.player.position.z,yaw:this.player.rotation.y,move:this.moveAmount||0}}
+updateRemotes(players){const now=this.net?.wire?.now()??Date.now(), entries=Object.entries(players).filter(([,v])=>v&&Number.isFinite(v.x)&&Number.isFinite(v.z)&&Math.abs(v.x)<=44&&Math.abs(v.z)<=44&&Number.isFinite(v.yaw)&&(!v.ts||now-v.ts<60000)).slice(0,24);
 const active=new Set(entries.map(([id])=>id));for(const [id,remote]of this.remotes)if(!active.has(id)){releaseRig(remote.model);this.remotes.delete(id)}for(const [id,v]of entries){let r=this.remotes.get(id),signature=[v.face,v.skin,v.hair,v.body,v.shirt,v.details].join('/');if(!r||r.signature!==signature){if(r)releaseRig(r.model);let model=makeCharacter(normalize({...v,...unpackLook(v.details),inventory:Object.keys(COLORS)}));model.position.set(v.x,.02,v.z);this.world.scene.add(model);r={model,signature};this.remotes.set(id,r)}r.pose=v;r.model.visible=this.mode==='world'}
 }
 sfx(freq=220){if(!this.sound)return;try{this.audio??=new (window.AudioContext||window.webkitAudioContext)();if(this.audio.state==='suspended')this.audio.resume().catch(()=>{});let o=this.audio.createOscillator(),g=this.audio.createGain();o.frequency.value=freq;o.type='triangle';g.gain.setValueAtTime(.045,this.audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,this.audio.currentTime+.10);o.connect(g);g.connect(this.audio.destination);o.start();o.stop(this.audio.currentTime+.11)}catch{}}
 interact(){if(this.mode!=='world'||this.ui.open||!this.near)return;if(this.near.kind==='resident')return this.greet(this.near);
-  const p=this.near.id;this.sfx(460);if(p==='work')this.ui.work();else if(p==='gym')this.ui.training();else if(p==='arena')this.ui.arena();else if(p==='race')this.ui.race();else if(p==='panco')this.ui.panco();else if(p==='shop')this.ui.shop();else this.ui.profile()}
+  const p=this.near.id;this.sfx(460);if(p==='futsal')this.ui.futsal();else if(p==='work')this.ui.work();else if(p==='gym')this.ui.training();else if(p==='arena')this.ui.arena();else if(p==='race')this.ui.race();else if(p==='panco')this.ui.panco();else if(p==='shop')this.ui.shop();else this.ui.profile()}
 moveModel(model,dx,dz,dt,speed,bounds=null,coll=true){const x=model.position.x+dx*speed*dt,z=model.position.z+dz*speed*dt;const ok=(x,z)=>bounds?Math.abs(x-bounds.x)<bounds.r&&Math.abs(z-bounds.z)<bounds.r:coll?canMove(this.world,x,z):Math.abs(x)<43&&Math.abs(z)<43;if(ok(x,model.position.z))model.position.x=x;if(ok(model.position.x,z))model.position.z=z;if(Math.hypot(dx,dz)>.03)model.rotation.y=angle(model.rotation.y,Math.atan2(dx,dz),Math.min(1,dt*12))}
 greet(n){
   if(this.mode!=='world'||this.ui.open||!n||dist(this.player,n.model)>2.1)return;
@@ -78,7 +84,16 @@ worldMove(dt){
   const pace=walkCity(this.world,player,m,this.input.orbit,run,dt);
   this.moveAmount=(this.moveAmount||0)+(pace-(this.moveAmount||0))*(1-Math.exp(-dt*20));
   if(this.moveAmount<.014)this.moveAmount=0;
+  if(this.net?.wire){
+    gestureTick(this,dt);
+    const wave=this.input.take('g','wave'),bump=this.input.take('h','bump');
+    if(wave||bump)sendGesture(this,wave?'wave':'bump')
+  }
   animateCharacter(player,dt,{move:this.moveAmount});
+  if(this.net?.wire){
+    gesturePose(player,this.gesture,this.net.wire.now());
+    if(this.nudge)player.userData.spine.rotation.z=.28*Math.sin(this.nudge.t*10)
+  }
   let near=null,best=3.0;
   for(const p of PLACES){
     const d=Math.hypot(p.x-player.position.x,p.z-player.position.z);
@@ -238,6 +253,8 @@ leavePanco(){
 }
 endMatch(won,cancel=false,label='',rank=0){if(this.mode==='panco')return this.leavePanco();const m=this.match;if(!m)return;let cash=0,xp=0;if(!cancel){if(m.type==='fight'&&!m.local&&won){this.profile.wins++;cash=1800;xp=55}else if(m.type==='race'&&rank>0){this.profile.races++;cash=rank===1?2500:650;xp=rank===1?65:28}}if(m.opp)releaseRig(m.opp);if(m.bike)releaseRig(m.bike);for(const b of m.bots||[])releaseRig(b.model);this.world.checkpoint.visible=false;this.match=null;this.mode='world';this.moveAmount=0;this.player.position.copy(this.returnPos||new T.Vector3(8,.02,11));this.player.rotation.y=this.returnYaw||0;this.player.userData.body.position.y=0;hide('matchHud');hide('pancoOverlay');this.ui.playing(true);this.snapCamera();this.input.reset();this.reward(cash,xp);if(!cancel){this.ui.modal('Hasil kompetisi',[para(label||'Pertandingan selesai'),para(cash||xp?'Hadiah: Rp'+cash.toLocaleString('id-ID')+' · +'+xp+' EXP':m.local?'Pertandingan lokal tidak menambah uang atau EXP.':'Tidak ada hadiah kali ini.'),button('Kembali ke kota',()=>this.ui.close())],'PERTANDINGAN SELESAI')}}
 update(dt,now){
+if(this.net?.wire&&this.mode!=='world'&&this.profile)this.net.tick(now,this.profile,{...this.pose(),visible:false,gesture:null,fun:false});
+if(this.football?.active)return this.football.step(Math.min(.25,this.elapsed||dt));
 if(this.mode==='start'){if(this.input.take('escape')&&this.ui.open)this.ui.close();return}
 if(this.mode==='creator'){this.creator.render(dt,now);return}
 if(this.mode==='panco'){this.pancoUpdate(Math.min(1,this.elapsed||dt));return}
@@ -252,7 +269,10 @@ if(this.mode==='fight'){
   else this.camera.position.lerp(desired,Math.min(1,dt*8));
   this.camera.lookAt(mid)
 }else this.worldCamera(dt)
-for(const r of this.remotes.values()){r.model.visible=this.mode==='world';const v=r.pose;r.model.position.lerp(new T.Vector3(v.x,ground(v.x,v.z),v.z),Math.min(1,dt*8));r.model.rotation.y=angle(r.model.rotation.y,v.yaw,Math.min(1,dt*8));animateCharacter(r.model,dt,{move:clamp(Number(v.move)||0,0,1.3)})}
+for(const r of this.remotes.values()){r.model.visible=this.mode==='world';const v=r.pose;r.model.position.lerp(new T.Vector3(v.x,ground(v.x,v.z),v.z),Math.min(1,dt*8));r.model.rotation.y=angle(r.model.rotation.y,v.yaw,Math.min(1,dt*8));animateCharacter(r.model,dt,{move:clamp(Number(v.move)||0,0,1.3)});
+  if(this.net?.wire)gesturePose(r.model,v,this.net.wire.now())
+}
+if(this.mode==='world')this.ui.peers?.(closestPeer(this));else hide('peerDock');
 if(this.mode==='world'){this.net.tick(now,this.profile,this.pose());if(now-this.lastSave>4500){this.save();this.lastSave=now}}
 if(now-this.lastMap>150){this.ui.drawMap();this.lastMap=now}
 for(const c of this.world.fans)c.visible=this.mode==='fight';

@@ -1,4 +1,4 @@
-const CACHE='anak-rantau-v0.3.0';
+const CACHE='anak-rantau-v0.4.0';
 const CORE=[
   "./",
   "./index.html",
@@ -48,7 +48,14 @@ const CORE=[
   "./src/style.css",
   "./src/surfaces.js",
   "./src/ui.js",
-  "./src/world.js"
+  "./src/world.js",
+  "./src/court.js",
+  "./src/football.js",
+  "./src/futsal-room.js",
+  "./src/futsal.css",
+  "./src/futsal.js",
+  "./src/social.js",
+  "./src/transport.js"
 ];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('anak-rantau-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

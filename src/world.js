@@ -82,6 +82,7 @@ for(let i=0;i<11;i++){
 }
 scene.userData.district.street();
 
+sign(scene,'FUTSAL RANTAU','3 lawan 3',-8,2.9,16);
 for(const p of PLACES){let ring=new T.Mesh(new T.RingGeometry(.83,1.08,40),new T.MeshBasicMaterial({color:p.color,side:T.DoubleSide,transparent:true,opacity:.85}));ring.rotation.x=-Math.PI/2;ring.position.set(p.x,.22,p.z);scene.add(ring)}
 // Penghalang rendah juga menahan kaki pemain.
 coll.push({x:-17,z:24,w:1.15,d:.60,low:true});

@@ -1,0 +1,93 @@
+#game #quickBall{color:#132731;background:#ffbd69;padding:0 15px;display:flex;gap:7px;align-items:center;font-weight:700;white-space:nowrap}
+#game #quickBall svg{width:18px;height:18px}
+#game:not([data-mode=futsal]) [data-action]:is([data-action=pass],[data-action=steal],[data-action=shot]){display:none}
+#game[data-mode=futsal] #mobile [data-action=shot]{color:#122127;background:#ffc15d;border-color:#ffe3a6}
+#game[data-mode=futsal] #mobile [data-action=pass]{color:#082f37;background:#79dae0;border-color:#9cf8ff}
+#game[data-mode=futsal] #vignette{box-shadow:inset 0 0 85px #081f2733}
+#game[data-mode=futsal] :is(#toast,#speech),#game[data-mode=ftWait] #toast{display:none}
+#ftLobby{position:absolute;inset:0;z-index:12;display:grid;place-items:center;padding:9px;background:linear-gradient(125deg,#081d28ef,#102526c7),url(../assets/rantau/senja.webp) center 30%/cover}
+.ftBox{width:min(96%,650px);padding:clamp(11px,3cqh,24px);background:#101e24ea;color:#f7eedf;border-radius:18px;border:1px solid #ffffff26;max-height:96cqh;overflow:auto}
+.ftHead,.ftBottom,.ftTeams,.ftTeams>div>div,#ftBoard>div,#ftResults,#ftAsk,#peerDock{display:flex;align-items:center}
+.ftHead,.ftBottom{justify-content:space-between;gap:12px}
+.ftHead{color:#ffbb68;font-size:16px;letter-spacing:1.4px}
+.ftBox h2{font:700 clamp(31px,8cqh,58px)/1 Barlow,sans-serif;margin:1.6cqh 0 3cqh}
+.ftBox h2 em{font-style:normal;color:#ffbc64}
+.ftTeams{gap:12px}
+.ftTeams>div{--team:#5eddf3;flex:1;min-width:0;background:#ffffff06;padding:6px 12px;border-top:3px solid var(--team)}
+.ftTeams>div+div{--team:#ff8669}
+.ftTeams strong{font:700 clamp(20px,5cqh,30px) Barlow,sans-serif;color:var(--team)}
+.ftTeams>div>div{margin-top:4px;border-top:1px solid #ffffff17;padding:clamp(3px,1.2cqh,11px) 0;gap:9px;color:#f4fcfb;font-size:clamp(12px,3.7cqh,16px)}
+.ftTeams small{font-weight:700;color:var(--team)}
+.ftTeams span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ftTeams .mine{font-weight:700;color:#ffd699}
+.ftBottom{margin-top:3cqh;font-size:clamp(11px,3.1cqh,14px);color:#c8ded9}
+:is(#ftLobby,#ftAsk,#ftResults,#peerDock) button{background:#ffbd69;color:#10242c;font-weight:700;border-radius:8px;padding:10px 16px;white-space:nowrap}
+#ftHud{position:absolute;inset:0;pointer-events:none;z-index:5;--top:var(--pt)}
+#ftHud>*{position:absolute;top:var(--top);border-radius:9px;text-shadow:0 1px 1px #0003;font-size:clamp(11px,1.1cqw,15px);color:#fff8ea}
+#ftQuit{pointer-events:auto;left:var(--pl);background:#0c1c27ed;width:42px;height:42px;font:700 24px DM,sans-serif}
+#ftTeam{left:calc(48px + var(--pl));background:#0c1c27ed;padding:6px 13px 8px;max-width:26cqw}
+#ftTeam b,#ftNote,#ftType{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ftTeam div{height:4px;background:#526165;margin-top:5px;border-radius:3px}
+#ftPower{height:100%;display:block;border-radius:3px}
+#ftBoard{left:50%;transform:translateX(-50%);text-align:center;min-width:min(232px,40cqw)}
+#ftBoard>div{background:#0c1c27f7;justify-content:center;overflow:hidden;border-radius:9px;gap:0;box-shadow:0 4px 12px #1113;border:1px solid #ffffff30}
+#ftBoard b{flex:1;padding:0 11px;font-weight:700;color:#5cefff}
+#ftBoard b:last-child{color:#ff977c}
+#ftBoard strong,#ftClock{font:700 clamp(19px,4.8cqh,26px)/1.5 Barlow,sans-serif;min-width:32px;text-shadow:none;background:#55d6ec;color:#102330}
+#ftBoard strong+time{color:white;min-width:66px;background:#0d1b21;font-variant-numeric:tabular-nums}
+#ftBoard time+strong{background:#fc8060}
+#ftNote{margin:0 auto;padding:4px 11px;max-width:30cqw;width:max-content;font-weight:700;font-size:clamp(10px,1.07cqw,14px);background:#0c1c27da;border-radius:0 0 8px 8px;color:#ffdea1}
+#ftType{right:var(--pr);font-size:11px;font-weight:700;letter-spacing:.1em;background:#0c1c27dc;padding:9px 12px;max-width:20cqw}
+#ftResults,#ftAsk{position:absolute;left:50%;bottom:calc(var(--pb) + 5cqh);transform:translateX(-50%);z-index:11;border-radius:13px;padding:12px 17px;background:#0b1c27f7;gap:15px;font-size:clamp(12px,1.6cqw,17px);color:#eaffff;max-width:95cqw;white-space:nowrap}
+#ftResults b{font:700 32px Barlow;color:var(--accent)}
+#ftAsk{left:var(--pl);top:calc(var(--pt) + 54px);transform:none;bottom:auto;white-space:normal;width:min(420px,70cqw);font-size:13px}
+#ftAsk #ftExit,#ftResults #ftHome{background:#254351;color:white}
+#peerDock{position:absolute;top:var(--pt);left:50%;transform:translateX(-50%);z-index:7;gap:6px;padding:5px 8px;background:#0f2027ed;border-radius:11px;color:white;font-size:12px}
+#peerDock b{max-width:12cqw;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#peerDock button{padding:7px 9px;background:#285461;color:#fff4e0;touch-action:none;font-size:12px}
+#peerDock #bumpBtn{background:#ffc06e;color:#15202a}
+#peerDock #bumpBtn kbd{color:inherit}
+#game[data-input=touch] #peerDock kbd{display:none}
+#game:not([data-mode=world]) #peerDock{display:none}
+@container(max-width:1000px){
+ #peerDock{top:calc(var(--pt) + 47px)}
+ #peerDock button{min-height:37px}
+ #ftTeam{padding:7px 9px;max-width:22cqw}
+ #ftQuit{width:36px;height:36px;font-size:20px}
+ #ftBoard strong{min-width:26px}
+ #ftBoard b{padding:0 7px}
+ #ftBoard strong+time{min-width:55px}
+}
+@container(max-width:750px){
+ #game #quickBall{font-size:11px;padding:0 9px}
+ #game #quickBall svg{display:none}
+ #ftTeam{max-width:18cqw;left:calc(41px + var(--pl))}
+ #ftResults,#ftAsk{gap:6px;padding:7px 9px}
+ :is(#ftAsk,#ftResults) button{padding:8px 10px;font-size:12px}
+ #ftType{font-size:10px}
+ #peerDock b{max-width:12cqw}
+ #peerDock button{padding:5px 7px}
+ #game[data-mode=futsal] #desktopHelp{min-width:auto;width:max-content;max-width:98%;gap:7px}
+}
+@container(max-width:540px){
+ #ftTeam{top:auto;bottom:var(--pb);left:50%;transform:translateX(-50%);max-width:43cqw}
+ #game[data-input=keys] #ftTeam{bottom:calc(var(--pb) + 53px)}
+ #ftType{display:none}
+ #ftAsk{top:calc(var(--pt) + 65px);width:90cqw}
+ #ftResults{bottom:calc(var(--pb) + 54px);white-space:normal;flex-wrap:wrap;justify-content:center;min-width:70cqw}
+ .journey{letter-spacing:.05em;font-size:9px}
+ .journey svg,.journey i{display:none}
+ .journey{max-width:79px}
+}
+#game .coverTools #quickBall{width:auto}
+@container (max-width:410px){
+ .coverTop .journey{display:none}
+ .coverTop .coverTools{width:100%;justify-content:flex-end;gap:6px}
+ .coverTop #quickBall{margin-right:auto}
+}
+@container (max-width:650px) and (orientation:landscape){
+ .coverTop .journey{font-size:8px;gap:5px}
+ .coverTop .coverTools{gap:6px}
+ .coverTop #guide span{display:none}
+ .coverTop #guide{padding:0}
+}

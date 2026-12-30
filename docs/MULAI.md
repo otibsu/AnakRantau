@@ -1,46 +1,54 @@
-# ANAK RANTAU 0.3.0
+# ANAK RANTAU v0.4.0
 
-Paket lengkap untuk hosting statis, 30 Desember 2026. Semua kode game, Three.js, font, tekstur dan ikon sudah disertakan. Tidak memerlukan patch lama, npm, atau proses build.
+Pembaruan untuk paket lengkap v0.3.0. Futsal dimainkan 3 lawan 3 di Lapangan Rantau. Ruang jelajah mendukung sapa dan senggolan atas persetujuan kedua pemain.
 
-## Unggah
+## Memasang pembaruan
 
-1. Ekstrak arsip ke folder kosong untuk memeriksa isinya. Berkas `index.html` harus langsung terlihat.
-2. Untuk cPanel atau hosting biasa, unggah isi arsip ke direktori web tujuan atau ekstrak ZIP di direktori tersebut. Jika memakai Vercel, gunakan direktori yang memuat `index.html` sebagai Root Directory, pilih Other, tanpa perintah build dan gunakan folder akar sebagai output.
-3. Untuk memperbarui instalasi lama, cadangkan situs dan pertahankan konfigurasi pribadi di `src/firebase-config.js` bila sudah diisi. Gunakan alamat situs lama agar progres di browser yang sama tetap terbaca. Pengaturan juga menyediakan ekspor profil JSON.
-4. Buka alamat situs melalui HTTPS. Periksa angka v0.3.0 pada halaman awal. Bila versi lama masih terlihat, tutup semua tab game dan muat ulang saat terhubung. Hindari menghapus data situs.
-5. Untuk memasang sebagai aplikasi di Android, gunakan opsi pemasangan pada browser yang mendukung PWA. Setelah pemuatan dan penyimpanan aset pertama selesai, mode lokal dapat dimainkan saat luring.
+1. Simpan salinan folder situs lama dan konfigurasi Firebase. Jika baru mulai, ekstrak paket lengkap v0.3.0 lebih dahulu.
+2. Ekstrak ZIP pembaruan ke folder yang sama. Timpa berkas dengan nama yang sama. Pastikan hanya ada satu index.html di akar situs dan folder src, assets, vendor, firebase, docs, serta lan berada di sebelahnya. Jangan mengganti folder src secara keseluruhan.
+3. Konfigurasi pribadi src/firebase-config.js, data simpanan dan aset lama tidak disertakan ulang. Gunakan alamat situs dan profil browser lama untuk membaca progres sebelumnya.
+4. Untuk cPanel atau hosting statis, unggah berkas yang berubah sesuai jalur asalnya. Vercel dapat menggunakan preset Other tanpa build dengan folder situs sebagai akar. Folder lan hanya diperlukan di PC yang menjalankan server Wi-Fi. Tidak perlu mengunggahnya ke hosting publik.
+5. Gunakan HTTPS untuk memasang PWA. Tutup tab lama lalu buka kembali jika versi baru belum terlihat. Jangan hapus data situs. Periksa tombol Futsal 3v3 di halaman awal.
+6. Untuk bermain lewat internet, terapkan perubahan aturan lewat panduan FIREBASE.md. Mengunggah JSON ke hosting statis saja tidak memperbarui aturan di Firebase.
 
-Untuk uji lokal, gunakan server statis seperti Live Server di folder ini. Versi web memuat modul JavaScript melalui HTTP atau HTTPS. Demo HTML mandiri yang dibagikan terpisah dapat dicoba tanpa server dan memakai profil demo sendiri.
+## Langsung bermain
 
-## Mulai bermain
+Tekan Futsal 3v3 pada halaman awal untuk berlatih dengan lima pemain komputer. Tidak perlu membuat profil. Jika sudah berada di kota, pilih Menu → Kompetisi → Futsal 3 lawan 3. Peta juga menyediakan perjalanan cepat ke Lapangan Futsal.
 
-- Tekan Mulai perjalanan atau Lanjutkan. Game meminta layar penuh pada interaksi pengguna. Gunakan ikon empat sudut untuk mencoba lagi atau keluar. Di perangkat sentuh, game meminta orientasi lanskap. Jika permintaan ditolak dan layar masih tegak, game menata ulang area permainan secara mendatar pada browser yang mendukungnya.
-- Saat baru muncul di kontrakan, berjalan maju mendekati Asep yang mengenakan kaus jingga. Berhenti ketika namanya muncul, lalu tekan E atau Sapa. Warga melambaikan tangan dan memberi petunjuk. Bergerak lagi untuk menutup percakapan. Jumlah warga yang dikenal tersimpan di Profil.
-- Untuk mengubah wajah, buka Profil → Ubah penampilan → Wajah → Rambut wajah. Pilih Bersih, Jenggot tengah tanpa kumis, atau Janggut dan kumis. Simpan perubahan.
-- Untuk panco, buka Menu → Kompetisi → Panco. Waktu 15 detik dimulai pada dorongan pertama. Hasil tampil di bawah arena. Kemenangan atas komputer menambah Rp1.200 uang game dan 35 EXP. Mode berdua memakai perangkat yang sama tanpa hadiah karier.
+Kedua tim memakai 3 pemain termasuk 1 kiper. Nomor 09 menjadi penyerang, 07 sayap dan 01 kiper. Pemain bergabung bergantian ke Karawang dan Bekasi. Panah kuning menandai pemain sendiri. Karawang menyerang ke kanan dan Bekasi ke kiri. Tim dengan lebih banyak gol dalam dua menit waktu bermain menang. Laga berakhir lebih awal ketika satu tim mencetak lima gol. Skor sama berarti seri.
 
-| Kegiatan | PC | HP |
+| Aksi | PC | Android |
 | --- | --- | --- |
-| Berjalan dan berlari | WASD, tahan Shift sambil bergerak | Joystick kiri, tahan Lari |
-| Memutar kamera | Tarik dengan mouse | Geser area kosong |
-| Peta dan interaksi | Klik Lokasi, tekan E di tujuan atau dekat warga | Peta berubah menjadi Aksi atau Sapa |
-| Duel lokal | P1 memakai WASD dan J/K. P2 memakai panah dan U/I | Dua joystick, Serang dan Tangkis di sisi masing-masing |
-| Balap sepeda | WASD dan Shift | Joystick dan Kayuh |
-| Panco | Ketuk J berulang. P2 memakai L. P menjeda dan Esc kembali | Ketuk Dorong di sisi masing-masing. Jeda dan kembali ada di tepi atas |
+| Gerak dan giring | WASD | Joystick |
+| Sprint | Tahan Shift | Tahan Lari |
+| Arah tembakan | Arahkan W atau S lalu tekan J | Arahkan joystick dan ketuk Tembak |
+| Umpan | Arahkan ke rekan lalu tekan K | Arahkan joystick dan ketuk Oper |
+| Merebut bola | Dekati pemilik bola lalu tekan L | Dekati lawan lalu ketuk Rebut |
+| Keluar | Esc lalu Keluar | Panah kiri atas lalu Keluar |
 
-## Isi arsip
+Dekati bola bebas untuk menguasainya. Pemain yang menjadi kiper perlu bergerak menutup jalur tembakan. Jangkauan menangkap lebih luas di depan gawangnya. Setelah bola keluar, wasit memilih pemain terdekat dari tim yang berhak. Lepaskan tombol lari untuk memulihkan stamina. Mode persahabatan tidak memberikan uang atau EXP.
 
-| Lokasi | Fungsi |
-| --- | --- |
-| `index.html` | Halaman awal, editor dan tampilan permainan |
-| `src/` | Logika, tampilan, kontrol, karakter, warga dan kompetisi |
-| `assets/` | Ikon, font, tekstur dan lisensi font |
-| `vendor/` | Three.js dan lisensinya |
-| `manifest.webmanifest`, `sw.js` | Pemasangan dan cache PWA |
-| `vercel.json` | Konfigurasi hosting Vercel |
-| `firebase/` | Aturan dan konfigurasi penerapan Realtime Database opsional |
-| `docs/` | Panduan ini dan petunjuk Firebase |
+## Enam pemain di Wi-Fi yang sama
 
-## Batas versi ini
+1. Di satu PC dengan Node.js, buka terminal di folder yang memuat index.html hasil penggabungan kedua ZIP. Pengujian lokal menggunakan Node.js 24.24.0. Jalankan perintah berikut tanpa instalasi paket tambahan.
 
-Wajah dan ekspresi menggunakan model 3D prosedural. Kekuatan panco memakai sistem ketukan. Kinerja, izin layar penuh, dan pemasangan PWA bergantung pada browser dan perangkat. Mode lokal aktif tanpa akun. Fitur ruang daring hanya untuk menjelajah bersama setelah Firebase dikonfigurasi. Lihat [petunjuk Firebase](FIREBASE.md).
+   ```sh
+   node lan/start.mjs
+   ```
+
+2. Biarkan terminal tetap terbuka. Hubungkan HP dan PC ke jaringan privat yang sama. Buka alamat http yang tercetak di terminal pada setiap perangkat. Alamat localhost hanya untuk PC yang menjalankan server. Jika tidak terhubung, periksa apakah jaringan mengizinkan perangkat saling berkomunikasi dan apakah port 8080 diizinkan di jaringan privat. Hindari meneruskan port ini ke internet.
+3. Buat atau lanjutkan karakter di tiap perangkat. Pilih Menu → Kompetisi → Futsal 3 lawan 3 → Bermain bersama. Ketik kode yang sama, misalnya RANTAU01. Pilih Gabung via Wi-Fi lokal di keenam perangkat.
+4. Jika sudah masuk ruang jelajah, buka Multiplayer → Futsal 3 lawan 3. Tunggu sampai enam nama tampil. Semua slot, termasuk dua kiper, dikendalikan manusia. Pemain ketujuh dapat tetap menjelajah atau memilih ruang lain.
+5. Hentikan server dengan Ctrl+C setelah semua keluar. Mode Wi-Fi memakai sesi sementara per koneksi. Server ini ditujukan untuk jaringan privat yang dipercaya.
+
+Satu ruang menampung sampai 12 koneksi. Hanya satu laga futsal dapat berlangsung per kode ruang. Gunakan kode lain untuk pertandingan kedua. Enam pemain harus memakai jenis jaringan yang sama. Perangkat yang bergabung pertama menjalankan simulasi. Jangan kunci layar atau berpindah tab. Saat satu peserta keluar atau koneksi dinyatakan hilang, laga dihentikan dan pemain dapat masuk kembali ke lobi. Tidak ada AI pengganti atau pemindahan peran pemandu otomatis. Tombol keluar di tengah laga meminta konfirmasi.
+
+## Saling berinteraksi di kota
+
+Masuk lewat Menu → Multiplayer online. Pemain di dekatmu dapat disapa dengan G atau tombol Sapa di samping namanya. Lokasi pemain lain tampak di peta kecil.
+
+Untuk saling senggol, kedua pemain memilih Mode Usil hingga tertulis Aktif di menu Multiplayer, lalu kembali berjalan. Dekati pemain dalam jarak sekitar 1,6 meter dan tekan H atau Senggol. Senggolan dibatasi jarak, dinding, jeda dan perlindungan singkat setelah terkena. Tidak mengurangi uang, barang atau nyawa. Nonaktifkan Mode Usil kapan pun. Kontak kota tidak memengaruhi orang yang sedang bertanding, membuka menu, atau melakukan kegiatan pribadi.
+
+## Batas pengujian
+
+Pengujian otomatis mencakup simulasi bola, aturan gol, kontrol, data avatar, senggolan dan enam klien program yang terhubung ke server LAN. Belum dilakukan uji langsung pada enam perangkat fisik dan proyek Firebase aktif. Peramban, jenis perangkat dan kualitas koneksi dapat memengaruhi respons kontrol. Futsal daring memakai perangkat pemandu sehingga ditujukan untuk laga persahabatan. Duel, panco dan balap mempertahankan mode v0.3.0.
