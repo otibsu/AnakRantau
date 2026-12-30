@@ -1,4 +1,3 @@
-import {RESIDENTS,walkable,ground,updateResident} from './streets.js';
 import {texture} from './surfaces.js';
 import {district} from './district.js';
 import {SoftwareRenderer} from './software.js';
@@ -82,23 +81,9 @@ for(let i=0;i<11;i++){
 }
 scene.userData.district.street();
 
-sign(scene,'FUTSAL RANTAU','3 lawan 3',-8,2.9,16);
 for(const p of PLACES){let ring=new T.Mesh(new T.RingGeometry(.83,1.08,40),new T.MeshBasicMaterial({color:p.color,side:T.DoubleSide,transparent:true,opacity:.85}));ring.rotation.x=-Math.PI/2;ring.position.set(p.x,.22,p.z);scene.add(ring)}
-// Penghalang rendah juga menahan kaki pemain.
-coll.push({x:-17,z:24,w:1.15,d:.60,low:true});
-for(const x of [6,10,14])coll.push({x,z:-27,w:1.25,d:.8,low:true});
-for(let a=-42;a<=42;a+=14){
-  for(const z of [3.67,-3.67])coll.push({x:a,z,w:.073,d:.073,low:true});
-  if(Math.abs(a)<35)for(const x of [-29.5,29.5])coll.push({x,z:a,w:.073,d:.073,low:true})
-}
-RESIDENTS.forEach(([id,name,a,b,lines],i)=>{
-  const model=makeCharacter({skin:i%3,face:(i+1)%3,hair:i%4,cut:i%3,denim:i%3,
-    beard:[1,0,2,0,1,0][i],shoes:(i+1)%3,shirt:['cream','navy','olive','brick','black','orange'][i]});
-  const t=i===5?.24:i*.2,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;
-  model.name=name;model.position.set(x,ground(x,z),z);
-  model.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);
-  scene.add(model);npcs.push({id,name,lines,kind:'resident',a,b,model,t,dir:1,wave:0,wait:0,line:0,speed:i===5?.65:1.16+i*.056})
-});
+const npcPaths=[[[-28,3],[-10,3]],[[-3,-26],[-3,-8]],[[30,12],[30,-8]],[[-30,28],[-30,12]],[[3,-11],[3,-28]]];
+npcPaths.forEach((p,i)=>{const model=makeCharacter({skin:i%3,face:(i+1)%3,hair:i%4,cut:i%3,denim:i%3,shoes:(i+1)%3,shirt:['cream','navy','olive','brick','black'][i]});scene.add(model);npcs.push({model,a:p[0],b:p[1],t:i*.2,dir:1})});
 const arenaSurface=new T.Mesh(new T.PlaneGeometry(8.45,8.45),new T.MeshStandardMaterial({map:texture('matras'),roughness:.81}));
 arenaSurface.receiveShadow=true;arenaSurface.rotation.x=-Math.PI/2;arenaSurface.position.set(25,.307,26);scene.add(arenaSurface);
 const fans=[
@@ -112,7 +97,7 @@ const fans=[
   fan.visible=false;fan.userData.breath=i;return fan
 });
 const checkpoint=new T.Mesh(new T.TorusGeometry(1.7,.11,8,40),new T.MeshBasicMaterial({color:'#d6ff76',transparent:true,opacity:.9}));checkpoint.visible=false;scene.add(checkpoint);
-return {scene,coll,npcs,checkpoint,fans,sky:scene.userData.district.sky,labels:scene.children.filter(o=>o.userData.label),update(dt,player=null){
+return {scene,coll,npcs,checkpoint,fans,sky:scene.userData.district.sky,labels:scene.children.filter(o=>o.userData.label),update(dt){
   for(const [i,c] of fans.entries())if(c.visible){
     animateCharacter(c,dt,{});
     const rig=c.userData;
@@ -123,10 +108,9 @@ return {scene,coll,npcs,checkpoint,fans,sky:scene.userData.district.sky,labels:s
     rig.fore[0].rotation.x=-1.16;
     rig.shadow.position.y=.002;
   }
-  for(const n of npcs)updateResident(n,dt,player,animateCharacter)
-}};
+  for(const n of npcs){n.t+=dt*.085*n.dir;if(n.t>1||n.t<0){n.t=Math.max(0,Math.min(1,n.t));n.dir*=-1}const x=n.a[0]+(n.b[0]-n.a[0])*n.t,z=n.a[1]+(n.b[1]-n.a[1])*n.t;n.model.position.set(x,.02,z);n.model.rotation.y=Math.atan2((n.b[0]-n.a[0])*n.dir,(n.b[1]-n.a[1])*n.dir);animateCharacter(n.model,dt,{move:.6})}}};
 }
-export const canMove=walkable;
+export function canMove(world,x,z){return Math.abs(x)<43&&Math.abs(z)<43&&!world.coll.some(b=>Math.abs(x-b.x)<b.w+.34&&Math.abs(z-b.z)<b.d+.34)}
 export function makeStudio(){
   const scene=new T.Scene();
   scene.userData.studio=true;

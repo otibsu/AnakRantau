@@ -1,7 +1,6 @@
-import {ground} from './streets.js';
 import * as T from '../vendor/three.module.min.js';
 import {accessories} from './accessories.js';
-import {Surface,TAU,clamp,smooth,bell,noise,surface,weave,joint} from './surfaces.js';
+import {Surface,TAU,clamp,bell,noise,surface,weave,joint} from './surfaces.js';
 import {sculpt,neckSurface,neckUV} from './head.js';
 export {releaseRig} from './surfaces.js';
 
@@ -12,7 +11,7 @@ const skinColors=[
 ];
 const pants=['#4b5f73','#363a3d','#827760'];
 const sneakers=['#282827','#f1e6d3','#914b34'];
-const shirts={karawang:'#16bfdb',bekasi:'#ff5935',kiperA:'#ffe468',kiperB:'#a88cff',teal:'#3a6664',navy:'#36476a',cream:'#fff6de',brick:'#c46449',black:'#303437',orange:'#fe943e',olive:'#889056'};
+const shirts={teal:'#3a6664',navy:'#36476a',cream:'#fff6de',brick:'#c46449',black:'#303437',orange:'#fe943e',olive:'#889056'};
 const part=(parent,name,mat,rows,n,fn,seg)=>new Surface().loft(rows,n,seg||rows.length*2,fn).build(parent,mat,name);
 function uvCloth(tile,ao=.96){
   return (x,y,z,u,v,a)=>[x,y,z,...weave(tile,1-Math.abs(u-.5)*2,v),ao*(.88+.12*Math.abs(Math.cos(a)))]
@@ -25,7 +24,7 @@ function textile(look,sleeve=false){
   const dye=new T.Color(shade).lerp(new T.Color('#ffffff'),pat===1?.38:.7).getHex();
   return surface(dye,pat===1?'flanel':'kawung',.8,.00042)
 }
-function torso(spine,look,skin,detail,panco){
+function torso(spine,look,skin,detail){
   const n=detail?68:30;
   const shape=look.cut||0; // 0 = kaus, 1 = henley, 2 = raglan lengan panjang
   const shade=shirts[look.shirt]||shirts.teal;
@@ -74,14 +73,10 @@ function torso(spine,look,skin,detail,panco){
   part(spine,'Leher',neckSurface(look),neckRows,detail?42:18,(x,y,z,u,v,a)=>{
     const s=Math.sin(a),c=Math.max(0,Math.cos(a));
     z+=c*(2*bell(y-628,12)+3.1*bell(Math.abs(s)-clamp((y-540)/180),.18));
-    if(panco){
-      const t=smooth((y-568)/92);
-      x*=1-.092*t;z=z*(1-.16*t)+t*(9-13*c)
-    }
     return [x,y,z,...neckUV(look,a,v),.63+.15*bell(y-588,37)-.29*bell(y-625,34)*c-.23*bell(y-550,12)];
   });
 }
-function arms(spine,side,look,skin,detail,sport){
+function arms(spine,side,look,skin,detail){
   const n=detail?30:14,shape=look.cut||0;
   const a=joint(spine,'Bahu',side*190,479,0),f=joint(a,'Siku',0,-296,0);
   const cloth=textile(look,true);
@@ -101,10 +96,6 @@ function arms(spine,side,look,skin,detail,sport){
     part(f,'Lengan raglan',cloth,[[-239,34,35],[-229,35,36],[-213,37,36],[-197,41,40],[-160,40,43],[-103,46,49],[-64,51,52],[-15,45,48],[10,41,44],[32,20,25],[38,1,1]],n,
     (x,y,z,u,v,t)=>[x,y,z*(1+.027*Math.sin(v*42+2*Math.sin(t))),...weave(0,u,v),.88-.28*bell(y+211,4)]);
   }else wrist.loft([[-254,24,31],[-235,26,32],[-215,28,31],[-185,31,31],[-138,35,36],[-73,43,46],[-44,44,47],[-6,42,43],[13,39,41],[27,32,33],[42,5,7]],n);
-  if(sport){
-    if(shape!==2)wrist.build(f,skin,'Lengan panco');
-    f.userData.skin=skin;return [a,f]
-  }
   wrist.loft([[-331,14,32],[-311,19,40],[-283,22,42],[-263,23,35],[-245,24,33],[-226,28,31],[-212,23,26]],n);
   wrist.build(f,skin,'Lengan dan telapak');
   const fingers=new Surface();
@@ -129,19 +120,8 @@ function leg(hips,side,look,detail){
     const amt=.018*Math.sin(y*.1+3*Math.sin(t))+.009*Math.cos(11*t-v*14);
     return [x*(1+amt),y,z*(1+amt),...weave(1,.5+.47*Math.sin(t),v),.905-.35*bell(Math.sin(t)-side,.009)]
   }
-  if(look.kit){
-    const kit=surface(look.kit===1?'#12375b':'#79273a','bahan',.88);
-    const skin=surface(skinColors[look.face||0]?.[look.skin||0]||skinColors[0][0],'',.73);
-    part(a,'Celana tim',kit,[[-329,71,77],[-323,73,78],[-308,74,81],[-155,82,94],[-56,83,90,-3],[-12,75,79,-5],[15,72,75], [46,61,65]],n,denim,14);
-    part(a,'Pita kaki',surface('#faf1df'),[[-315,74,81],[-296,76,83]],n,denim,2);
-    part(a,'Lutut',skin,[[-469,18,19],[-445,55,61],[-399,60,65],[-321,66,72],[-283,65,68]],n,undefined,10);
-    part(b,'Betis',skin,[[-177,44,49],[-105,56,65,-8],[-22,56,63],[22,39,39]],n,undefined,8);
-    part(b,'Kaus kaki',surface(look.kit===1?'#d3f7ff':'#fff4e6','bahan'),[[-383,33,38],[-319,35,38],[-200,46,57,-9],[-123,56,65,-8],[-106,56,67,-8]],n,denim,12);
-    part(b,'Garis kaus kaki',kit,[[-157,54,64,-8],[-131,56,66,-8]],n,denim,2)
-  }else{
   part(a,'Paha',mat,[[-464,3,3],[-440,52,57],[-412,62,66],[-388,66,71],[-370,67,69],[-322,72,79],[-155,80,90],[-56,80,88,-3],[-12,73,77,-5],[15,70,74,-5],[46,61,65,-6]],n,denim,detail?40:19);
   part(b,'Celana',mat,[[-368,52,61],[-361,52,62],[-351,54,63],[-315,51,53],[-213,54,62,-4],[-145,61,70,-8],[-102,60,65,-6],[-62,58,61,1],[4,60,63],[25,55,53],[44,15,16]],n,denim,detail?35:17);
-  }
   const shoe=joint(b,'Sepatu',0,-397,0);shoe.rotation.y=.10*side;
   const upper=new Surface(),sole=new Surface();
   sole.loft([[-29,50,126,49],[-24,55,134,51],[-9,55,135,50],[-5,54,134,49]],n,6);
@@ -172,36 +152,30 @@ export function makeCharacter(look={},options={}){
   const scale=clamp(Number(look.body)||1,.85,1.2);
   body.scale.set(scale,1,.9+.1*scale);
   head.scale.x=(.82+.18*scale)/scale;head.scale.z=1/body.scale.z;
-  part(hips,'Pinggang denim',surface(look.kit?(look.kit===1?'#12375b':'#79273a'):pants[look.denim||0],'bahan',.9,.001),[[-83,45,42],[-66,116,78,-6],[-42,145,91,-8],[-6,150,99,-8],[60,135,93,-8],[84,110,74]],detail?32:16,uvCloth(1));
-  torso(spine,look,skin,detail,options.panco);sculpt(head,look.hat?{...look,hair:0}:look,detail);accessories(head,look,detail);
+  part(hips,'Pinggang denim',surface(pants[look.denim||0],'bahan',.9,.001),[[-83,45,42],[-66,116,78,-6],[-42,145,91,-8],[-6,150,99,-8],[60,135,93,-8],[84,110,74]],detail?32:16,uvCloth(1));
+  torso(spine,look,skin,detail);sculpt(head,look.hat?{...look,hair:0}:look,detail);accessories(head,look,detail);
   const upper=[],fore=[],legs=[],shins=[];
   for(const side of [-1,1]){
-    const [a,f]=arms(spine,side,look,skin,detail,options.panco),[l,s]=leg(hips,side,look,detail);
+    const [a,f]=arms(spine,side,look,skin,detail),[l,s]=leg(hips,side,look,detail);
     a.rotation.z=side*.114;f.rotation.x=-.113;l.rotation.z=side*.04;
     upper.push(a);fore.push(f);legs.push(l);shins.push(s)
   }
-  root.userData={shadow:detail||options.panco?null:contactShade(root),body,spine,hips,head,arms:upper,fore,legs,shins,walk:0,breath:0,detail};
+  root.userData={shadow:detail?null:contactShade(root),body,spine,hips,head,arms:upper,fore,legs,shins,walk:0,breath:0,detail};
   return root
 }
 export function animateCharacter(c,dt,{move=0,attack=0,block=false,style='Silat',cycle=false,fight=false}={}){
   const u=c?.userData;if(!u?.arms)return;
   if(u.shadow){
     const x=c.position.x,z=c.position.z;
-    const level=fight?.315:ground(x,z)-.006;
+    const edge=Math.min(...[-33,0,33].map(b=>Math.min(Math.abs(x-b),Math.abs(z-b))));
+    const level=c.position.y>.2?.325:edge<3.23?.056:edge<4.2?.151:.019;
     u.shadow.position.y=level-c.position.y
   }
-  const sprint=clamp((move-1)/.30),stride=clamp(move);
-  u.walk+=dt*(cycle?6+2.7*stride:move>0?5.1+stride*3.9+sprint*3:1.5);
-  u.breath+=dt*(1.88+1.52*stride);
-  const f=stride,swing=Math.sin(u.walk)*(fight?.67:.455+.23*sprint)*f;
+  u.walk+=dt*(cycle?8:move>0?6.2+move*2.35:1.5);u.breath+=dt*1.88;
+  const f=clamp(move),swing=Math.sin(u.walk)*.67*f;
   const lerp=(o,k,v)=>o[k]+=(v-o[k])*(1-Math.exp(-dt*16));
   const q=Math.sin(u.breath),hit=Math.sin(attack*Math.PI);
-  const gait=!fight&&!cycle&&!block&&attack<=0?f:0;
-  u.body.position.y=cycle?.263:gait*(.014+.022*sprint)*Math.cos(u.walk*2);
-  lerp(u.hips.rotation,'y',gait*Math.sin(u.walk)*.09);
-  lerp(u.hips.rotation,'z',gait*Math.cos(u.walk)*.035);
-  lerp(u.spine.rotation,'z',-gait*Math.cos(u.walk)*.039);
-  lerp(u.body.position,'x',.017*gait*Math.cos(u.walk));
+  u.body.position.y=cycle?.263:f*.022*Math.abs(Math.cos(u.walk));
   if(!cycle&&(block||attack>0))u.body.position.y-=block?.024:style==='Karate'?.048:style==='Boxing'?.033:.004;
   u.spine.position.y=.915+.0025*q;u.spine.rotation.y=.011*q-.135*swing+hit*(style==='Boxing'?.4:-.26);
   if(fight&&!cycle){
@@ -209,15 +183,11 @@ export function animateCharacter(c,dt,{move=0,attack=0,block=false,style='Silat'
     u.spine.rotation.y+=.22*(1-hit)*(style==='Silat'?1:-1)
   }
   u.head.rotation.y=-.47*u.spine.rotation.y+.017*Math.sin(u.breath*.63);
-  u.head.rotation.x=(cycle?-.34:-.055*gait-.105*sprint)+.008*q;
-  u.head.rotation.z=-u.spine.rotation.z*.7;
-  u.spine.rotation.x=cycle?.39:.012+f*.101+.108*sprint+hit*.125+(fight?.095:0);
-  let floor=Infinity;
+  u.head.rotation.x=(cycle?-.34:0)+.008*q;
+  u.spine.rotation.x=cycle?.39:.012+f*.101+hit*.125+(fight?.095:0);
   for(let i=0;i<2;i++){
     const phase=u.walk+i*Math.PI,cross=i===0?swing:-swing,side=i===0?-1:1;
-    let arm=-cross*(.69+.22*sprint)-.075+.24*sprint,fl=-.13-.31*f-.77*sprint;
-    const recovery=Math.max(0,-Math.cos(phase));
-    let knee=.012+gait*(.13+(.66+.49*sprint)*recovery**2),thigh=cross-.075*f-knee*.46;
+    let arm=-cross*.69-.075,fl=-.13-.25*f,knee=Math.max(.012,cross*.94),thigh=cross-.052*f;
     if(cycle){thigh=-.94+Math.sin(phase)*.43;knee=1.22+Math.cos(phase)*.49;arm=-.81;fl=-.38}
     else if(block){arm=-1.12+side*.11;fl=-1.49;thigh=-.18+.16*side;knee=.29}
     else if(attack>0){
@@ -243,18 +213,8 @@ export function animateCharacter(c,dt,{move=0,attack=0,block=false,style='Silat'
     lerp(u.legs[i].rotation,'z',side*(fight?.108:.04));
     lerp(u.arms[i].rotation,'z',side*(cycle?.012:block?-.18:fight?-.08:.112)+.004*q);
     lerp(u.arms[i].rotation,'x',arm);lerp(u.fore[i].rotation,'x',fl);
-    lerp(u.legs[i].rotation,'x',thigh);lerp(u.shins[i].rotation,'x',knee);
-    const foot=u.shins[i].getObjectByName('Sepatu');
-    lerp(foot.rotation,'x',gait?-(thigh+knee)*.93+gait*(recovery*.31+Math.sin(phase)*.15):cycle?-.2:0);
-    if(gait){
-      // Hitung ketinggian ujung dan tumit dari pose aktual setelah interpolasi.
-      const a=u.legs[i].rotation.x,b=a+u.shins[i].rotation.x,c=b+foot.rotation.x;
-      const sole=.852-.421*Math.cos(a)-.397*Math.cos(b)-.03*Math.cos(c)
-        -Math.max(.174*Math.sin(c),-.073*Math.sin(c));
-      floor=Math.min(floor,sole)
-    }
+    lerp(u.legs[i].rotation,'x',thigh);lerp(u.shins[i].rotation,'x',knee)
   }
-  if(gait)u.body.position.y=clamp(-floor,-.108,.03)*Math.min(1,gait*4)+.024*sprint*Math.sin(u.walk)**2
 }
 // Geometri sepeda terpisah dari rig pemain.
 const G={torus:new T.TorusGeometry(1,.12,8,24),box:new T.BoxGeometry(1,1,1)};

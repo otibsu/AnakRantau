@@ -1,27 +1,25 @@
-# Firebase untuk ANAK RANTAU v0.4.0
+# Konfigurasi Firebase — opsional untuk v0.1.0
 
-Mode latihan dan server Wi-Fi dalam paket tidak memerlukan Firebase. Firebase dipakai untuk ruang jelajah daring, futsal daring dan cadangan profil. Versi ini memakai Firebase Authentication dan Realtime Database. Prototipe koordinasi Firestore sebelumnya tetap terpisah.
+**Offline tetap berfungsi tanpa konfigurasi Firebase.** Jangan mengganti database/formulir aplikasi lain dengan rules ini; buat project/database khusus ANAK RANTAU. Nama menu Firebase Console dapat berubah.
 
-## Persiapan
+## Setup
+1. Buat project Firebase baru khusus game, dan buat Web App.
+2. Aktifkan Authentication > Sign-in method > Anonymous.
+3. Buat Realtime Database di lokasi sesuai kebutuhan. Pilih mode terkunci (locked), jangan biarkan database test-mode terbuka.
+4. Salin persis konfigurasi Web App di Firebase Console ke `src/firebase-config.js`. Isi apiKey, authDomain, projectId, databaseURL, appId. URL database wajib sesuai yang tertera pada database Anda.
+5. Salin isi `database.rules.json` ke Rules pada Realtime Database, periksa dan publish. Alternatif deploy rules melalui Firebase CLI dengan project ID yang tepat menggunakan `firebase deploy --only database --project PROJECT_ID` setelah login dan setup CLI. 
+6. Periksa Authorized Domains di Firebase Authentication (tambahkan domain Vercel jika diperlukan). Deploy ulang website. Jika service worker sudah ada, naikkan versi cache `sw.js`, lalu refresh.
+7. Buka Menu > Multiplayer online. Isi kode room seperti RANTAU01 lalu gabung. Dari browser/device lain, gunakan kode yang sama. Setiap pemain memiliki autentikasi anonim yang berbeda dan tampak sebagai avatar di kota.
+8. Gunakan tombol cadangkan dan pulihkan profil cloud untuk backup manual. Akun anonim terkait browser / penyimpanan browser; tidak menjamin pemulihan lintas perangkat. Untuk akun permanen perlu autentikasi akun email/Google pada versi berikut.
 
-1. Pertahankan konfigurasi Web App di src/firebase-config.js. Jika kolom masih berisi contoh, isi dari aplikasi web di proyek Firebase yang sesuai, termasuk databaseURL. Jangan letakkan akun layanan atau kunci privat di dalam web.
-2. Aktifkan Anonymous di Authentication dan siapkan Realtime Database. Gunakan satu koneksi per perangkat. Identitas tamu pada dua perangkat umumnya berbeda.
-3. Simpan salinan aturan database yang lama. Firebase Console → Realtime Database → Rules menggunakan isi firebase/database.rules.json. Jika proyek khusus ANAK RANTAU masih memakai aturan bawaan v0.3.0, file baru mempertahankan jalur profiles dan rooms lalu menambahkan rantau4. Untuk proyek dengan aturan khusus, gabungkan hanya bagian rules.rantau4 ke dalam rules yang ada. Periksa akses lebih luas di atas jalur ini. Uji di lingkungan terpisah sebelum menerbitkan perubahan yang sesuai.
-4. Unggah pembaruan web dan gunakan versi yang sama di semua perangkat. Pilih Menu → Kompetisi → Futsal 3 lawan 3 → Bermain bersama. Ketik kode ruang 3–16 huruf, angka, garis bawah atau tanda hubung. Tekan Gabung via Firebase di enam perangkat. Untuk menjelajah dahulu, masuk dari Menu → Multiplayer online dan pilih koneksi dengan kode yang sama.
+## Data
+- `profiles/{uid}`: profil cadangan manual, baca/tulis hanya UID pemilik.
+- `rooms/{room}/players/{uid}`: posisi, rotasi, gerak, tampilan avatar, nama panggilan dan waktu update. Auth wajib; hanya pemilik UID boleh menulis node sendiri. Room bisa dibaca user terautentikasi yang mengetahui kodenya. Ini bukan room privat dengan membership/ACL.
+- Kehadiran disinkronkan sekitar 150 ms saat bergerak di dunia, dibersihkan dengan onDisconnect bila berhasil terhubung, dan avatar lama disaring di client.
+- SDK Firebase dipanggil hanya saat fitur online digunakan (versi 10.14.1). Membutuhkan internet dan akses ke CDN Firebase serta project tujuan.
 
-## Data dan akses
+## Batas keamanan
+Firebase Web App config adalah konfigurasi client; jangan memasukkan service-account JSON, private key, token server atau kredensial admin ke frontend. Rules ini merupakan baseline prototype dan belum diuji emulator/proyek nyata. Rules melarang akses tanpa auth, membatasi write per UID dan validasi field presence, tetapi **bukan anti-cheat**. Client dapat memodifikasi profil sendiri. Jangan gunakan data client sebagai hasil kompetisi resmi, saldo nyata, atau hadiah bernilai uang. Untuk produksi: App Check, autentikasi tetap, membership/ACL, rate limits server-side, kuota/monitoring, server otoritatif untuk match, reward dan ekonomi. Jangan mengumpulkan data pribadi siswa; gunakan nama panggilan.
 
-Setiap koneksi memakai ID unik di bawah rantau4/{kode}. Jalur city memuat posisi, tampilan, interaksi dan visibilitas di kota. Jalur squad memuat peserta lapangan. Jalur input memuat arah dan nomor aksi. Jalur screen memuat cuplikan pertandingan yang dibaca dari perangkat pemandu. Saat keluar, masing-masing koneksi hanya membersihkan simpulnya. Kode laga dibentuk dari enam ID dan tiket baru agar skor lama tidak tertukar.
-
-Klien mengabaikan input yang berulang. Pergerakan dihentikan saat paket kendali terlalu lama tidak diperbarui. Laga berhenti jika peserta keluar, sambungan hilang atau pemandu tidak menerima sinyal peserta selama 15 detik. Hasil futsal tidak dikirim sebagai hadiah ke dompet profil.
-
-Aturan contoh mewajibkan autentikasi dan memeriksa pemilik serta bentuk data di simpul baru. Kode ruang bukan rahasia. Pengguna terautentikasi yang mengetahui kode dapat membaca data ruang tersebut. Gunakan nama panggilan. Batas ruang, urutan peserta dan skor laga merupakan aturan klien dalam mode persahabatan. Untuk turnamen berhadiah, perlukan wasit tepercaya di server, otorisasi keanggotaan, pembatasan frekuensi dan pencatatan hasil terverifikasi. Pantau penggunaan bandwidth RTDB sebelum memperluas akses.
-
-## Jika tidak dapat tersambung
-
-- Konfigurasi belum diisi. Periksa API key Web App, authDomain, projectId dan databaseURL.
-- Akses ditolak. Periksa Anonymous Auth dan aturan rantau4 pada database yang ditunjuk aplikasi.
-- Jumlah pemain berbeda. Periksa kode ruang, jenis jaringan, versi aplikasi dan akun yang dipakai. Jangan gabungkan klien v0.3.0 dan v0.4.0.
-- Cadangan profil memakai jalur profiles/{uid} lama. Jangan memulihkan cadangan yang tidak diinginkan. Ekspor profil lokal melalui pengaturan sebelum mengganti data.
-
-Rujukan resmi tersedia pada [penulisan RTDB](https://firebase.google.com/docs/database/web/read-and-write), [pemutusan koneksi](https://firebase.google.com/docs/database/web/offline-capabilities), serta [aturan validasi](https://firebase.google.com/docs/database/security/rules-conditions).
+## Penampilan lengkap di versi 0.2.0
+Ruang dapat menerima kolom opsional `details`. Gabungkan validator pada `rooms/$room/players/$uid/details` dari berkas aturan terbaru bila ingin menyinkronkan fitur wajah, motif, celana, sepatu dan aksesori. Lihat [panduan patch](PATCH-v0.2.0.md). Pengujian format data sudah dilakukan secara lokal. Sambungan ke proyek Firebase nyata belum diuji.

@@ -1,11 +1,9 @@
-import {RESIDENTS} from './streets.js';
-export const VERSION='0.4.0';
+export const VERSION='0.2.0';
 export const SAVE_KEY='anak-rantau.profile.v1';
 export const COLORS={teal:'#264d48',navy:'#283a60',cream:'#c9bda2',brick:'#a84e38',black:'#292d30',orange:'#e68d35',olive:'#718050'};
 export const SKINS=['#a9714c','#d5aa84','#805137'];
 export const COSTUMES=[{id:'teal',name:'Kaos hijau',price:0},{id:'navy',name:'Kaos dongker',price:0},{id:'cream',name:'Kaos krem',price:0},{id:'brick',name:'Kaos bata',price:3500},{id:'black',name:'Kaos hitam',price:5000},{id:'orange',name:'Jersey oranye',price:6500},{id:'olive',name:'Kaos zaitun',price:4200}];
 export const PLACES=[
-{id:'futsal',name:'Lapangan Futsal',desc:'Futsal 3 lawan 3',x:-8,z:16,color:'#47e0fe',icon:'⚽'},
 {id:'home',name:'Kontrakan',desc:'Istirahat dan ubah karakter',x:8,z:8,color:'#a6c1a6',icon:'⌂'},
 {id:'work',name:'Kawasan Industri',desc:'Kerja harian dan upah',x:-31,z:-23,color:'#eab26b',icon:'▣'},
 {id:'gym',name:'Sasana Rantau',desc:'Latihan kekuatan dan stamina',x:28,z:-13,color:'#eb8d79',icon:'✦'},
@@ -19,16 +17,15 @@ export const STYLES={Silat:{damage:13,range:2.1,cooldown:.52},Karate:{damage:15,
 const cleanName=s=>String(s||'Perantau').trim().slice(0,22)||'Perantau';
 const finite=(x,d,min,max)=>Number.isFinite(Number(x))?Math.min(max,Math.max(min,Number(x))):d;
 export function initialProfile(name='Perantau',look={}){
-return {name:cleanName(name),face:0,beard:0,skin:0,hair:1,jaw:0,eyes:0,nose:0,mouth:0,hairTint:0,hat:0,eyewear:0,print:0,cut:0,denim:0,shoes:0,body:1,shirt:'teal',style:'Silat',cash:2500,xp:0,fitness:1,inventory:['teal','navy','cream'],work:0,wins:0,races:0,training:0,panco:0,met:[],position:[8,11],...look};
+return {name:cleanName(name),face:0,skin:0,hair:1,jaw:0,eyes:0,nose:0,mouth:0,hairTint:0,hat:0,eyewear:0,print:0,cut:0,denim:0,shoes:0,body:1,shirt:'teal',style:'Silat',cash:2500,xp:0,fitness:1,inventory:['teal','navy','cream'],work:0,wins:0,races:0,training:0,panco:0,position:[8,11],...look};
 }
 export function normalize(p){
 const d=initialProfile(p?.name),v={...d,...p};v.name=cleanName(v.name);v.face=Math.round(finite(v.face,0,0,2));v.skin=Math.round(finite(v.skin,0,0,2));v.hair=Math.round(finite(v.hair,0,0,3));v.body=finite(v.body,1,.85,1.2);
 for(const k of ['jaw','eyes','nose','mouth'])v[k]=Math.round(finite(v[k],0,-100,100));
-for(const k of ['beard','hairTint','hat','eyewear','print','cut','denim','shoes'])v[k]=Math.round(finite(v[k],0,0,2));
+for(const k of ['hairTint','hat','eyewear','print','cut','denim','shoes'])v[k]=Math.round(finite(v[k],0,0,2));
 v.inventory=[...new Set([...d.inventory,...(Array.isArray(v.inventory)?v.inventory:[])].filter(x=>Object.hasOwn(COLORS,x)))];v.shirt=v.inventory.includes(v.shirt)?v.shirt:'teal';v.style=Object.hasOwn(STYLES,v.style)?v.style:'Silat';
 for(const k of ['cash','xp','work','wins','races','training','panco'])v[k]=Math.floor(finite(v[k],d[k],0,1e8));
 v.fitness=finite(v.fitness,1,1,5);
-v.met=RESIDENTS.map(row=>row[0]).filter(id=>Array.isArray(v.met)&&v.met.includes(id));
 v.position=Array.isArray(v.position)&&v.position.length===2?v.position.map((x,i)=>finite(x,d.position[i],-43,43)):d.position;return v;
 }
 export function loadProfile(){try{const p=JSON.parse(localStorage.getItem(SAVE_KEY));return p?normalize(p):null}catch{return null}}
@@ -42,9 +39,9 @@ const faceKeys=['jaw','eyes','nose','mouth'];
 const outfitKeys=['hairTint','hat','eyewear','print','cut','denim','shoes'];
 export function packLook(p){
   const v=normalize(p);
-  return faceKeys.map(k=>String(100+v[k]).padStart(3,'0')).join('')+outfitKeys.map(k=>v[k]).join('')+(v.beard||'')
+  return faceKeys.map(k=>String(100+v[k]).padStart(3,'0')).join('')+outfitKeys.map(k=>v[k]).join('')
 }
 export function unpackLook(s){
-  if(typeof s!=='string'||!/^([01][0-9][0-9]|200){4}[012]{7,8}$/.test(s))return {};
-  return {beard:Number(s[19]||0),...Object.fromEntries([...faceKeys,...outfitKeys].map((k,i)=>[k,i<4?Number(s.slice(i*3,i*3+3))-100:Number(s[8+i])]))}
+  if(typeof s!=='string'||!/^([01][0-9][0-9]|200){4}[012]{7}$/.test(s))return {};
+  return Object.fromEntries([...faceKeys,...outfitKeys].map((k,i)=>[k,i<4?Number(s.slice(i*3,i*3+3))-100:Number(s[8+i])]))
 }

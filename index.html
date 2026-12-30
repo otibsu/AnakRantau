@@ -5,69 +5,29 @@
 <meta name="theme-color" content="#172725"><meta name="description" content="ANAK RANTAU - petualangan merintis hidup di kota industri fiktif.">
 <title>ANAK RANTAU · Kota, kerja, juara</title><link rel="icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="src/style.css">
 <link rel="stylesheet" href="src/cinema.css">
-<link rel="stylesheet" href="src/futsal.css">
 <link rel="preload" as="image" href="assets/rantau/senja.webp">
 <link rel="preload" as="font" type="font/woff" href="assets/rantau/BarlowCondensed_700Bold.woff" crossorigin>
 </head>
 <body>
-<div id="viewport"><div id="game"><canvas id="scene" aria-label="Dunia game 3D"></canvas><div id="vignette"></div>
+<div id="game"><canvas id="scene" aria-label="Dunia game 3D"></canvas><div id="vignette"></div>
   <header id="hud" class="hidden">
     <div class="identity"><button class="avatar small" id="profileBtn" title="Profil dan inventaris">AR</button><div><div class="player-name" id="playerName">Perantau</div><div class="level"><span id="levelLabel">LV. 1</span><div class="mini-progress"><i id="xpBar"></i></div></div></div></div>
-    <div class="header-actions"><span class="wallet"><small>Rp</small> <strong id="cash">0</strong></span><button id="screenBtn" class="icon-btn expand" aria-label="Layar penuh" title="Layar penuh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button><button class="icon-btn" id="soundBtn" title="Suara" aria-label="Suara">♪</button><button class="icon-btn" id="menuBtn" aria-label="Menu" title="Menu">☰</button></div>
+    <div class="header-actions"><span class="wallet"><small>Rp</small> <strong id="cash">0</strong></span><button class="icon-btn" id="soundBtn" title="Suara" aria-label="Suara">♪</button><button class="icon-btn" id="menuBtn" aria-label="Menu" title="Menu">☰</button></div>
   </header>
   <aside id="quest" class="hidden"><div class="eyebrow">PERJALANAN</div><strong id="questTitle">Awal yang baru</strong><div id="questText">Temui mandor di kawasan industri.</div><div id="questProgress"></div></aside>
   <div id="mapHud" class="hidden"><canvas id="map" width="164" height="164" aria-label="Peta posisi"></canvas><span id="areaName">KARAWANG BARU</span><button id="mapExpand" title="Daftar lokasi">⌖ Lokasi</button></div>
   <div id="matchHud" class="hidden"></div>
   <div id="prompt" class="hidden"><span class="key">E</span><span id="promptText"></span><button id="interactBtn" class="btn primary">Interaksi</button></div>
-  <div id="speech" class="hidden" role="status"><strong id="speaker"></strong><span id="spoken"></span></div>
   <div id="toast" role="status" aria-live="polite"></div>
-  <div id="mobile" class="hidden">
-    <div id="joystick" class="pad" aria-label="Gerak pemain"><div id="knob" class="padKnob"></div></div>
-    <div class="touch-actions">
-      <button data-action="sprint" aria-label="Lari">Lari</button>
-      <button data-action="pass" aria-label="Oper bola">Oper</button>
-      <button data-action="steal" aria-label="Rebut bola">Rebut</button>
-      <button data-action="shot" aria-label="Tembak bola">Tembak</button>
-      <button data-action="attack" aria-label="Serang">Serang</button>
-      <button data-action="block" aria-label="Tangkis">Tangkis</button>
-      <button data-action="interact" aria-label="Interaksi">Aksi</button>
-    </div>
-    <div id="otherStick" class="pad" aria-label="Gerak pemain kedua"><div class="padKnob"></div></div>
-    <div class="touch-actions other">
-      <button data-action="u">Serang</button><button data-action="i">Tangkis</button>
-    </div>
-  </div>
-  <div id="peerDock" class="hidden"><b id="peerName"></b><button id="waveBtn" data-action="wave"><kbd>G</kbd> Sapa</button><button id="bumpBtn" data-action="bump"><kbd>H</kbd> Senggol</button></div>
-  <section id="ftLobby" class="hidden" aria-label="Lobi futsal">
-    <div class="ftBox">
-      <div class="ftHead"><small id="ftCode"></small><strong id="ftCount" aria-live="polite"></strong></div>
-      <h2>FUTSAL <em>3 × 3</em></h2>
-      <div class="ftTeams">
-        <div><strong>Karawang</strong><div><small>09</small><span id="slot0"></span></div><div><small>07</small><span id="slot2"></span></div><div><small>01</small><span id="slot4"></span></div></div>
-        <div><strong>Bekasi</strong><div><small>09</small><span id="slot1"></span></div><div><small>07</small><span id="slot3"></span></div><div><small>01</small><span id="slot5"></span></div></div>
-      </div>
-      <div class="ftBottom"><span>Otomatis mulai saat enam pemain siap. Nomor 01 adalah kiper.</span><button id="ftCancel">Batal</button></div>
-    </div>
-  </section>
-  <section id="ftHud" class="hidden" aria-label="Papan skor futsal">
-    <button id="ftQuit" title="Kembali" aria-label="Keluar lapangan">←</button>
-    <div id="ftTeam"><b id="ftRole"></b><div><i id="ftPower"></i></div></div>
-    <div id="ftBoard"><div><b>KRW</b><strong id="ftBlue">0</strong><time id="ftClock">02:00</time><strong id="ftRed">0</strong><b>BKS</b></div>
-    <small id="ftNote"></small></div>
-    <div id="ftType"></div>
-  </section>
-  <div id="ftAsk" class="hidden"><span id="ftQuestion"></span><button id="ftContinue">Lanjut</button><button id="ftExit">Keluar</button></div>
-  <div id="ftResults" class="hidden"><strong id="ftWinner"></strong><b id="ftFinal"></b><button id="ftRematch">Main lagi</button><button id="ftHome">Kembali</button></div>
-  <div id="desktopHelp" class="hidden" aria-label="Panduan kontrol"></div>
+  <div id="mobile" class="hidden"><div id="joystick"><div id="knob"></div></div><div class="touch-actions"><button data-action="sprint" aria-label="Lari">↟</button><button data-action="attack" aria-label="Serang">A</button><button data-action="block" aria-label="Tahan">B</button><button data-action="interact" aria-label="Interaksi">E</button></div></div>
+  <div id="desktopHelp" class="hidden">W A S D · bergerak <span>SHIFT · lari</span><span>E · interaksi</span><span>J · serang</span><span>K · tangkis</span> <span>ESC · menu</span></div>
   <section id="start" class="screen landing" aria-label="Menu utama">
     <img class="backdrop" src="assets/rantau/senja.webp" fetchpriority="high" alt="">
     <div class="warmth" aria-hidden="true"></div>
     <div class="coverTop">
       <div class="journey"><svg viewBox="0 0 36 27" aria-hidden="true"><path d="M1 22h34M6 26h24M4 18a14 14 0 0 1 28 0M1 18h34M18 0v5M5 4l4 4m22-4-4 4M1 10l4 2m30-2-4 2"/></svg> KARAWANG <i></i> BEKASI</div>
       <div class="coverTools">
-        <button id="quickBall" title="Latihan futsal 3 lawan 3" aria-label="Coba futsal tiga lawan tiga"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m12 7 5 4-2 5H9l-2-5 5-4Zm0 0V2m5 9 5-1m-7 6 3 4m-9-4-3 4m1-9-5-1"/></svg>Futsal 3v3</button>
         <button id="guide" title="Cara bermain" aria-label="Cara bermain"><svg viewBox="0 0 24 24"><path d="M12 6C8 3 4 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-3-1-6-2-10 1v14"/></svg><span>Panduan</span></button>
-        <button id="coverScreen" class="icon-btn expand" aria-label="Layar penuh" title="Layar penuh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
         <button id="coverAudio" title="Efek suara" aria-label="Efek suara" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="soundOn" d="M16 8q3 4 0 8m3-11q5 7 0 14"/><path class="soundOff" d="M16 10l5 5m0-5-5 5"/></svg></button>
       </div>
     </div>
@@ -79,7 +39,7 @@
         <button id="startBtn" class="advance" disabled><span id="newLabel">Mulai perjalanan</span><span aria-hidden="true">→</span></button>
       </div>
     </main>
-    <footer class="signature"><span>13+</span><span>v0.4.0</span></footer>
+    <footer class="signature"><span>13+</span><span>v0.2.0</span></footer>
   </section>
   <section id="creator" class="screen workshop hidden" aria-label="Studio karakter">
     <aside id="builder">
@@ -104,25 +64,8 @@
     </div>
   </section>
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card"><header><div><div id="modalEyebrow" class="eyebrow">ANAK RANTAU</div><h2 id="modalTitle"></h2></div><button id="modalClose" class="icon-btn" aria-label="Tutup">×</button></header><div id="modalBody"></div></div></div>
-  <section id="pancoOverlay" class="hidden" aria-label="Panco di warung">
-    <header class="duelHead">
-      <button id="pancoExit" title="Kembali ke kota" aria-label="Kembali ke kota"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
-      <div class="armStats">
-        <div class="armNames"><strong id="pancoA"></strong><div class="watch"><span>PANCO</span><time id="pancoTime">15</time></div><strong id="pancoB"></strong></div>
-        <div id="tension"><div id="pancoFill"></div><i></i></div>
-      </div>
-      <button id="pancoPause" aria-label="Jeda" title="Jeda"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></svg></button>
-    </header>
-    <div id="pancoStage"></div>
-    <footer id="pancoFoot">
-      <span class="hint" id="pancoHint" role="status"></span>
-      <button id="pancoLeft"><kbd>J</kbd><span>Dorong</span><svg viewBox="0 0 24 24"><path d="m6 6 6 6-6 6m7-12 6 6-6 6"/></svg></button>
-      <button id="pancoRight"><svg viewBox="0 0 24 24"><path d="m18 6-6 6 6 6m-7-12-6 6 6 6"/></svg><span>Dorong</span><kbd>L</kbd></button>
-      <button id="pancoAgain" class="hidden">Ulangi</button>
-      <button id="pancoBack" class="hidden">Ke kota</button>
-    </footer>
-  </section>
+  <div id="pancoOverlay" class="panco hidden"><div class="panco-card"><span class="eyebrow">KOMPETISI WARGA</span><h2>Panco</h2><div class="versus"><strong id="pancoA">Kamu</strong><span>VS</span><strong id="pancoB">Lawan</strong></div><div class="panco-meter"><div id="pancoFill"></div><i></i></div><div id="pancoTime">15</div><small id="pancoHint"></small><div class="panco-keys"><button id="pancoLeft" class="btn primary">J · Dorong</button><button id="pancoRight" class="btn secondary hidden">L · Dorong</button></div></div></div>
   <div id="fatal" class="fatal hidden">Game belum bisa dimuat. Pastikan berkas pembaruan sudah lengkap dan buka lagi halaman melalui HTTPS atau localhost.</div>
-</div></div>
+</div>
 <script src="src/bootstrap.js"></script>
 </body></html>

@@ -1,4 +1,4 @@
-const CACHE='anak-rantau-v0.4.0';
+const CACHE='anak-rantau-v0.2.0';
 const CORE=[
   "./",
   "./index.html",
@@ -23,39 +23,27 @@ const CORE=[
   "./assets/rantau/kawung.webp",
   "./assets/rantau/langit.webp",
   "./assets/rantau/matras.webp",
-  "./assets/rantau/meja.webp",
   "./assets/rantau/senja.webp",
   "./assets/rantau/tanah.webp",
   "./assets/rantau/wajah-dua.webp",
   "./assets/rantau/wajah.webp",
-  "./assets/rantau/warung.webp",
   "./src/accessories.js",
   "./src/bootstrap.js",
   "./src/character.js",
   "./src/cinema.css",
   "./src/creator.js",
   "./src/data.js",
-  "./src/display.js",
   "./src/district.js",
   "./src/firebase-config.js",
   "./src/head.js",
   "./src/input.js",
   "./src/main.js",
   "./src/net.js",
-  "./src/panco.js",
   "./src/software.js",
-  "./src/streets.js",
   "./src/style.css",
   "./src/surfaces.js",
   "./src/ui.js",
-  "./src/world.js",
-  "./src/court.js",
-  "./src/football.js",
-  "./src/futsal-room.js",
-  "./src/futsal.css",
-  "./src/futsal.js",
-  "./src/social.js",
-  "./src/transport.js"
+  "./src/world.js"
 ];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('anak-rantau-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
