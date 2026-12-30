@@ -1,15 +1,22 @@
-# ANAK RANTAU v0.4.0
+# ANAK RANTAU v0.4.1
 
-Pembaruan untuk paket lengkap v0.3.0. Futsal dimainkan 3 lawan 3 di Lapangan Rantau. Ruang jelajah mendukung sapa dan senggolan atas persetujuan kedua pemain.
+Patch ini dapat langsung dipasang pada paket v0.3.0 atau v0.4.0. Halaman awal menampilkan dua pilihan. Pilih **Mulai perjalanan** untuk membuat karakter, atau **Lanjutkan** jika sudah ada profil di browser. Pilih **Futsal 3v3** untuk langsung berlatih.
 
-## Memasang pembaruan
+## Memperbarui game di GitHub Pages
 
-1. Simpan salinan folder situs lama dan konfigurasi Firebase. Jika baru mulai, ekstrak paket lengkap v0.3.0 lebih dahulu.
-2. Ekstrak ZIP pembaruan ke folder yang sama. Timpa berkas dengan nama yang sama. Pastikan hanya ada satu index.html di akar situs dan folder src, assets, vendor, firebase, docs, serta lan berada di sebelahnya. Jangan mengganti folder src secara keseluruhan.
-3. Konfigurasi pribadi src/firebase-config.js, data simpanan dan aset lama tidak disertakan ulang. Gunakan alamat situs dan profil browser lama untuk membaca progres sebelumnya.
-4. Untuk cPanel atau hosting statis, unggah berkas yang berubah sesuai jalur asalnya. Vercel dapat menggunakan preset Other tanpa build dengan folder situs sebagai akar. Folder lan hanya diperlukan di PC yang menjalankan server Wi-Fi. Tidak perlu mengunggahnya ke hosting publik.
-5. Gunakan HTTPS untuk memasang PWA. Tutup tab lama lalu buka kembali jika versi baru belum terlihat. Jangan hapus data situs. Periksa tombol Futsal 3v3 di halaman awal.
-6. Untuk bermain lewat internet, terapkan perubahan aturan lewat panduan FIREBASE.md. Mengunggah JSON ke hosting statis saja tidak memperbarui aturan di Firebase.
+1. Simpan salinan folder game yang lama. Pertahankan berkas `src/firebase-config.js` beserta aset dan folder `vendor`. ZIP ini hanya memuat berkas baru dan berkas yang berubah.
+2. Ekstrak isi ZIP ke folder yang berisi `index.html` versi lama. Gabungkan isi folder dan timpa berkas bernama sama. Pastikan `src/title.css`, `src/firebase-options.js`, `assets/rantau/peron.webp` dan `assets/rantau/rantau.svg` berada di jalur tersebut.
+3. Unggah hasil penggabungan ke cabang dan folder yang dipakai GitHub Pages. Simpan perubahan dalam satu commit agar semua modul ikut terbit. Folder `lan` hanya diperlukan untuk server lokal. Situs statis tidak membutuhkan proses build.
+4. Setelah penerbitan selesai, tutup tab game lama dan buka [ANAK RANTAU v0.4.1](https://otibsu.github.io/AnakRantau/?v=0.4.1). Jika masih melihat gambar lama, gunakan Ctrl+Shift+R di PC. Di Android, tutup aplikasi PWA dan buka tautan di Chrome satu kali saat tersambung internet. Jangan hapus penyimpanan situs agar profil lokal tetap tersedia.
+5. Pertahankan alamat asli dan profil browser tempat menyimpan progres. Demo HTML menggunakan penyimpanan terpisah. Untuk menguji folder di PC tanpa hosting, jalankan `node lan/start.mjs` dari folder game, lalu buka alamat lokal yang ditampilkan.
+6. Hanya fitur daring yang memerlukan konfigurasi Firebase. Ikuti [panduan Firebase](FIREBASE.md) jika hendak bermain melalui internet. Untuk pindah dari v0.3.0, periksa aturan tambahan `rantau4` di Realtime Database. Situs statis tidak menerapkan aturan itu secara otomatis.
+
+## Jika pemuatan terhenti
+
+- Pesan `does not provide an export named 'firebaseConfig'` berasal dari pemuatan jaringan versi lama. Modul v0.4.1 membaca pengaturan saat pengguna memilih fitur Firebase. Semua mode lokal bisa dimulai meski berkas tersebut hilang atau tidak valid.
+- Jika pesan lama tetap muncul, periksa bahwa `index.html`, `sw.js`, `src/bootstrap.js`, `src/net.js` dan `src/firebase-options.js` telah terbit di jalur yang sama. Lakukan muat ulang penuh saat terhubung internet.
+- Jika muncul pemberitahuan di tepi bawah, periksa berkas yang belum terunggah dan pilih **Coba lagi**. Gunakan HTTPS atau server lokal untuk folder proyek. Untuk bermain langsung dari berkas, buka Demo HTML di browser modern.
+- Jika tombol **Lanjutkan** tidak muncul, pastikan alamat dan profil browser sama dengan yang dipakai saat bermain sebelumnya. Hindari membuat karakter baru untuk mengganti profil lama.
 
 ## Langsung bermain
 

@@ -1,14 +1,36 @@
 import {firebaseWire,lanWire,roomCode} from './transport.js';
 import {normalize,packLook} from './data.js';
-import {firebaseConfig} from './firebase-config.js';
+import {loadWebConfig,configurationError,networkError} from './firebase-options.js';
 const SDK='https://www.gstatic.com/firebasejs/10.14.1/';
-export function configured(){return ['apiKey','authDomain','projectId','databaseURL'].every(k=>typeof firebaseConfig[k]==='string'&&firebaseConfig[k].length>5&&!firebaseConfig[k].includes('YOUR_'))}
+export const configured=options=>!configurationError(options);
+async function loadSdk(){
+  return Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-database.js')])
+}
 export class Network{
 constructor(onPlayers,onState){
   this.onPlayers=onPlayers;this.onState=onState;this.last=-Infinity;this.room=null;this.uid=null;
   this.wire=null;this.writeInFlight=false;this.cloudReady=false;this.generation=0
 }
-async connect(){if(this.cloudReady)return;if(!configured())throw new Error('Konfigurasi Firebase belum diisi. Lihat docs/FIREBASE.md.');const [app,auth,db]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-database.js')]);this.dbapi=db;this.app=app.getApps().length?app.getApp():app.initializeApp(firebaseConfig);this.auth=auth.getAuth(this.app);this.db=db.getDatabase(this.app);const user=this.auth.currentUser||(await auth.signInAnonymously(this.auth)).user;this.uid=user.uid;this.cloudReady=true}
+async connect(getOptions=loadWebConfig,getSdk=loadSdk){
+  if(this.cloudReady&&this.auth?.currentUser)return;
+  if(this.connecting)return this.connecting;
+  this.connecting=(async()=>{
+    const options=await getOptions();
+    const [app,auth,db]=await getSdk();
+    const current=app.getApps().find(a=>a.name==='[DEFAULT]');
+    if(current&&(current.options.projectId!==options.projectId||current.options.databaseURL!==options.databaseURL))
+      throw Error('Konfigurasi berubah. Muat ulang halaman sebelum menghubungkan akun.');
+    this.app=current||app.initializeApp(options);
+    this.dbapi=db;this.auth=auth.getAuth(this.app);this.db=db.getDatabase(this.app);
+    // Tunggu pemulihan sesi anonim sebelum membuat akun baru.
+    await this.auth.authStateReady?.();
+    const user=this.auth.currentUser||(await auth.signInAnonymously(this.auth)).user;
+    this.uid=user.uid;this.cloudReady=true
+  })();
+  try{return await this.connecting}
+  catch(err){this.cloudReady=false;throw Error(networkError(err))}
+  finally{this.connecting=null}
+}
 async join(code,p,pose,type='Firebase',base=''){
   const room=roomCode(code);await this.leave();
   const gen=++this.generation;
@@ -17,6 +39,7 @@ async join(code,p,pose,type='Firebase',base=''){
     this.leave().catch(()=>{});this.onState(message);this.onDrop?.(message)
   };
   if(type!=='Wi-Fi')await this.connect();
+  if(gen!==this.generation)throw Error('Permintaan sudah dibatalkan.');
   const wire=type==='Wi-Fi'?await lanWire(room,gone,base):await firebaseWire(this.dbapi,this.db,this.uid,room,gone);
   if(gen!==this.generation){await wire.close();throw Error('Permintaan sudah dibatalkan.')}
   this.born=Math.round(wire.now());this.room=room;this.wire=wire;this.last=-Infinity;

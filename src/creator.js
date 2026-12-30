@@ -34,7 +34,7 @@ export class Creator{
   }
   home(){
     const p=this.game.profile;
-    hide('continueBtn',!p);el('startBtn').disabled=false;
+    hide('continueBtn',!p);el('start').classList.toggle('returning',!!p);
     text('lastPlayer',p?p.name+'  ·  Lv. '+level(p):'');
     el('startBtn').classList.toggle('quiet',!!p);
     text('newLabel',p?'Karakter baru':'Mulai perjalanan');

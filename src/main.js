@@ -17,12 +17,14 @@ function lookAt(a,b){a.rotation.y=Math.atan2(b.position.x-a.position.x,b.positio
 const angle=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t;
 export class Game{
 constructor(){
-this.mode='start';this.profile=loadProfile();this.input=new Input();this.world=makeWorld();this.studio=makeStudio();this.renderer=makeRenderer(el('scene'));this.camera=new T.PerspectiveCamera(48,1,.065,200);this.target=new T.Vector3();this.player=makeCharacter(this.profile||initialProfile());this.world.scene.add(this.player);this.player.position.set(8,.02,11);this.sound=true;this.ui=new UI(this);this.creator=new Creator(this);this.netState='Offline';this.remotes=new Map();this.net=new Network(p=>this.updateRemotes(p),s=>{this.netState=s;if(this.onlineStatus?.isConnected)this.onlineStatus.textContent=s});this.route=ROUTE;this.near=null;this.lastSave=0;this.lastMap=0;this.lastHud=0;this.clock=new T.Clock();this.input.orbit=.38;this.player.rotation.y=-.3;
+this.mode='start';this.profile=loadProfile();this.input=new Input();this.studio=makeStudio();this.renderer=makeRenderer(el('scene'));this.camera=new T.PerspectiveCamera(48,1,.065,200);this.target=new T.Vector3();this.player=new T.Group();this.player.position.set(8,.02,11);this.sound=true;this.ui=new UI(this);this.creator=new Creator(this);this.netState='Offline';this.remotes=new Map();this.net=new Network(p=>this.updateRemotes(p),s=>{this.netState=s;if(this.onlineStatus?.isConnected)this.onlineStatus.textContent=s});this.route=ROUTE;this.near=null;this.lastSave=0;this.lastMap=0;this.lastHud=0;this.clock=new T.Clock();this.input.orbit=.38;this.player.rotation.y=-.3;
 this.playful=false;this.football=new Football(this);
 this.net.onDrop=reason=>{this.gesture=null;this.playful=false;this.nudge=null;
  if(this.football.active&&this.football.room)this.football.finish(reason);else this.ui.toast(reason)};
 this.bind();this.resize();this.frame=()=>{this.elapsed=this.clock.getDelta();const dt=Math.min(.10,this.elapsed);this.update(dt,performance.now());requestAnimationFrame(this.frame)};requestAnimationFrame(this.frame);
 }
+get world(){return this._world??=makeWorld()}
+set world(value){this._world=value}
 bind(){
   this.display=setupDisplay(this);
   window.addEventListener('keydown',e=>{
@@ -286,5 +288,8 @@ for(const label of this.world.labels){
 this.renderer.render(this.world.scene,this.camera);
 }
 }
-if(typeof window!=='undefined'&&typeof document!=='undefined')try{const game=new Game();window.__AR_GAME__=game; // Progres lokal untuk pemulihan dan pengujian.
-}catch(e){console.error(e);hide('fatal',false)}
+if(typeof window!=='undefined'&&typeof document!=='undefined'){
+  const game=new Game();window.__AR_GAME__=game;
+  for(const id of ['guide','quickBall','coverAudio','startBtn','continueBtn','coverScreen'])el(id).disabled=false;
+  el('start').setAttribute('aria-busy','false');
+}

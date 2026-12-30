@@ -1,0 +1,142 @@
+/* Layar pembuka. Semua ukuran mengikuti viewport game, juga setelah rotasi layar. */
+#start.landing {
+  --edge:6.5vw;--ey:5vh;--limit:44vw;--btnh:56px;--label:16px;
+  --edge:max(6.5cqw,env(safe-area-inset-left));--right:max(4cqw,env(safe-area-inset-right));
+  --ey:max(4.8cqh,env(safe-area-inset-top),16px);--foot:max(4cqh,env(safe-area-inset-bottom),14px);
+  --limit:min(45cqw,79cqh,744px);--btnh:clamp(47px,min(7.3cqh,5.8cqw),68px);
+  --label:clamp(14px,min(1.34cqw,2.25cqh),20px);
+  --gold:#ffc046;--ink:#0a1628;background:#091726;color:#fffbef;line-height:1.25;
+}
+#start .backdrop {height:100%;object-position:75% 13%;object-fit:cover}
+#start.landing::after {
+  background:linear-gradient(0deg,#040c19ba,transparent 29%,transparent 82%,#06102644),
+    linear-gradient(90deg,#041323ae 0%,#03112255 30%,transparent 59%);
+}
+#start button {font-weight:700;font-family:DM,system-ui,sans-serif;transition:background .2s,transform .18s,filter .18s}
+#start button:focus-visible,#retryGame:focus-visible{outline:3px solid white;outline-offset:4px}
+#start button:enabled:active{transform:scale(.965)}
+.routeTitle,.titleSettings,.titleFoot,.edition,#start #guide{display:flex;align-items:center}
+.routeTitle,.titleSettings,.titleFoot,.titleMain {position:absolute}
+.routeTitle,.titleMain,.titleFoot{left:var(--edge)}
+.routeTitle,.titleSettings{top:var(--ey);min-height:44px}
+.routeTitle {gap:1.04em;letter-spacing:.2em;font-size:clamp(11px,1cqw,15px);font-weight:700;text-transform:uppercase;text-shadow:0 1px 5px #00102d}
+#game .routeTitle svg{width:2.55em;height:2em;color:var(--gold);margin-right:.2em}
+.routeTitle i{width:3.6em;height:1px;background:var(--gold);position:relative}
+.routeTitle i:before,.routeTitle i:after{content:"";position:absolute;width:.37em;height:.37em;border-radius:50%;background:inherit;left:0;top:50%;transform:translateY(-50%)}
+.routeTitle i:after{left:auto;right:0}
+.titleSettings,.titleFoot{right:var(--right);gap:10px}
+#game #start .titleSettings button{width:44px;height:44px;border-radius:50%;background:#07182ab8;border:1px solid #fffffc55;display:grid;place-items:center;padding:0;box-shadow:0 2px 12px #00183029}
+.titleMain {top:51%;transform:translateY(-49%);width:var(--limit);animation:arrive .5s ease-out both}
+.titleMain h1{width:100%;margin:0 0 0 -2.6%;line-height:0;filter:drop-shadow(0 6px 15px #00091d60)}
+.titleMain h1 img{width:100%;height:auto;display:block;pointer-events:none}
+.titleMain p{margin:clamp(12px,2cqh,22px) 0 clamp(21px,4.4cqh,50px);font-size:clamp(16px,min(1.58cqw,2.9cqh),25px);letter-spacing:-.01em;text-shadow:0 2px 8px #001022;color:#fffbf2}
+.titleActions{display:grid;grid-template-columns:auto auto;gap:clamp(10px,1.1cqw,18px);width:max-content;max-width:60cqw;align-items:center}
+#start .launch,#game #start #quickBall{
+  display:flex;align-items:center;justify-content:center;gap:.65em;padding:0 1.4em;height:var(--btnh);
+  font-size:var(--label);border-radius:9px;font-weight:700;white-space:nowrap;line-height:1.14;
+}
+#start .launch {min-width:13.35em;color:#111b27;background:linear-gradient(115deg,#ffd468,#ffad2f);box-shadow:inset 0 -3px #be5d0840,0 7px 30px #090f2252;grid-column:1;grid-row:1}
+#game #start .goIcon{fill:currentColor;stroke:none;width:1.12em;height:1.12em}
+#game #start #quickBall {grid-column:2;grid-row:1;color:#fffaf0;background:#061728bb;border:1px solid #fff7e380;backdrop-filter:blur(8px);padding:0 1.24em}
+#game #start #quickBall svg{display:block;width:1.35em;height:1.35em}
+#start #lastPlayer{font-size:.72em;text-align:left;font-weight:700;opacity:.8;max-width:14em;margin-top:.15em}
+#start #continueBtn{text-align:left}
+#start #startBtn.quiet{grid-row:2;grid-column:1 / -1;background:transparent;color:#fffaee;box-shadow:none;min-width:0;height:40px;justify-self:start;padding:0 .4em 0 0;font-size:clamp(13px,1.12cqw,17px);text-shadow:0 1px 7px #031321}
+#game #start .quiet .goIcon,#game #start .launch:not(.quiet) .addIcon{display:none}
+#game #start .addIcon{color:var(--gold)}
+.titleFoot{bottom:var(--foot);justify-content:space-between}
+#start #guide{padding:0;gap:.75em;font-weight:700;font-size:clamp(13px,1.08cqw,17px);min-height:42px;text-shadow:0 1px 6px #041024}
+#start #guide span{display:inline}
+#start #guide svg{width:1.42em;height:1.42em;color:var(--gold)}
+.edition{font-size:clamp(11px,.94cqw,14px);gap:1.3em;letter-spacing:.035em;font-weight:700;color:#fffffddd;text-shadow:0 2px 4px #010618}
+.edition b{border:1px solid #fff9;border-radius:5px;padding:.27em .47em}
+#start[aria-busy=true] .titleActions{visibility:hidden}
+.loadHint{display:none;align-items:center;gap:.8em;font-size:14px;color:#ffda86;position:absolute;bottom:0;height:var(--btnh)}
+#start[aria-busy=true] .loadHint{display:flex}
+.loadHint:before{content:"";width:13px;height:13px;border-radius:50%;border:2px solid #ffdc7740;border-top-color:#ffcd5f;animation:loadRing .8s infinite linear}
+#fatal.loadNotice{position:absolute;z-index:100;bottom:max(10px,env(safe-area-inset-bottom));left:var(--edge,4%);max-width:min(92%,560px);display:flex;gap:14px;align-items:center;background:#0b1929;color:#fff8ec;padding:12px 14px;border:1px solid #ebb35f77;border-radius:9px;line-height:1.35;font-size:13px}
+#retryGame{background:#ffbf50;color:#112030;padding:10px 14px;font-weight:700;white-space:nowrap;border-radius:6px}
+@keyframes loadRing{to{transform:rotate(1turn)}}
+@keyframes arrive{from{opacity:.01;translate:0 12px}to{opacity:1;translate:0 0}}
+@media(hover:hover){
+  #start button:enabled:hover{filter:brightness(1.13);transform:translateY(-2px)}
+  #game #start .titleSettings button:enabled:hover,#game #start #quickBall:enabled:hover{background:#263749e6}
+  #start #guide:enabled:hover,#start #startBtn.quiet:enabled:hover{color:var(--gold)}
+}
+@container (max-aspect-ratio:3/2) and (orientation:landscape){
+  #start.landing{--edge:max(5.7cqw,env(safe-area-inset-left));--limit:49cqw}
+  #start .backdrop{object-position:72% 12%}
+  #start.landing:after{background:linear-gradient(0deg,#020c19bb,transparent 27%),linear-gradient(90deg,#041222ce,#07172c63 37%,transparent 66%)}
+}
+@container (max-width:920px) and (orientation:landscape){
+  #start.landing{--label:13px;--btnh:46px;--edge:max(5cqw,env(safe-area-inset-left))}
+  #start .launch{min-width:12.4em}
+  #start .launch,#game #start #quickBall{padding:0 1.1em}
+}
+@container (max-height:560px) and (orientation:landscape){
+  #start.landing{--ey:max(3.2cqh,env(safe-area-inset-top));--foot:max(2.5cqh,env(safe-area-inset-bottom));--limit:min(43cqw,78cqh);--btnh:clamp(40px,11.2cqh,48px);--label:clamp(12px,3.4cqh,15px)}
+  .routeTitle{font-size:10px;gap:.9em}
+  #start .titleSettings{gap:7px}
+  #game #start .titleSettings button{width:39px;height:39px}
+  #game #start .titleSettings button svg{width:18px;height:18px}
+  .titleMain p{margin:2.3cqh 0 4cqh;font-size:clamp(13px,3.7cqh,17px)}
+  #start #guide,.edition{font-size:11px}
+  #start #guide{min-height:36px}
+  .titleActions{gap:8px}
+  #start #startBtn.quiet{font-size:12px;height:32px;grid-column:2;grid-row:2;justify-self:center}
+  #start.returning .titleMain p{display:none}
+  #start.returning .titleMain .titleActions{margin-top:3.5cqh}
+}
+@container (max-width:625px) and (orientation:landscape){
+  #start.landing{--label:clamp(11px,2.1cqw,13px);--right:max(3cqw,env(safe-area-inset-right))}
+  .titleActions{max-width:84cqw}
+  #start .launch{min-width:0}
+  #start .launch,#game #start #quickBall{padding:0 .85em;gap:.5em}
+  #start #lastPlayer{max-width:10em;font-size:10px}
+  .routeTitle{font-size:9px}
+}
+@container (max-height:340px) and (orientation:landscape){
+  #start.landing{--limit:min(41cqw,68cqh);--ey:1cqh;--foot:1cqh}
+  .titleMain p{font-size:12px}
+}
+@container (orientation:portrait){
+  #start.landing{--edge:max(6cqw,env(safe-area-inset-left));--right:max(6cqw,env(safe-area-inset-right));--ey:max(3cqh,env(safe-area-inset-top));--foot:max(3.5cqh,env(safe-area-inset-bottom));--limit:min(89cqw,62cqh);--btnh:clamp(44px,6.6cqh,66px);--label:clamp(12px,3.6cqw,18px)}
+  #start .backdrop{height:74%;object-position:82% top}
+  #start.landing:after{background:linear-gradient(0deg,#091726 26%,#081627f5 31%,#0717296e 53%,transparent 68%,#04122555),linear-gradient(90deg,#05132944,transparent 65%)}
+  .routeTitle{gap:.7em;font-size:clamp(9px,2.27cqw,13px)}
+  .routeTitle i{width:2.2em}
+  #start .titleSettings{z-index:1;bottom:var(--foot);top:auto;gap:8px}
+  #game #start .titleSettings button{width:42px;height:42px;background:#122336}
+  .titleMain{top:auto;bottom:calc(2 * var(--foot) + 55px);transform:none;width:88cqw}
+  .titleMain h1{width:var(--limit);margin-left:-2%}
+  .titleMain p{font-size:clamp(14px,4.1cqw,20px);margin:1.8cqh 0 3.5cqh}
+  .titleActions{width:100%;max-width:535px;gap:2.4cqw;grid-template-columns:1.35fr 1fr}
+  #start .launch,#game #start #quickBall{min-width:0;gap:.5em;padding:0 .5em}
+  #start #lastPlayer{max-width:11em}
+  #start #startBtn.quiet{grid-column:1 / -1;justify-self:start;height:34px}
+  .titleFoot{right:auto;min-height:44px}
+  .edition{position:fixed;top:calc(var(--ey) + 9px);right:var(--right)}
+  .edition span{display:none}
+  #start #guide{font-size:clamp(12px,3.3cqw,15px)}
+}
+@container (orientation:portrait) and (max-aspect-ratio:3/5){#start .backdrop{object-position:80% top}}
+@container (orientation:portrait) and (min-aspect-ratio:3/4){
+  #start .backdrop{height:98%;object-position:72% top}
+  #start.landing{--limit:min(65cqw,57cqh)}
+  #start.landing:after{background:linear-gradient(0deg,#071728 3%,#071728cc 20%,transparent 65%),linear-gradient(90deg,#04122299,transparent 72%)}
+}
+@container (orientation:portrait) and (max-height:585px){
+  #start.landing{--limit:min(80cqw,47cqh);--foot:max(2cqh,env(safe-area-inset-bottom));--label:12px}
+  .titleMain{bottom:calc(2 * var(--foot) + 43px)}
+  .titleMain p{font-size:13px;margin:6px 0 12px}
+  #start #startBtn.quiet{height:26px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.titleMain,.loadHint:before{animation:none}#start button{transition:none}}
+
+/* Lihat judul teks jika server salah memberi tipe MIME pada SVG. */
+.titleMain h1 .plainMark{display:block;font:700 min(12.5cqw,18cqh)/.83 Barlow,Impact,sans-serif;transform:skew(-8deg);color:#ffefd3;padding-left:.1em}
+.titleMain h1 .plainMark b{color:#ffb535;display:block}
+@container (orientation:portrait){.titleMain h1 .plainMark{font-size:min(21cqw,12cqh)}}
+@container (max-width:340px){#start .launch,#game #start #quickBall{font-size:11px}}
+
+.titleMain h1:not(.noLogo) .plainMark{display:none}

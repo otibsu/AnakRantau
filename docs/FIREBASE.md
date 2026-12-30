@@ -1,6 +1,14 @@
-# Firebase untuk ANAK RANTAU v0.4.0
+# Firebase untuk ANAK RANTAU v0.4.1
 
 Mode latihan dan server Wi-Fi dalam paket tidak memerlukan Firebase. Firebase dipakai untuk ruang jelajah daring, futsal daring dan cadangan profil. Versi ini memakai Firebase Authentication dan Realtime Database. Prototipe koordinasi Firestore sebelumnya tetap terpisah.
+
+## Membaca konfigurasi lama
+
+Mode lokal tidak meminta konfigurasi atau SDK Firebase. Pemain dapat membuat karakter, berkeliling, berlatih futsal, atau masuk ke server Wi-Fi lokal tanpa menyiapkan proyek Firebase.
+
+Ketika memilih koneksi atau cadangan Firebase, game membaca satu objek konfigurasi Web App dari `src/firebase-config.js`. Format `const firebaseConfig = { ... }`, `export const firebaseConfig = { ... }`, `export default { ... }`, `window.firebaseConfig = { ... }` dan JSON diterima. Nilai harus berupa teks langsung. Kode tambahan dari cuplikan Console tidak dijalankan. Pertahankan hanya satu konfigurasi agar proyek tidak tertukar.
+
+Gunakan nilai `apiKey`, `projectId`, `authDomain`, `appId` dari Web App dan salin `databaseURL` persis dari Realtime Database. Jangan memasukkan token pengguna, kata sandi atau kunci privat. Jika cuplikan lama memakai variabel lingkungan, isi nilai Web App saat proses build. Periksa koneksi menggunakan akun tamu dan ruang percobaan setelah publikasi.
 
 ## Persiapan
 
@@ -21,7 +29,7 @@ Aturan contoh mewajibkan autentikasi dan memeriksa pemilik serta bentuk data di 
 
 - Konfigurasi belum diisi. Periksa API key Web App, authDomain, projectId dan databaseURL.
 - Akses ditolak. Periksa Anonymous Auth dan aturan rantau4 pada database yang ditunjuk aplikasi.
-- Jumlah pemain berbeda. Periksa kode ruang, jenis jaringan, versi aplikasi dan akun yang dipakai. Jangan gabungkan klien v0.3.0 dan v0.4.0.
+- Jumlah pemain berbeda. Periksa kode ruang, jenis jaringan, versi aplikasi dan akun yang dipakai. Jangan gabungkan klien v0.3.0 dan v0.4.1.
 - Cadangan profil memakai jalur profiles/{uid} lama. Jangan memulihkan cadangan yang tidak diinginkan. Ekspor profil lokal melalui pengaturan sebelum mengganti data.
 
 Rujukan resmi tersedia pada [penulisan RTDB](https://firebase.google.com/docs/database/web/read-and-write), [pemutusan koneksi](https://firebase.google.com/docs/database/web/offline-capabilities), serta [aturan validasi](https://firebase.google.com/docs/database/security/rules-conditions).

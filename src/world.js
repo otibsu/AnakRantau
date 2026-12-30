@@ -149,7 +149,7 @@ export function studioLight(scene,mode){
 }
 export function makeRenderer(canvas){
   const settings={alpha:true,antialias:true,powerPreference:'high-performance'};
-  const context=canvas.getContext('webgl2',settings);
+  let context;try{context=canvas.getContext('webgl2',settings)}catch{}
   if(!context)return new SoftwareRenderer(canvas);
   const r=new T.WebGLRenderer({canvas,context,...settings});
   r.setPixelRatio(Math.min(devicePixelRatio,1.5));

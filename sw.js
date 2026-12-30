@@ -1,4 +1,7 @@
-const CACHE='anak-rantau-v0.4.0';
+// Semua URL di bawah ini relatif terhadap folder instalasi, termasuk /AnakRantau/.
+const BUILD='0.4.1';
+const prefix='anak-rantau-pwa:'+self.registration.scope+'@';
+const CACHE=prefix+BUILD;
 const CORE=[
   "./",
   "./index.html",
@@ -37,7 +40,6 @@ const CORE=[
   "./src/data.js",
   "./src/display.js",
   "./src/district.js",
-  "./src/firebase-config.js",
   "./src/head.js",
   "./src/input.js",
   "./src/main.js",
@@ -55,8 +57,65 @@ const CORE=[
   "./src/futsal.css",
   "./src/futsal.js",
   "./src/social.js",
-  "./src/transport.js"
+  "./src/transport.js",
+  "./src/firebase-options.js",
+  "./assets/rantau/peron.webp",
+  "./assets/rantau/rantau.svg",
+  "./src/title.css"
 ];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('anak-rantau-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match('./index.html')));return}e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(res=>{if(res.ok){const clone=res.clone();caches.open(CACHE).then(c=>c.put(e.request,clone))}return res})))});
+const base=new URL(self.registration.scope);
+const assets=new Map(CORE.map(f=>{const u=new URL(f,base);return [u.pathname,u.href]}));
+const config=new URL('src/firebase-config.js',base);
+self.addEventListener('install',event=>{
+  // Jangan menukar cache lama sampai satu set berkas inti selesai dipasang.
+  event.waitUntil((async()=>{
+    const cache=await caches.open(CACHE);
+    await cache.addAll(CORE.map(f=>new Request(new URL(f,base).href,{cache:'reload'})));
+    await self.skipWaiting()
+  })())
+});
+self.addEventListener('activate',event=>{
+  event.waitUntil((async()=>{
+    for(const name of await caches.keys()){
+      if(name===CACHE)continue;
+      if(name.startsWith(prefix)){await caches.delete(name);continue}
+      // Cache v0.3 dan v0.4 awal bisa dibagi dengan aplikasi lama di bawah origin yang sama.
+      if(/^anak-rantau-v0[.][0-4][.][0-9]+$/.test(name)){
+        const c=await caches.open(name);
+        for(const request of await c.keys()){
+          const u=new URL(request.url);
+          if(u.origin===base.origin&&u.pathname.startsWith(base.pathname))await c.delete(request)
+        }
+        if(!(await c.keys()).length)await caches.delete(name)
+      }
+    }
+    await self.clients.claim()
+  })())
+});
+self.addEventListener('fetch',event=>{
+  const r=event.request,u=new URL(r.url);
+  if(r.method!=='GET'||u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return;
+  // Konfigurasi opsional dan koneksi jaringan tidak disimpan di cache aplikasi.
+  if(u.pathname===config.pathname)return;
+  if(r.mode==='navigate'){
+    event.respondWith((async()=>{
+      try{const res=await fetch(r,{cache:'no-cache'});if(res.ok)return res}catch{}
+      const c=await caches.open(CACHE);
+      return (await c.match(new URL('index.html',base).href))||Response.error()
+    })());
+    return
+  }
+  const canonical=assets.get(u.pathname);
+  if(!canonical||(u.search&&u.search!=='?v='+BUILD))return;
+  event.respondWith((async()=>{
+    const c=await caches.open(CACHE);
+    // Setelah menekan Coba lagi, perbarui satu berkas bila unduhan lengkap berhasil.
+    if(r.cache==='reload'||(r.referrer&&new URL(r.referrer).searchParams.has('muat'))){
+      try{
+        const fresh=await fetch(r,{cache:'reload'});
+        if(fresh.ok&&!fresh.redirected){await c.put(canonical,fresh.clone());return fresh}
+      }catch{}
+    }
+    return (await c.match(canonical))||fetch(r)
+  })())
+});

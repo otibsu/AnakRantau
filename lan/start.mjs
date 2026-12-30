@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 const api=localRooms();
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const types={'.webp':'image/webp','.woff':'font/woff','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.webmanifest':'application/manifest+json','.json':'application/json'};
+const types={'.svg':'image/svg+xml','.webp':'image/webp','.woff':'font/woff','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.webmanifest':'application/manifest+json','.json':'application/json'};
 const port=Number(process.env.PORT||8080);
 const server=http.createServer((req,res)=>{
   let url;

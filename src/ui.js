@@ -1,3 +1,4 @@
+import {networkError} from './firebase-options.js';
 import {PLACES,COLORS,COSTUMES,level,rupiah,quest} from './data.js';
 export const el=id=>document.getElementById(id);
 export const hide=(id,value=true)=>el(id).classList.toggle('hidden',value);
@@ -33,7 +34,7 @@ panco(){this.modal('Warung panco',[para(this.g.touch?'Ketuk Dorong berulang. Dal
 shop(){const g=this.g,p=g.profile;const grid=node('div','shop-grid');for(const item of COSTUMES){const owned=p.inventory.includes(item.id),e=node('div','shop-card'),s=node('div','swatch');s.style.background=COLORS[item.id];e.append(s,node('strong','',item.name),node('small','',owned?'Dimiliki':'Rp'+rupiah(item.price)));const b=button(owned?(p.shirt===item.id?'Dipakai':'Pakai'):'Beli',()=>{if(!owned){if(p.cash<item.price){this.toast('Uang belum cukup');return}p.cash-=item.price;p.inventory.push(item.id)}p.shirt=item.id;g.refreshCharacter();g.save();this.shop()},owned?'secondary':'primary');b.disabled=p.shirt===item.id;e.append(b);grid.append(e)}this.modal('Pasar Rantau',[para('Saldo Rp'+rupiah(p.cash)+' · pembelian menggunakan uang virtual game.'),grid]);}
 work(){const g=this.g;let done=0;const progress=node('p','','0/3 peti disortir'),b=button('Susun peti',()=>{done++;progress.textContent=done+'/3 peti disortir';if(done>=3){b.disabled=true;g.profile.work++;g.reward(2000,35);this.close();this.toast('Shift selesai · +Rp2.000 · +35 EXP')} });this.modal('Pekerjaan harian',[para('Mandor: "Tolong susun tiga peti barang ke rak gudang. Jangan sampai ketuker, ya!"'),progress,b],'KAWASAN INDUSTRI');}
 training(){const g=this.g;let reps=0;const p=node('p','','0/5 repetisi'),b=button('Lakukan repetisi',()=>{if(b.disabled)return;reps++;p.textContent=reps+'/5 repetisi';b.disabled=true;if(reps===5){g.profile.training++;g.profile.fitness=Math.min(5,g.profile.fitness+.2);g.reward(0,25);this.close();this.toast('Latihan selesai · kebugaran +0,2 (maks 5) · +25 EXP')}else setTimeout(()=>b.disabled=false,420)});this.modal('Sasana Rantau',[para('Selesaikan lima repetisi latihan. Kebugaran menambah sedikit kekuatan serangan dan panco.'),p,b],'LATIHAN');}
-settings(){const g=this.g;this.modal('Kontrol & pengaturan',[para('Panduan tombol menyesuaikan mode di PC. Di HP, gunakan joystick dan geser area kosong untuk memutar kamera. Tombol Peta berubah menjadi Aksi di tujuan dan Sapa di dekat warga. Gunakan ikon empat sudut untuk beralih layar penuh.'),para('Data offline tersimpan pada browser ini. Jangan hapus data situs jika belum membuat salinan.'),g.renderer.isSoftware?para('Mode grafis ringan aktif karena WebGL 2 tidak tersedia.'):button('Kualitas bayangan: '+(g.renderer.shadowMap.enabled?'aktif':'nonaktif'),()=>{g.renderer.shadowMap.enabled=!g.renderer.shadowMap.enabled;this.settings()},'secondary'),button('Ekspor profil JSON',()=>{const blob=new Blob([JSON.stringify(g.profile,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='anak-rantau-profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},'secondary'),para('Versi 0.4.0 · prototype. Tidak ada transaksi uang asli.')]);}
+settings(){const g=this.g;this.modal('Kontrol & pengaturan',[para('Panduan tombol menyesuaikan mode di PC. Di HP, gunakan joystick dan geser area kosong untuk memutar kamera. Tombol Peta berubah menjadi Aksi di tujuan dan Sapa di dekat warga. Gunakan ikon empat sudut untuk beralih layar penuh.'),para('Data offline tersimpan pada browser ini. Jangan hapus data situs jika belum membuat salinan.'),g.renderer.isSoftware?para('Mode grafis ringan aktif karena WebGL 2 tidak tersedia.'):button('Kualitas bayangan: '+(g.renderer.shadowMap.enabled?'aktif':'nonaktif'),()=>{g.renderer.shadowMap.enabled=!g.renderer.shadowMap.enabled;this.settings()},'secondary'),button('Ekspor profil JSON',()=>{const blob=new Blob([JSON.stringify(g.profile,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='anak-rantau-profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},'secondary'),para('Versi 0.4.1 · prototype. Tidak ada transaksi uang asli.')]);}
 futsal(){
   const g=this.g;
   this.modal('Futsal 3 lawan 3',[
@@ -63,7 +64,7 @@ online(futsal=false){
       if(!status.isConnected||!this.open||g.mode!=='world'){await g.net.leave();return}
       if(!g.net.wire)return;
       if(futsal){this.close();g.football.launch(true)}else{this.close();this.toast('Masuk '+g.net.room+' · '+type)}
-    }catch(e){status.textContent=e.message}finally{join.disabled=lan.disabled=false}
+    }catch(e){status.textContent=networkError(e)}finally{join.disabled=lan.disabled=false}
   };
   const join=button('Gabung via Firebase',connect('Firebase'));
   const lan=button('Gabung via Wi-Fi lokal',connect('Wi-Fi'),'secondary');
@@ -71,9 +72,10 @@ online(futsal=false){
   const fun=button('Mode Usil · '+(g.playful?'Aktif':'Nonaktif'),()=>{
     g.playful=!g.playful;g.gesture=null;g.nudge=null;g.net.last=-Infinity;this.online(futsal)
   },g.playful?'primary':'secondary');
-  const save=button('Cadangkan profil ke Firebase',async()=>{try{await g.net.upload(g.profile);this.toast('Profil berhasil dicadangkan')}catch(e){status.textContent=e.message}},'secondary');
-  const load=button('Pulihkan profil cloud',async()=>{if(!confirm('Ganti profil lokal dengan profil cloud?'))return;try{g.profile=await g.net.download();g.refreshCharacter();g.travel('home');g.save();this.close();this.toast('Profil cloud dipulihkan')}catch(e){status.textContent=e.message}},'secondary');
-  const desc=para('Semua pemain memakai kode dan jenis koneksi yang sama. Wi-Fi lokal memerlukan server LAN dari paket game.');
+  const save=button('Cadangkan profil ke Firebase',async()=>{try{await g.net.upload(g.profile);this.toast('Profil berhasil dicadangkan')}catch(e){status.textContent=networkError(e)}},'secondary');
+  const load=button('Pulihkan profil cloud',async()=>{if(!confirm('Ganti profil lokal dengan profil cloud?'))return;try{g.profile=await g.net.download();g.refreshCharacter();g.travel('home');g.save();this.close();this.toast('Profil cloud dipulihkan')}catch(e){status.textContent=networkError(e)}},'secondary');
+  const desc=para('Gunakan kode ruang yang sama dengan teman. Firebase untuk internet, Wi-Fi lokal untuk server LAN.');
+  status.setAttribute('role','status');
   const members=g.net.wire?[menuItem('6P','Futsal 3 lawan 3','Masuk lobi '+g.net.room,()=>g.football.launch(true)),leave]:[desc,input,join,lan];
   this.modal(futsal?'Bergabung untuk futsal':'Multiplayer',[status,...members,fun,
     para('Sapa pemain di dekatmu. Senggol hanya aktif jika kalian berdua memilih Usil. Tanpa kerusakan atau pengurangan uang.'),
