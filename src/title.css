@@ -116,7 +116,7 @@
   #start #startBtn.quiet{grid-column:1 / -1;justify-self:start;height:34px}
   .titleFoot{right:auto;min-height:44px}
   .edition{position:fixed;top:calc(var(--ey) + 9px);right:var(--right)}
-  .edition span{display:none}
+  .edition .buildID{display:inline;font-size:10px;background:#081a2dea;border-radius:5px;padding:5px 6px}.edition{gap:6px}
   #start #guide{font-size:clamp(12px,3.3cqw,15px)}
 }
 @container (orientation:portrait) and (max-aspect-ratio:3/5){#start .backdrop{object-position:80% top}}

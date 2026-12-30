@@ -166,8 +166,15 @@ for(const b of m.bots){const t=ROUTE[b.next];if(!t)continue;const vx=t[0]-b.mode
 if(now-this.lastHud>140){this.ui.raceHud(m);this.lastHud=now}if(m.next===ROUTE.length){const rank=1+m.bots.filter(b=>b.next===ROUTE.length).length;this.endMatch(rank===1,false,'Finis! Peringkat '+rank+'/4 · '+m.time.toFixed(1)+' detik',rank)}else if(m.time>180)this.endMatch(false,false,'Waktu balapan habis',0)}
 startPanco(local){
   if(this.mode!=='world')return;
-  this.save();this.prepareMatch();this.mode='panco';this.ui.playing(false);
-  const m=this.match=makePanco(this.profile,local,!this.renderer?.isSoftware);
+  // Siapkan dua aktor sebelum mengganti tampilan, supaya kegagalan tidak mengunci kota.
+  let m;
+  try{m=makePanco(this.profile,local,!this.renderer?.isSoftware)}
+  catch(err){
+    console.error('ANAK RANTAU · panco',err);
+    this.ui.toast('Panco belum bisa dibuka. Kamu tetap bisa menjelajah.');
+    return
+  }
+  this.save();this.prepareMatch();this.match=m;this.mode='panco';this.ui.playing(false);
   text('pancoA',m.actors[0].name);text('pancoB',local?'Pemain 2':'Bambang · AI');
   hide('pancoOverlay',false);el('game').classList.toggle('pancoLive',true);
   if(this.renderer){

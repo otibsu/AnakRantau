@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="ar-build" content="0.4.2"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101e32"><meta name="description" content="ANAK RANTAU - petualangan merintis hidup di kota industri fiktif.">
+<title>ANAK RANTAU · Kota, kerja, juara</title><link rel="icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="src/style.css?v=0.4.2">
+<link rel="stylesheet" href="src/cinema.css?v=0.4.2">
+<link rel="stylesheet" href="src/futsal.css?v=0.4.2">
+<link rel="stylesheet" href="src/title.css?v=0.4.2">
+<link rel="preload" as="image" href="assets/rantau/peron.webp">
+<link rel="preload" as="font" type="font/woff" href="assets/rantau/DMSans_700Bold.woff" crossorigin>
+<script type="importmap">{
+  "imports": {
+    "./src/accessories.js": "./src/accessories.js?v=0.4.2",
+    "./src/character.js": "./src/character.js?v=0.4.2",
+    "./src/court.js": "./src/court.js?v=0.4.2",
+    "./src/creator.js": "./src/creator.js?v=0.4.2",
+    "./src/data.js": "./src/data.js?v=0.4.2",
+    "./src/display.js": "./src/display.js?v=0.4.2",
+    "./src/district.js": "./src/district.js?v=0.4.2",
+    "./src/firebase-options.js": "./src/firebase-options.js?v=0.4.2",
+    "./src/football.js": "./src/football.js?v=0.4.2",
+    "./src/futsal-room.js": "./src/futsal-room.js?v=0.4.2",
+    "./src/futsal.js": "./src/futsal.js?v=0.4.2",
+    "./src/head.js": "./src/head.js?v=0.4.2",
+    "./src/input.js": "./src/input.js?v=0.4.2",
+    "./src/main.js": "./src/main.js?v=0.4.2",
+    "./src/net.js": "./src/net.js?v=0.4.2",
+    "./src/panco.js": "./src/panco.js?v=0.4.2",
+    "./src/social.js": "./src/social.js?v=0.4.2",
+    "./src/software.js": "./src/software.js?v=0.4.2",
+    "./src/streets.js": "./src/streets.js?v=0.4.2",
+    "./src/surfaces.js": "./src/surfaces.js?v=0.4.2",
+    "./src/transport.js": "./src/transport.js?v=0.4.2",
+    "./src/ui.js": "./src/ui.js?v=0.4.2",
+    "./src/world.js": "./src/world.js?v=0.4.2"
+  }
+}</script>
+</head>
+<body>
+<div id="viewport"><div id="game"><canvas id="scene" aria-label="Dunia game 3D"></canvas><div id="vignette"></div>
+  <header id="hud" class="hidden">
+    <div class="identity"><button class="avatar small" id="profileBtn" title="Profil dan inventaris">AR</button><div><div class="player-name" id="playerName">Perantau</div><div class="level"><span id="levelLabel">LV. 1</span><div class="mini-progress"><i id="xpBar"></i></div></div></div></div>
+    <div class="header-actions"><span class="wallet"><small>Rp</small> <strong id="cash">0</strong></span><button id="screenBtn" class="icon-btn expand" aria-label="Layar penuh" title="Layar penuh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button><button class="icon-btn" id="soundBtn" title="Suara" aria-label="Suara">♪</button><button class="icon-btn" id="menuBtn" aria-label="Menu" title="Menu">☰</button></div>
+  </header>
+  <aside id="quest" class="hidden"><div class="eyebrow">PERJALANAN</div><strong id="questTitle">Awal yang baru</strong><div id="questText">Temui mandor di kawasan industri.</div><div id="questProgress"></div></aside>
+  <div id="mapHud" class="hidden"><canvas id="map" width="164" height="164" aria-label="Peta posisi"></canvas><span id="areaName">KARAWANG BARU</span><button id="mapExpand" title="Daftar lokasi">⌖ Lokasi</button></div>
+  <div id="matchHud" class="hidden"></div>
+  <div id="prompt" class="hidden"><span class="key">E</span><span id="promptText"></span><button id="interactBtn" class="btn primary">Interaksi</button></div>
+  <div id="speech" class="hidden" role="status"><strong id="speaker"></strong><span id="spoken"></span></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="mobile" class="hidden">
+    <div id="joystick" class="pad" aria-label="Gerak pemain"><div id="knob" class="padKnob"></div></div>
+    <div class="touch-actions">
+      <button data-action="sprint" aria-label="Lari">Lari</button>
+      <button data-action="pass" aria-label="Oper bola">Oper</button>
+      <button data-action="steal" aria-label="Rebut bola">Rebut</button>
+      <button data-action="shot" aria-label="Tembak bola">Tembak</button>
+      <button data-action="attack" aria-label="Serang">Serang</button>
+      <button data-action="block" aria-label="Tangkis">Tangkis</button>
+      <button data-action="interact" aria-label="Interaksi">Aksi</button>
+    </div>
+    <div id="otherStick" class="pad" aria-label="Gerak pemain kedua"><div class="padKnob"></div></div>
+    <div class="touch-actions other">
+      <button data-action="u">Serang</button><button data-action="i">Tangkis</button>
+    </div>
+  </div>
+  <div id="peerDock" class="hidden"><b id="peerName"></b><button id="waveBtn" data-action="wave"><kbd>G</kbd> Sapa</button><button id="bumpBtn" data-action="bump"><kbd>H</kbd> Senggol</button></div>
+  <section id="ftLobby" class="hidden" aria-label="Lobi futsal">
+    <div class="ftBox">
+      <div class="ftHead"><small id="ftCode"></small><strong id="ftCount" aria-live="polite"></strong></div>
+      <h2>FUTSAL <em>3 × 3</em></h2>
+      <div class="ftTeams">
+        <div><strong>Karawang</strong><div><small>09</small><span id="slot0"></span></div><div><small>07</small><span id="slot2"></span></div><div><small>01</small><span id="slot4"></span></div></div>
+        <div><strong>Bekasi</strong><div><small>09</small><span id="slot1"></span></div><div><small>07</small><span id="slot3"></span></div><div><small>01</small><span id="slot5"></span></div></div>
+      </div>
+      <div class="ftBottom"><span>Otomatis mulai saat enam pemain siap. Nomor 01 adalah kiper.</span><button id="ftCancel">Batal</button></div>
+    </div>
+  </section>
+  <section id="ftHud" class="hidden" aria-label="Papan skor futsal">
+    <button id="ftQuit" title="Kembali" aria-label="Keluar lapangan">←</button>
+    <div id="ftTeam"><b id="ftRole"></b><div><i id="ftPower"></i></div></div>
+    <div id="ftBoard"><div><b>KRW</b><strong id="ftBlue">0</strong><time id="ftClock">02:00</time><strong id="ftRed">0</strong><b>BKS</b></div>
+    <small id="ftNote"></small></div>
+    <div id="ftType"></div>
+  </section>
+  <div id="ftAsk" class="hidden"><span id="ftQuestion"></span><button id="ftContinue">Lanjut</button><button id="ftExit">Keluar</button></div>
+  <div id="ftResults" class="hidden"><strong id="ftWinner"></strong><b id="ftFinal"></b><button id="ftRematch">Main lagi</button><button id="ftHome">Kembali</button></div>
+  <div id="desktopHelp" class="hidden" aria-label="Panduan kontrol"></div>
+  <section id="start" class="screen landing" aria-label="Menu utama" aria-busy="true">
+    <img class="backdrop" src="assets/rantau/peron.webp" fetchpriority="high" alt="">
+    <div class="routeTitle">
+      <svg viewBox="0 0 36 26" aria-hidden="true"><path d="M1 21h34M7 25h22M4 17a14 14 0 0 1 28 0M1 17h34M18 1v3M5 4l4 4m22-4-4 4M1 10l4 2m30-2-4 2"/></svg>
+      <span>Karawang</span><i aria-hidden="true"></i><span>Bekasi</span>
+    </div>
+    <div class="titleSettings">
+      <button disabled id="coverAudio" title="Efek suara" aria-label="Efek suara" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="soundOn" d="M16 8q3 4 0 8m3-11q5 7 0 14"/><path class="soundOff" d="M16 10l5 5m0-5-5 5"/></svg></button>
+      <button disabled id="coverScreen" class="expand" aria-label="Layar penuh" title="Layar penuh"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+    </div>
+    <main class="titleMain">
+      <h1><img src="assets/rantau/rantau.svg" alt="Anak Rantau" width="571" height="275" fetchpriority="high" onerror="this.style.display='none';this.parentElement.classList.add('noLogo')"><span class="plainMark">ANAK <b>RANTAU</b></span></h1>
+      <p>Dari gang kecil ke arena juara.</p>
+      <div class="titleActions">
+        <button disabled id="continueBtn" class="launch hidden"><svg class="goIcon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.2a1 1 0 0 1 1.5-.9l12 7.8a1 1 0 0 1 0 1.8l-12 7.8a1 1 0 0 1-1.5-.9Z"/></svg><span>Lanjutkan <small id="lastPlayer"></small></span></button>
+        <button disabled id="startBtn" class="launch"><svg class="goIcon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.2a1 1 0 0 1 1.5-.9l12 7.8a1 1 0 0 1 0 1.8l-12 7.8a1 1 0 0 1-1.5-.9Z"/></svg><svg class="addIcon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg><span id="newLabel">Mulai perjalanan</span></button>
+        <button disabled id="quickBall" title="Latihan futsal 3 lawan 3" aria-label="Coba futsal tiga lawan tiga"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m12 7 5 4-2 5H9l-2-5 5-4Zm0 0V2m5 9 5-1m-7 6 3 4m-9-4-3 4m1-9-5-1"/></svg>Futsal 3v3</button>
+      </div>
+      <span class="loadHint" role="status">Menyiapkan permainan…</span>
+    </main>
+    <footer class="titleFoot">
+      <button disabled id="guide" title="Cara bermain" aria-label="Cara bermain"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6C8 3 4 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-3-1-6-2-10 1v14"/></svg><span>Panduan bermain</span></button>
+      <span class="edition"><b>13+</b> <span class="buildID">v0.4.2</span></span>
+    </footer>
+  </section>
+  <section id="creator" class="screen workshop hidden" aria-label="Studio karakter">
+    <aside id="builder">
+      <div class="makerHead">
+        <button class="studioIcon" id="creatorBack" aria-label="Kembali tanpa menyimpan" title="Kembali tanpa menyimpan"><svg viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button>
+        <h2 id="makerTitle">Buat karakter</h2>
+        <button class="studioIcon" id="randomize" title="Acak penampilan" aria-label="Acak penampilan"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3" d="M8 8h.1M12 12h.1M16 16h.1"/></svg></button>
+        <button class="studioIcon" id="restore" title="Pulihkan penampilan awal" aria-label="Pulihkan penampilan awal"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg></button>
+      </div>
+      <label class="nameField">Nama <input id="nameInput" placeholder="Nama panggilan" autocomplete="off" maxlength="22" spellcheck="false"></label>
+      <nav id="groups" aria-label="Bagian karakter"><button data-section="0">Wajah</button><button data-section="1">Rambut</button><button data-section="2">Busana</button><button data-section="3">Postur</button></nav>
+      <div id="choices"></div>
+      <div class="makerFoot"><button id="launchBtn" class="advance"><span id="submitLabel">Masuk ke kota</span><span aria-hidden="true">→</span></button></div>
+    </aside>
+    <div id="studioStage" data-light="0" data-view="0">
+      <div id="turn" aria-label="Seret untuk memutar model"></div>
+      <button id="lamps" title="Ganti pencahayaan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span id="lighting">Senja</span></button>
+      <button id="front" class="studioIcon" title="Hadap depan" aria-label="Hadap depan"><svg viewBox="0 0 24 24"><path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M12 7c-4 0-4 3-3 6 1 5 5 5 6 0 1-3 1-6-3-6z"/></svg></button>
+      <button id="turnLeft" class="studioIcon rot" title="Putar ke kiri" aria-label="Putar ke kiri"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+      <button id="turnRight" class="studioIcon rot" title="Putar ke kanan" aria-label="Putar ke kanan"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+      <nav id="views" aria-label="Jarak kamera"><button data-frame="0">Wajah</button><button data-frame="1">Torso</button><button data-frame="2">Seluruh tubuh</button></nav>
+    </div>
+  </section>
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card"><header><div><div id="modalEyebrow" class="eyebrow">ANAK RANTAU</div><h2 id="modalTitle"></h2></div><button id="modalClose" class="icon-btn" aria-label="Tutup">×</button></header><div id="modalBody"></div></div></div>
+  <section id="pancoOverlay" class="hidden" aria-label="Panco di warung">
+    <header class="duelHead">
+      <button id="pancoExit" title="Kembali ke kota" aria-label="Kembali ke kota"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+      <div class="armStats">
+        <div class="armNames"><strong id="pancoA"></strong><div class="watch"><span>PANCO</span><time id="pancoTime">15</time></div><strong id="pancoB"></strong></div>
+        <div id="tension"><div id="pancoFill"></div><i></i></div>
+      </div>
+      <button id="pancoPause" aria-label="Jeda" title="Jeda"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></svg></button>
+    </header>
+    <div id="pancoStage"></div>
+    <footer id="pancoFoot">
+      <span class="hint" id="pancoHint" role="status"></span>
+      <button id="pancoLeft"><kbd>J</kbd><span>Dorong</span><svg viewBox="0 0 24 24"><path d="m6 6 6 6-6 6m7-12 6 6-6 6"/></svg></button>
+      <button id="pancoRight"><svg viewBox="0 0 24 24"><path d="m18 6-6 6 6 6m-7-12-6 6 6 6"/></svg><span>Dorong</span><kbd>L</kbd></button>
+      <button id="pancoAgain" class="hidden">Ulangi</button>
+      <button id="pancoBack" class="hidden">Ke kota</button>
+    </footer>
+  </section>
+  <div id="fatal" class="loadNotice hidden" role="alert">
+    <span id="loadReason">Pemuatan terputus. Buka ulang berkas game yang lengkap.</span>
+    <button id="retryGame" onclick="location.reload()">Coba lagi</button>
+  </div>
+</div></div>
+<script src="src/bootstrap.js?v=0.4.2" onerror="document.getElementById('fatal').classList.remove('hidden');document.getElementById('start').setAttribute('aria-busy','false')"></script>
+</body></html>

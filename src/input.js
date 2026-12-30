@@ -1,16 +1,59 @@
+import {horizontal,localDelta} from './display.js';
 export class Input{
-constructor(){this.keys=new Set();this.edge=new Set();this.joy={x:0,y:0};this.touches=new Set();this.canvas=document.getElementById('scene');this.orbit=0;this.bind()}
-bind(){const listening=()=>!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName);
-window.addEventListener('keydown',e=>{if(!listening())return;const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(!this.keys.has(k))this.edge.add(k);this.keys.add(k)});
-window.addEventListener('keyup',e=>this.keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>this.reset());document.addEventListener('visibilitychange',()=>{if(document.hidden)this.reset()});
-const j=document.getElementById('joystick'),knob=document.getElementById('knob');let pid=null;
-const update=e=>{const r=j.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,lim=r.width*.30,m=Math.max(lim,Math.hypot(dx,dy));this.joy={x:dx/m,y:dy/m};knob.style.transform='translate('+dx/m*lim+'px,'+dy/m*lim+'px)'};
-j.addEventListener('pointerdown',e=>{pid=e.pointerId;j.setPointerCapture(pid);update(e)});j.addEventListener('pointermove',e=>{if(pid===e.pointerId)update(e)});for(const type of ['pointerup','pointercancel','lostpointercapture'])j.addEventListener(type,e=>{if(pid===e.pointerId){pid=null;this.joy={x:0,y:0};knob.style.transform='translate(0,0)'}});
-document.querySelectorAll('[data-action]').forEach(b=>{let k=b.dataset.action;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);this.touches.add(k);this.edge.add(k)});for(const t of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,()=>this.touches.delete(k))});
-let drag=null;this.canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag=e.clientX;this.canvas.setPointerCapture(e.pointerId)});this.canvas.addEventListener('pointermove',e=>{if(drag!==null){this.orbit-=(e.clientX-drag)*.009;drag=e.clientX}});for(const t of ['pointerup','pointercancel','lostpointercapture'])this.canvas.addEventListener(t,()=>drag=null);
-}
-down(...ks){return ks.some(k=>this.keys.has(k)||this.touches.has(k))}
-take(...ks){const yes=ks.some(k=>this.edge.has(k));for(const k of ks)this.edge.delete(k);return yes}
-move(p2=false){let x=(this.down(p2?'arrowright':'d')?1:0)-(this.down(p2?'arrowleft':'a')?1:0),z=(this.down(p2?'arrowdown':'s')?1:0)-(this.down(p2?'arrowup':'w')?1:0);if(!p2){x+=this.joy.x;z+=this.joy.y}const len=Math.hypot(x,z);return {x:x/Math.max(1,len),z:z/Math.max(1,len),len:Math.min(1,len)}}
-reset(){this.keys.clear();this.edge.clear();this.touches.clear();this.joy={x:0,y:0}}
+  constructor(){
+    this.keys=new Set();this.edge=new Set();this.touches=new Set();
+    this.canvas=document.getElementById('scene');this.orbit=0;this.pads=[];this.bind()
+  }
+  bind(){
+    const listening=()=>!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName);
+    window.addEventListener('keydown',e=>{
+      if(!listening()||!document.getElementById('creator').classList.contains('hidden'))return;
+      const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
+      if(!this.keys.has(k)&&!e.repeat)this.edge.add(k);this.keys.add(k)
+    });
+    window.addEventListener('keyup',e=>this.keys.delete(e.key.toLowerCase()));
+    window.addEventListener('blur',()=>this.reset());document.addEventListener('visibilitychange',()=>{if(document.hidden)this.reset()});
+    const ends=['pointerup','pointercancel','lostpointercapture'];
+    for(const id of ['joystick','otherStick']){
+      const j=document.getElementById(id),knob=j.querySelector('.padKnob'),p={id:null,x:0,y:0,knob};
+      this.pads.push(p);
+      const update=e=>{
+        const r=j.getBoundingClientRect(),turned=document.getElementById('viewport').classList.contains('turned');
+        const [dx,dy]=localDelta(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,turned);
+        const lim=r.width*.305,m=Math.max(lim,Math.hypot(dx,dy));
+        const neutral=Math.hypot(dx,dy)<lim*.075;
+        p.x=neutral?0:dx/m;p.y=neutral?0:dy/m;knob.style.transform='translate('+(p.x*lim)+'px,'+(p.y*lim)+'px)'
+      };
+      j.addEventListener('pointerdown',e=>{if(p.id!==null)return;e.preventDefault();p.id=e.pointerId;j.setPointerCapture(p.id);update(e)});
+      j.addEventListener('pointermove',e=>{if(p.id===e.pointerId)update(e)});
+      for(const type of ends)j.addEventListener(type,e=>{if(p.id===e.pointerId)this.recenter(p)})
+    }
+    document.querySelectorAll('[data-action]').forEach(b=>{
+      const k=b.dataset.action;let id=null;
+      b.addEventListener('pointerdown',e=>{
+        if(id!==null&&this.touches.has(k))return;e.preventDefault();id=e.pointerId;b.setPointerCapture(id);this.touches.add(k);this.edge.add(k)
+      });
+      for(const t of ends)b.addEventListener(t,e=>{if(id===e.pointerId){id=null;this.touches.delete(k)}})
+    });
+    this.canvas.addEventListener('pointerdown',e=>{
+      if(e.button!==0||this.drag||!this.canvas.parentElement.matches('#game'))return;
+      this.drag={id:e.pointerId,x:horizontal(e)};this.canvas.setPointerCapture(e.pointerId)
+    });
+    this.canvas.addEventListener('pointermove',e=>{
+      if(this.drag?.id!==e.pointerId)return;
+      this.orbit-=(horizontal(e)-this.drag.x)*.009;this.drag.x=horizontal(e)
+    });
+    for(const t of ends)this.canvas.addEventListener(t,e=>{if(this.drag?.id===e.pointerId)this.drag=null})
+  }
+  recenter(p){p.x=p.y=0;p.id=null;p.knob.style.transform=''}
+  down(...ks){return ks.some(k=>this.keys.has(k)||this.touches.has(k))}
+  take(...ks){const yes=ks.some(k=>this.edge.has(k));for(const k of ks)this.edge.delete(k);return yes}
+  move(p2=false){
+    const p=this.pads[+p2];
+    let x=+this.down(p2?'arrowright':'d')-this.down(p2?'arrowleft':'a')+p.x;
+    let z=+this.down(p2?'arrowdown':'s')-this.down(p2?'arrowup':'w')+p.y;
+    const len=Math.hypot(x,z);
+    return {x:x/Math.max(1,len),z:z/Math.max(1,len),len:Math.min(1,len)}
+  }
+  reset(){this.drag=null;this.keys.clear();this.edge.clear();this.touches.clear();for(const p of this.pads)this.recenter(p)}
 }

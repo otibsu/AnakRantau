@@ -1,7 +1,15 @@
 import * as T from '../vendor/three.module.min.js';
 import {Surface,TAU,surface,smooth,clamp,bell,weave,releaseRig} from './surfaces.js';
 import {makeCharacter} from './character.js';
-import {prepareExpression} from './head.js';
+import * as faceRig from './head.js';
+
+// Pada instalasi modular lama, pertahankan gerak tubuh jika kepala lama masih tersimpan.
+// Paket produksi diperiksa agar fungsi ekspresi SELALU ada dan dipakai.
+function setupFace(head,look){
+  if(typeof faceRig.prepareExpression==='function')return faceRig.prepareExpression(head,look);
+  console.warn('Panco memakai wajah statis. Perbarui src/head.js ke v0.4.2.');
+  return ()=>{}
+}
 import {makeStudio} from './world.js';
 
 const vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
@@ -102,7 +110,7 @@ export function makePanco(profile,local=false,detail=true){
     scene.add(root);
     const {head,hips,fore}=root.userData;hips.visible=false;
     gripHand(grip,side,fore[0].userData.skin,i);pegHand(scene,side,fore[1].userData.skin);
-    return {root,side,express:prepareExpression(head,look),name:look.name}
+    return {root,side,express:setupFace(head,look),name:look.name}
   });
   const m={type:'panco',local,scene,camera,actors,grip};
   resetPanco(m);framePanco(m,16/9);posePanco(m,0);return m

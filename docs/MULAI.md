@@ -1,22 +1,28 @@
-# ANAK RANTAU v0.4.1
+# ANAK RANTAU v0.4.2
 
-Patch ini dapat langsung dipasang pada paket v0.3.0 atau v0.4.0. Halaman awal menampilkan dua pilihan. Pilih **Mulai perjalanan** untuk membuat karakter, atau **Lanjutkan** jika sudah ada profil di browser. Pilih **Futsal 3v3** untuk langsung berlatih.
+## Membuka permainan
 
-## Memperbarui game di GitHub Pages
+Buka `index.html` di Chrome, Edge, atau Firefox untuk mencoba perjalanan dan latihan lokal. Berkas ini sudah membawa mesin 3D, ekspresi panco, tata letak, font dan tekstur. Untuk melihat progres lama atau memakai Firebase, gunakan situs yang biasa dipakai bermain melalui profil browser yang sama.
 
-1. Simpan salinan folder game yang lama. Pertahankan berkas `src/firebase-config.js` beserta aset dan folder `vendor`. ZIP ini hanya memuat berkas baru dan berkas yang berubah.
-2. Ekstrak isi ZIP ke folder yang berisi `index.html` versi lama. Gabungkan isi folder dan timpa berkas bernama sama. Pastikan `src/title.css`, `src/firebase-options.js`, `assets/rantau/peron.webp` dan `assets/rantau/rantau.svg` berada di jalur tersebut.
-3. Unggah hasil penggabungan ke cabang dan folder yang dipakai GitHub Pages. Simpan perubahan dalam satu commit agar semua modul ikut terbit. Folder `lan` hanya diperlukan untuk server lokal. Situs statis tidak membutuhkan proses build.
-4. Setelah penerbitan selesai, tutup tab game lama dan buka [ANAK RANTAU v0.4.1](https://otibsu.github.io/AnakRantau/?v=0.4.1). Jika masih melihat gambar lama, gunakan Ctrl+Shift+R di PC. Di Android, tutup aplikasi PWA dan buka tautan di Chrome satu kali saat tersambung internet. Jangan hapus penyimpanan situs agar profil lokal tetap tersedia.
-5. Pertahankan alamat asli dan profil browser tempat menyimpan progres. Demo HTML menggunakan penyimpanan terpisah. Untuk menguji folder di PC tanpa hosting, jalankan `node lan/start.mjs` dari folder game, lalu buka alamat lokal yang ditampilkan.
-6. Hanya fitur daring yang memerlukan konfigurasi Firebase. Ikuti [panduan Firebase](FIREBASE.md) jika hendak bermain melalui internet. Untuk pindah dari v0.3.0, periksa aturan tambahan `rantau4` di Realtime Database. Situs statis tidak menerapkan aturan itu secara otomatis.
+## Memperbarui situs GitHub Pages
 
-## Jika pemuatan terhenti
+1. Buat salinan cadangan folder game. Ekstrak patch di folder yang memuat `index.html` lama, gabungkan subfolder dan pilih timpa untuk nama yang sama. Pertahankan `src/firebase-config.js`. Patch tidak mengubah konfigurasi itu.
+2. Unggah isi hasil ekstraksi ke cabang dan folder yang diterbitkan oleh GitHub Pages, termasuk `index.html` dan `sw.js` pada tingkat yang sama. Jangan unggah ZIP mentah atau menambah subfolder di atasnya. Simpan dalam satu commit.
+3. Setelah deployment selesai, tutup semua tab game dan buka [ANAK RANTAU v0.4.2](https://otibsu.github.io/AnakRantau/?v=0.4.2). Cek tulisan v0.4.2 di layar awal. Di ponsel, tutup PWA lama dan buka tautan di Chrome saat terhubung internet satu kali.
+4. Jika tulisan masih v0.4.1, gunakan Ctrl+Shift+R di PC atau periksa cabang dan folder deployment GitHub Pages. Jangan menghapus data situs atau penyimpanan lokal. Hindari membuat karakter baru jika ingin mempertahankan progres.
+5. Pilih **Lanjutkan** atau buat karakter pertama. Masuk ke kota dan pilih **Menu → Kompetisi → Panco**. Pilih lawan komputer atau teman. Tekan J atau ketuk Dorong. Tombol kembali di kiri atas mengembalikan pemain ke kota.
 
-- Pesan `does not provide an export named 'firebaseConfig'` berasal dari pemuatan jaringan versi lama. Modul v0.4.1 membaca pengaturan saat pengguna memilih fitur Firebase. Semua mode lokal bisa dimulai meski berkas tersebut hilang atau tidak valid.
-- Jika pesan lama tetap muncul, periksa bahwa `index.html`, `sw.js`, `src/bootstrap.js`, `src/net.js` dan `src/firebase-options.js` telah terbit di jalur yang sama. Lakukan muat ulang penuh saat terhubung internet.
-- Jika muncul pemberitahuan di tepi bawah, periksa berkas yang belum terunggah dan pilih **Coba lagi**. Gunakan HTTPS atau server lokal untuk folder proyek. Untuk bermain langsung dari berkas, buka Demo HTML di browser modern.
-- Jika tombol **Lanjutkan** tidak muncul, pastikan alamat dan profil browser sama dengan yang dipakai saat bermain sebelumnya. Hindari membuat karakter baru untuk mengganti profil lama.
+## Tentang pesan prepareExpression
+
+Versi sebelumnya meminta fungsi ekspresi wajah dari berkas kepala yang terpisah. Jika `head.js` dan `panco.js` berasal dari versi berbeda, browser bisa menghentikan seluruh pemuatan. Versi 0.4.2 memakai satu halaman yang memuat seluruh kode permainan dan perubahan ekspresi. Versi ini tidak membutuhkan unduhan modul terpisah saat masuk. Sumber kedua modul juga diperbarui agar salinan modular lama dapat diperbaiki.
+
+Jika konsol masih merujuk ke `bootstrap.js?v=0.4.1` atau `panco.js:4`, browser masih memuat halaman lama. Periksa `index.html` di folder publik. Berkas baru berukuran sekitar 6 MB dan mempunyai penanda `ar-build` untuk versi 0.4.2. Unduhan pertama bisa lebih lama di jaringan pelan. Cache PWA disiapkan setelah berkas lengkap tersedia.
+
+## Mode daring dan pemeliharaan
+
+Firebase hanya dibaca saat memilih gabung via Firebase atau cadangan profil. Tidak diperlukan perubahan Authentication atau Rules untuk mengatasi error ekspresi. Lihat [panduan Firebase](FIREBASE.md) jika memakai fitur daring. Berkas HTML mandiri yang dibuka langsung melalui pengelola berkas hanya mengaktifkan permainan lokal.
+
+Sumber game tetap terpisah di `src`, `assets` dan `vendor`. Untuk pengembangan berikutnya, ubah sumber atau `tools/template.html` lalu jalankan `node tools/build.mjs` dengan Node.js 22 terbaru atau 24 di komputer pengembang. Ini dilakukan hanya jika mengubah sumber. ZIP ini sudah berisi hasil siap unggah. Ganti versi di sumber, template dan worker saat membuat rilis baru. Pembuat paket memeriksa impor, ekspor dan fungsi ekspresi sebelum menulis halaman. Berkas konfigurasi tidak disisipkan ke hasil pembuatan.
 
 ## Langsung bermain
 

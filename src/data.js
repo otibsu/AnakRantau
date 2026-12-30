@@ -1,5 +1,5 @@
 import {RESIDENTS} from './streets.js';
-export const VERSION='0.4.1';
+export const VERSION='0.4.2';
 export const SAVE_KEY='anak-rantau.profile.v1';
 export const COLORS={teal:'#264d48',navy:'#283a60',cream:'#c9bda2',brick:'#a84e38',black:'#292d30',orange:'#e68d35',olive:'#718050'};
 export const SKINS=['#a9714c','#d5aa84','#805137'];

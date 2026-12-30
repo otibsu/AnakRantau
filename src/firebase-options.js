@@ -1,4 +1,4 @@
-// Baca hanya nilai Web App berupa string. Potongan <script>, SDK dan Analytics di berkas lama tidak dieksekusi.
+// Baca hanya nilai Web App berupa string. Tag skrip, SDK dan Analytics di berkas lama tidak dieksekusi.
 const allowed=new Set(['apiKey','authDomain','projectId','databaseURL','appId','storageBucket','messagingSenderId','measurementId']);
 const tokens=/\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|[\w$]+|[^\s]/g;
 const literal=t=>typeof t==='string'&&/^(["'`])/.test(t)&&t.at(-1)===t[0]&&t.length>=2;

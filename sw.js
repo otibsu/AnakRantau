@@ -1,92 +1,43 @@
-// Semua URL di bawah ini relatif terhadap folder instalasi, termasuk /AnakRantau/.
-const BUILD='0.4.1';
-const prefix='anak-rantau-pwa:'+self.registration.scope+'@';
-const CACHE=prefix+BUILD;
-const CORE=[
-  "./",
-  "./index.html",
-  "./manifest.webmanifest",
-  "./assets/icon-192.png",
-  "./assets/icon-512.png",
-  "./vendor/three.module.min.js",
-  "./vendor/three.core.min.js",
-  "./assets/rantau/BarlowCondensed_700Bold.woff",
-  "./assets/rantau/DMSans_400Regular.woff",
-  "./assets/rantau/DMSans_700Bold.woff",
-  "./assets/rantau/bahan.webp",
-  "./assets/rantau/face0.webp",
-  "./assets/rantau/face1.webp",
-  "./assets/rantau/face2.webp",
-  "./assets/rantau/flanel.webp",
-  "./assets/rantau/hair0.webp",
-  "./assets/rantau/hair1.webp",
-  "./assets/rantau/hair2.webp",
-  "./assets/rantau/hair3.webp",
-  "./assets/rantau/kampung.webp",
-  "./assets/rantau/kawung.webp",
-  "./assets/rantau/langit.webp",
-  "./assets/rantau/matras.webp",
-  "./assets/rantau/meja.webp",
-  "./assets/rantau/senja.webp",
-  "./assets/rantau/tanah.webp",
-  "./assets/rantau/wajah-dua.webp",
-  "./assets/rantau/wajah.webp",
-  "./assets/rantau/warung.webp",
-  "./src/accessories.js",
-  "./src/bootstrap.js",
-  "./src/character.js",
-  "./src/cinema.css",
-  "./src/creator.js",
-  "./src/data.js",
-  "./src/display.js",
-  "./src/district.js",
-  "./src/head.js",
-  "./src/input.js",
-  "./src/main.js",
-  "./src/net.js",
-  "./src/panco.js",
-  "./src/software.js",
-  "./src/streets.js",
-  "./src/style.css",
-  "./src/surfaces.js",
-  "./src/ui.js",
-  "./src/world.js",
-  "./src/court.js",
-  "./src/football.js",
-  "./src/futsal-room.js",
-  "./src/futsal.css",
-  "./src/futsal.js",
-  "./src/social.js",
-  "./src/transport.js",
-  "./src/firebase-options.js",
-  "./assets/rantau/peron.webp",
-  "./assets/rantau/rantau.svg",
-  "./src/title.css"
-];
+// Satu halaman berisi mesin, seluruh logika dan seluruh tekstur.
+// Pemasangan gagal dengan aman jika halaman belum selesai terbit atau terpotong.
+const BUILD='0.4.2';
 const base=new URL(self.registration.scope);
-const assets=new Map(CORE.map(f=>{const u=new URL(f,base);return [u.pathname,u.href]}));
-const config=new URL('src/firebase-config.js',base);
+const prefix='anak-rantau-pwa:'+base.href+'@';
+const CACHE=prefix+BUILD;
+const entry=new URL('index.html',base).href;
+const optional=['manifest.webmanifest','assets/icon-192.png','assets/icon-512.png'].map(f=>new URL(f,base).href);
+const version=async r=>{
+  if(!r?.ok||r.redirected||!r.headers.get('content-type')?.includes('text/html'))return '';
+  const html=await r.clone().text(),v=html.match(/name="ar-build" content="(\d+\.\d+\.\d+)"/)?.[1];
+  if(!v||!html.includes('<script id="ar-game">')||!html.trimEnd().endsWith('<!-- ar-finish-'+v+' -->'))return '';
+  return v
+};
 self.addEventListener('install',event=>{
-  // Jangan menukar cache lama sampai satu set berkas inti selesai dipasang.
   event.waitUntil((async()=>{
+    const res=await fetch(base.href+'?v='+BUILD,{cache:'reload'});
+    if((await version(res))!==BUILD)throw Error('Belum ada paket yang lengkap untuk '+BUILD);
     const cache=await caches.open(CACHE);
-    await cache.addAll(CORE.map(f=>new Request(new URL(f,base).href,{cache:'reload'})));
+    await cache.put(entry,res);
+    await Promise.allSettled(optional.map(async url=>{
+      const value=await fetch(url,{cache:'reload'});
+      if(value.ok&&!value.redirected)await cache.put(url,value)
+    }));
     await self.skipWaiting()
   })())
 });
 self.addEventListener('activate',event=>{
   event.waitUntil((async()=>{
+    const ready=await (await caches.open(CACHE)).match(entry);
+    if(!ready)return;
     for(const name of await caches.keys()){
-      if(name===CACHE)continue;
-      if(name.startsWith(prefix)){await caches.delete(name);continue}
-      // Cache v0.3 dan v0.4 awal bisa dibagi dengan aplikasi lama di bawah origin yang sama.
+      if(name!==CACHE&&name.startsWith(prefix))await caches.delete(name);
       if(/^anak-rantau-v0[.][0-4][.][0-9]+$/.test(name)){
-        const c=await caches.open(name);
-        for(const request of await c.keys()){
-          const u=new URL(request.url);
-          if(u.origin===base.origin&&u.pathname.startsWith(base.pathname))await c.delete(request)
+        const old=await caches.open(name);
+        for(const key of await old.keys()){
+          const url=new URL(key.url);
+          if(url.origin===base.origin&&url.pathname.startsWith(base.pathname))await old.delete(key)
         }
-        if(!(await c.keys()).length)await caches.delete(name)
+        if(!(await old.keys()).length)await caches.delete(name)
       }
     }
     await self.clients.claim()
@@ -94,28 +45,23 @@ self.addEventListener('activate',event=>{
 });
 self.addEventListener('fetch',event=>{
   const r=event.request,u=new URL(r.url);
-  if(r.method!=='GET'||u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return;
-  // Konfigurasi opsional dan koneksi jaringan tidak disimpan di cache aplikasi.
-  if(u.pathname===config.pathname)return;
-  if(r.mode==='navigate'){
-    event.respondWith((async()=>{
-      try{const res=await fetch(r,{cache:'no-cache'});if(res.ok)return res}catch{}
-      const c=await caches.open(CACHE);
-      return (await c.match(new URL('index.html',base).href))||Response.error()
-    })());
+  if(r.method!=='GET'||u.origin!==base.origin)return;
+  const canonical=u.origin+u.pathname;
+  if(optional.includes(canonical)){
+    event.respondWith((async()=> (await (await caches.open(CACHE)).match(canonical))||fetch(r))());
     return
   }
-  const canonical=assets.get(u.pathname);
-  if(!canonical||(u.search&&u.search!=='?v='+BUILD))return;
+  // Biarkan konfigurasi Firebase, koneksi LAN, dan aplikasi lain memakai jaringan langsung.
+  if(r.mode!=='navigate'||(canonical!==base.href&&canonical!==entry))return;
   event.respondWith((async()=>{
-    const c=await caches.open(CACHE);
-    // Setelah menekan Coba lagi, perbarui satu berkas bila unduhan lengkap berhasil.
-    if(r.cache==='reload'||(r.referrer&&new URL(r.referrer).searchParams.has('muat'))){
-      try{
-        const fresh=await fetch(r,{cache:'reload'});
-        if(fresh.ok&&!fresh.redirected){await c.put(canonical,fresh.clone());return fresh}
-      }catch{}
-    }
-    return (await c.match(canonical))||fetch(r)
+    const saved=await (await caches.open(CACHE)).match(entry);
+    const bypass=u.searchParams.has('muat')||u.searchParams.has('v')||r.cache==='reload';
+    if(saved&&!bypass)return saved;
+    try{
+      const fresh=await fetch(r,{cache:'no-cache'});
+      // Izinkan rilis baru hanya setelah seluruh halaman diterbitkan.
+      if(await version(fresh))return fresh
+    }catch{}
+    return saved||Response.error()
   })())
 });
