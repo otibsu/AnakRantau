@@ -1,4 +1,4 @@
-# ANAK RANTAU v0.4.5
+# ANAK RANTAU v0.4.6
 
 ## Membuka permainan
 
@@ -6,12 +6,47 @@ Buka `index.html` di Chrome, Edge, atau Firefox untuk mencoba perjalanan, bela d
 
 ## Memperbarui situs GitHub Pages
 
-Gunakan patch ini untuk memperbarui v0.4.4 ke v0.4.5. Paket memuat berkas yang berubah atau baru.
+Gunakan patch ini untuk memperbarui v0.4.5 ke v0.4.6. Paket memuat berkas yang berubah atau baru.
 
 1. Buat cadangan folder game. Ekstrak ZIP di folder yang memuat `index.html` lama. Gabungkan subfolder dan timpa berkas yang namanya sama. Biarkan `src/firebase-config.js` tetap di tempatnya.
 2. Unggah semua isi patch dalam satu commit ke folder yang diterbitkan GitHub Pages. Pastikan `index.html` dan `sw.js` sejajar di folder itu. Jangan menaruhnya di dalam subfolder tambahan.
-3. Setelah GitHub Pages selesai menerbitkan perubahan, tutup tab game dan aplikasi lama. Buka [ANAK RANTAU v0.4.5](https://otibsu.github.io/AnakRantau/?v=0.4.5) satu kali saat terhubung ke internet.
-4. Cek tulisan **v0.4.5** pada halaman awal. Jika masih muncul versi lama, tekan Ctrl+Shift+R di PC atau buka kembali alamat tadi di Chrome Android. Cek juga cabang dan folder publik di pengaturan Pages. Pertahankan data situs dan pilih **Lanjutkan** untuk memuat karakter lama.
+3. Setelah GitHub Pages selesai menerbitkan perubahan, tutup tab game dan aplikasi lama. Buka [ANAK RANTAU v0.4.6](https://otibsu.github.io/AnakRantau/?v=0.4.6) satu kali saat terhubung ke internet.
+4. Cek tulisan **v0.4.6** pada halaman awal. Jika masih muncul versi lama, tekan Ctrl+Shift+R di PC atau buka kembali alamat tadi di Chrome Android. Cek juga cabang dan folder publik di pengaturan Pages. Pertahankan data situs dan pilih **Lanjutkan** untuk memuat karakter lama.
+
+## Gamepad dan keyboard di PC
+
+Sambungkan gamepad lewat USB atau Bluetooth. Buka game di tab aktif dan tekan lalu lepaskan satu tombol agar stik dikenali. Gunakan situs HTTPS untuk akses gamepad yang lebih andal. Bila gamepad belum terdeteksi, coba muat ulang sesudah stik tersambung. Periksa juga izin peramban. Panduan di bagian bawah mengikuti perangkat terakhir yang digunakan.
+
+Jika posisi tombol berbeda, buka **Panduan bermain → Kontrol gamepad → Sesuaikan empat tombol**. Pengaturan ini juga tersedia di **Menu → Kontrol & pengaturan**. Tekan dan lepaskan tombol sesuai urutan ✕, ○, □, △. Pemetaan tersimpan di peramban pada perangkat tersebut.
+
+| Aktivitas | Gamepad | Keyboard atau mouse |
+| --- | --- | --- |
+| Bergerak | Analog kiri atau D-pad | ↑ ← ↓ → atau WASD |
+| Mengatur kamera | Analog kanan, tekan R3 untuk tinggi semula | Geser mouse |
+| Berlari | Tahan ○, R2 atau L3 | Shift |
+| Menyapa warga atau berinteraksi | ✕ saat dekat | E |
+| Membuka peta atau profil | □ untuk peta, △ untuk profil | Klik Lokasi atau profil |
+| Memilih menu | D-pad atau analog kiri, lalu ✕ | Klik opsi |
+| Kembali | ○ di menu | Esc |
+| Membuka menu atau menjeda duel | Options atau Start | Esc |
+| Meninju dan menendang | □ dan △ | J dan L |
+| Menangkis | Tahan ○ | Tahan K |
+| Mengelak | ✕ disertai arah, atau ✕ saja untuk mundur | Spasi dan arah |
+| Panco | Tekan ✕ berulang | J |
+| Futsal | ✕ oper, □ tembak, ○ rebut, △ atau R2 lari | K oper, J tembak, L rebut, Shift lari |
+| Balap sepeda | Analog kiri dan tahan ✕ | Panah atau WASD dan Shift |
+| Kedai dan pasar | Kiri atau kanan memilih, ✕ membeli, ○ kembali, L1 dan R1 ganti kios | A dan D atau panah, J membeli |
+| Jawara | Kiri atau kanan memilih, atas atau bawah ganti kota, □ lihat jurus, △ temui, ✕ tanding | Panah, L melihat, E menemui, J tanding |
+
+Di studio karakter, ketik nama dengan keyboard. Gunakan □ untuk mengacak penampilan, analog kanan untuk memutar badan dan △ untuk masuk ke kota.
+
+Dalam duel lokal, stik pertama mengendalikan P1 dan stik kedua mengendalikan P2. Dengan satu keyboard, P1 memakai WASD, J/K/L dan Spasi. P2 memakai panah, U/I/O dan Enter. Di luar duel dua pemain, tombol panah kembali menggerakkan hero. Saat game kehilangan fokus, lepaskan tombol dan kembalikan analog ke tengah sebelum melanjutkan. Gerakan elak punya jeda pendek dan tidak membuat karakter kebal.
+
+## Kehidupan warga
+
+Kota berisi 50 warga dengan identitas dan kombinasi pakaian tetap. Asep sering minum kopi di depan kontrakan. Di gang sebelah, Galih mengantar paket, Haris menyapu, sementara Deni dan Rijal berhenti untuk mengobrol. Ada pula warga yang berbelanja, memeriksa waktu, melihat ponsel, berlatih dan joging. Model tiga dimensi dimuat bertahap di sekitar pemain.
+
+Dekati warga dan tekan **E** atau **✕**. Di HP, ketuk **Sapa**. Mereka menoleh, berhenti sejenak atau melambaikan tangan. Bergerak untuk mengakhiri percakapan. Beberapa kenalan lama juga mengomentari hasil kerja atau pertandinganmu saat disapa lagi. Lihat jumlah warga yang sudah dikenal di profil. Nama dan cerita seluruh warga bersifat fiktif.
 
 ## Jawara daerah
 
@@ -46,7 +81,7 @@ Untuk pertandingan yang memberi hadiah, pilih **Menu → Kompetisi → Bela diri
 
 | Aksi | Pemain 1 | Pemain 2 | Ponsel |
 | --- | --- | --- | --- |
-| Gerak | WASD | Tombol panah | Joystick masing-masing |
+| Gerak | WASD atau panah saat sendiri | Tombol panah | Joystick masing-masing |
 | Tinju | J | U | Tinju |
 | Tendang | L | O | Tendang |
 | Tangkis | Tahan K | Tahan I | Tahan Tangkis |
@@ -95,7 +130,7 @@ Lampu berada di trotoar dan menghadap ke jalan. Setiap kabel memanjang dari isol
 
 ## Pemulihan saat halaman gagal dimuat
 
-Versi ini juga memuat perbaikan ekspresi panco. Bila konsol masih merujuk ke `bootstrap.js?v=0.4.1` atau `panco.js:4`, periksa halaman yang diterbitkan. Berkas `index.html` baru berukuran sekitar 6,6 MB, memiliki penanda `ar-build` 0.4.5 dan berakhir dengan penanda `ar-finish-0.4.5`. Pembaruan PWA tersimpan setelah berkas lengkap tersedia. Jika salah satu server sempat mengirim versi lama, PWA yang sudah memuat v0.4.5 tetap memakai salinan terbaru di perangkat.
+Versi ini juga memuat perbaikan ekspresi panco. Bila konsol masih merujuk ke `bootstrap.js?v=0.4.1` atau `panco.js:4`, periksa halaman yang diterbitkan. Berkas `index.html` baru berukuran sekitar 6,7 MB, memiliki penanda `ar-build` 0.4.6 dan berakhir dengan penanda `ar-finish-0.4.6`. Pembaruan PWA tersimpan setelah berkas lengkap tersedia. Jika salah satu server sempat mengirim versi lama, PWA yang sudah memuat v0.4.6 tetap memakai salinan terbaru di perangkat.
 
 ## Mode daring dan pemeliharaan
 
@@ -111,7 +146,7 @@ Kedua tim memakai 3 pemain termasuk 1 kiper. Nomor 09 menjadi penyerang, 07 saya
 
 | Aksi | PC | Android |
 | --- | --- | --- |
-| Gerak dan giring | WASD | Joystick |
+| Gerak dan giring | WASD atau panah | Joystick |
 | Sprint | Tahan Shift | Tahan Lari |
 | Arah tembakan | Arahkan W atau S lalu tekan J | Arahkan joystick dan ketuk Tembak |
 | Umpan | Arahkan ke rekan lalu tekan K | Arahkan joystick dan ketuk Oper |

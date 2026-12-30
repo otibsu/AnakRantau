@@ -24,7 +24,7 @@ function orb(parent,name,m,x,y,z,rx,ry,rz,n=12){
 const metal=()=>surface('#aaa895','',.29);
 export const levelY=.966;
 // Bayangan kontak lembut di atas kayu, juga untuk renderer tanpa WebGL.
-const shadeMaterial=new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.MultiplyBlending,depthWrite:false,side:T.DoubleSide,toneMapped:false,fog:false});
+const shadeMaterial=new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.MultiplyBlending,premultipliedAlpha:true,depthWrite:false,side:T.DoubleSide,toneMapped:false,fog:false});
 function shade(scene){
   const g=new T.CircleGeometry(1,24);
   const ao=new Float32Array(g.attributes.position.count*3).fill(1);

@@ -16,7 +16,7 @@ test('PWA yang aktif tetap memakai rilis utuh ketika server mengirim halaman lam
     events.fetch({request:{url:base+'?muat=1',method:'GET',mode:'navigate'},respondWith:r=>res=r});
     return (await res).text()
   };
-  for(const response of [page('0.4.4'),page('0.4.3'),page('0.3.10'),page('0.5.0').slice(0,-3),'']){
+  for(const response of [page('0.4.5'),page('0.4.4'),page('0.4.3'),page('0.3.10'),page('0.5.0').slice(0,-3),'']){
     fromServer=response;assert.equal(await open(),page(VERSION))
   }
   fromServer=page('0.4.10');assert.equal(await open(),fromServer);

@@ -62,7 +62,7 @@ export function moveInfo(style,kind,hand=0,variant=0){
 }
 export function beginStrike(m,i,kind='punch',choice=null){
   const f=m.fighters[i];
-  if(m.finished||f.strike||m.cool[i]>0||f.flinch>0||m.block[i])return false;
+  if(m.finished||f.dash>0||f.strike||m.cool[i]>0||f.flinch>0||m.block[i])return false;
   const hand=f.chainLeft>0?1-f.lastHand:0;
   const variant=choice??f.nextKick;
   const a=f.strike=moveInfo(f.style,kind,hand,variant);
@@ -112,9 +112,17 @@ function motion(m,i,cmd,dt){
   m.cool[i]=Math.max(0,m.cool[i]-dt);f.flinch=Math.max(0,f.flinch-dt);
   f.chainLeft=Math.max(0,f.chainLeft-dt);f.clock+=dt;
   f.hit=Math.max(0,f.hit-dt*(f.blocked?7.7:4.15));
-  m.block[i]=!!cmd.guard&&!f.strike&&!m.finished;
+  // Langkah elak tetap dapat terkena serangan. Arah netral mengarah mundur.
+  f.evadeWait=Math.max(0,(f.evadeWait||0)-dt);
+  if(cmd.dodge&&!f.evadeWait&&!f.strike&&!f.flinch&&!m.finished){
+    const len=Math.hypot(cmd.x,cmd.z);
+    const yaw=len>.25?Math.atan2(cmd.x,cmd.z)+m.angle:to+Math.PI;
+    f.evadeX=Math.sin(yaw);f.evadeZ=Math.cos(yaw);f.evadeWait=.73;f.dash=.188;f.pending=null
+  }
+  if(f.flinch||m.finished)f.dash=0;
+  m.block[i]=!!cmd.guard&&!f.strike&&!m.finished&&!f.dash;
   f.guard+=(+m.block[i]-f.guard)*(1-Math.exp(-dt*28));
-  if(m.block[i]||m.finished)f.pending=null;
+  if(m.block[i]||m.finished||f.dash>0)f.pending=null;
   else if(cmd.tap)f.pending={kind:cmd.kind,choice:kickChoice(cmd,i),life:.155};
   if(f.pending&&(f.pending.life-=dt)<=0)f.pending=null;
   const wanted=f.pending?.kind||cmd.kind;
@@ -131,8 +139,13 @@ function motion(m,i,cmd,dt){
   const speed=m.finished?0:f.flinch>0?.1:a?(a.kind==='kick'?.08:.34):m.block[i]?.94:2.05;
   const cs=Math.cos(m.angle),sn=Math.sin(m.angle);
   const smooth=1-Math.exp(-dt*20);
-  f.vx+=((cmd.x*cs+cmd.z*sn)*speed-f.vx)*smooth;
-  f.vz+=((-cmd.x*sn+cmd.z*cs)*speed-f.vz)*smooth;
+  if(f.dash>0){
+    const pace=1.5+4*Math.sin(Math.PI*f.dash/.188);
+    f.vx=f.evadeX*pace;f.vz=f.evadeZ*pace;f.dash=Math.max(0,f.dash-dt)
+  }else{
+    f.vx+=((cmd.x*cs+cmd.z*sn)*speed-f.vx)*smooth;
+    f.vz+=((-cmd.x*sn+cmd.z*cs)*speed-f.vz)*smooth
+  }
   const dist=Math.hypot(f.vx,f.vz);
   f.step+=dist*dt*5.9;f.pace=clamp(dist/1.75,0,1);
   if(dist>.01){
@@ -186,6 +199,7 @@ export function stepDuel(m,elapsed,commands,fitness=1,send){
     const cmds=m.finished?[still,still]:[inputs[0]||still,m.local?inputs[1]||still:botPlan(m,rangeNow,dt)];
     for(let i=0;i<2;i++){
       motion(m,i,cmds[i],dt);
+      cmds[i].dodge=false;
       if(cmds[i].tap){cmds[i].tap=false;if(!cmds[i].held)cmds[i].kind=null}
     }
     const gap=spacing(hero,rival),contacts=[];

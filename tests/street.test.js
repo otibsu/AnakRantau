@@ -55,7 +55,7 @@ test('Dari titik awal W mendekati Asep, E menyapa, pemain bisa langsung bergerak
   assert.equal(said,'Asep');assert.deepEqual(g.profile.met,['asep']);
   key=false;move=1;g.worldMove(.05);assert.equal(said,'');assert.equal(g.mode,'world');
   assert.deepEqual(normalize({met:['asep','asep','xx']}).met,['asep']);
-  assert.equal(RESIDENTS.length,6)
+  assert.equal(RESIDENTS.length,50)
 });
 
 test('Tidak dapat menyapa melalui tembok atau kios yang tertutup',()=>{

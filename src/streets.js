@@ -1,4 +1,5 @@
 // Pergerakan di kota memakai meter dan detik. Jalur warga berada di luar bangunan.
+import {NEIGHBORS,ROUTINES} from './penduduk.js';
 export const RESIDENTS=[
   ['dadan','Dadan',[-28,3],[-10,3],['Kalau mau adu kuat, mampir ke Warung Panco.','Menang lawan Bambang dapat Rp1.200. Lumayan buat makan!']],
   ['iman','Iman',[-3,-26],[-3,-8],['Mandor di kawasan industri lagi cari bantuan.','Susun tiga peti di pabrik, nanti dapat upah.']],
@@ -6,7 +7,7 @@ export const RESIDENTS=[
   ['ujang','Ujang',[-30,28],[-30,12],['Di sirkuit, lewati lingkaran hijau secara berurutan.','Aku pernah salah belok saat balapan. Malah sampai pasar!']],
   ['eko','Eko',[3,-11],[3,-28],['Cari kaus baru? Coba mampir ke Pasar Rantau.','Biar hemat, ganti motif baju dari profil saja.']],
   ['asep','Asep',[5.23,10.35],[5.23,11.84],['Baru pindah? Buka Peta lalu pilih Kawasan Industri buat cari kerja.','Mau coba panco? Buka Menu, pilih Kompetisi, lalu Panco.']]
-];
+].map((row,i)=>[...row,ROUTINES[i]]).concat(NEIGHBORS);
 export const WALK_SPEED=2.45,RUN_SPEED=5.65;
 const gap=.79;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -85,32 +86,82 @@ export function closestResident(world,position){
   }
   return best
 }
-export function updateResident(n,dt,player,animate){
-  const p=n.model.position;
-  const d=player?dist(p,player):Infinity;
-  n.wave=Math.max(0,n.wave-dt);n.wait=Math.max(0,n.wait-dt);
-  const greeting=d<1.39||(d<2.28&&n.wave>0);
-  const dx=n.b[0]-n.a[0],dz=n.b[1]-n.a[1],length=Math.hypot(dx,dz);
-  const walking=!greeting&&!n.wait;
+const restTime={chat:6.2,parcel:2.5,coffee:4.8,phone:4,watch:2.2,train:4.3,jog:2.6,sweep:1.5,bag:1.9};
+const label={chat:'Mengobrol',parcel:'Antar paket',coffee:'Ngopi',phone:'Cek ponsel',watch:'Cek jam',train:'Latihan',jog:'Peregangan',sweep:'Menyapu',bag:'Belanja'};
+export function activity(n){
+  if(n.wave>0)return 'Menyapa';
+  if(Math.abs(n.detour)>.18)return 'Memberi jalan';
+  if(n.wait||n.role==='sweep'||n.role==='parcel'||n.role==='bag')return label[n.role];
+  return n.role==='jog'?'Joging':'Berjalan'
+}
+export function reply(n,profile){
+  const first=!profile.met.includes(n.id);
+  const i=n.line++%n.lines.length;
+  if(first)return n.lines[0];
+  if(i===0){
+    if(n.id==='asep'&&profile.work)return 'Gimana sif pertamanya, '+profile.name+'? Sini, istirahat sebentar.';
+    if(n.id==='dadan'&&profile.panco)return 'Wah, sudah pernah menang panco! Traktir kopi, dong.';
+    if(n.id==='reza'&&profile.wins)return 'Gerakanmu makin mantap sejak menang di gelanggang.';
+    if(n.id==='ujang'&&profile.races)return 'Kulihat kamu di sirkuit tadi. Tikungan terakhir itu susah, ya?';
+    if(n.id==='eko'&&profile.inventory.length>3)return 'Pasar ramai, ya? Kamu sudah punya banyak pilihan kaus.';
+    if(n.id==='iman'&&profile.work)return 'Si mandor tadi cerita kamu sudah bantu susun peti.';
+    return 'Eh, '+profile.name+'! '+n.lines[0]
+  }
+  return n.lines[i]
+}
+function clearLine(w,p,q){
+  for(const k of [.25,.5,.75])if(!walkable(w,p.x+(q.x-p.x)*k,p.z+(q.z-p.z)*k))return false;
+  return true
+}
+function roomFor(world,n,x,z){
+  return walkable(world,x,z)&&!world.npcs.some(r=>r!==n&&Math.hypot(r.model.position.x-x,r.model.position.z-z)<.93)
+}
+export function updateResident(n,dt,player,animate,world){
+  const p=n.model.position,d=player?dist(p,player):Infinity;
+  n.time+=dt;n.wave=Math.max(0,n.wave-dt);
+  const near=d<2.45&&(!world||clearLine(world,p,player)),speaking=near&&n.wave>0;
+  const dx=n.b[0]-n.a[0],dz=n.b[1]-n.a[1],length=Math.hypot(dx,dz),nx=dx/length,nz=dz/length;
+  const closing=near&&(player.x-p.x)*nx*n.dir+(player.z-p.z)*nz*n.dir>-.12;
+  const face=near&&d<1.4;
+  n.blocked=face&&!speaking&&closing?n.blocked+dt:0;
+  // Pilih sisi yang aman untuk menepi, lalu kembali ke jalur semula.
+  if(n.blocked>.48&&!n.avoid&&world&&n.role!=='chat'){
+    const side=((player.x-p.x)*nz-(player.z-p.z)*nx)>0?-1:1;
+    for(const sign of [side,-side]){
+      if([.32,.64,1].every(k=>roomFor(world,n,p.x+sign*nz*k,p.z-sign*nx*k))){
+        n.avoid=sign;n.hold=1.65;break
+      }
+    }
+  }
+  if(n.avoid&&!speaking){
+    n.hold-=dt;
+    if(n.hold<=0&&d>1.72)n.avoid=0
+  }
+  const stop=speaking||face&&(!n.avoid||Math.abs(n.detour)<.81);
+  if(!stop)n.wait=Math.max(0,n.wait-dt);
+  const walking=!stop&&!n.wait;
+  const offset=n.detour+(speaking?0:Math.max(-dt*1.36,Math.min(dt*1.36,n.avoid-n.detour)));
+  const t=walking?Math.max(0,Math.min(1,n.t+n.speed*dt*n.dir/length)):n.t;
+  const x=n.a[0]+dx*t+nz*offset,z=n.a[1]+dz*t-nx*offset;
+  let travel=0;
+  if((walking||offset!==n.detour)&&(!player||Math.hypot(player.x-x,player.z-z)>gap||Math.hypot(player.x-x,player.z-z)>d)&&(!world||roomFor(world,n,x,z))){
+    travel=Math.hypot(x-p.x,z-p.z);n.t=t;n.detour=offset;
+    p.set(x,ground(x,z),z);
+    if(walking&&(t===0||t===1)){
+      n.dir*=-1;
+      n.wait=(t===0&&n.role==='chat')?.9:(restTime[n.role]||2.1);
+      n.started=n.time
+    }
+  }else if(n.avoid&&n.hold<.15)n.avoid=0;
+  const peer=n.peer?.model.position;
+  n.social=!!peer&&n.wait>0&&n.t===1&&n.peer.t===1&&n.peer.wait>0&&n.peer.wave<=0;
   let goal=Math.atan2(dx*n.dir,dz*n.dir);
-  if(greeting)goal=Math.atan2(player.x-p.x,player.z-p.z);
-  else if(walking){
-    const next=Math.max(0,Math.min(1,n.t+dt*n.speed*n.dir/length));
-    const x=n.a[0]+dx*next,z=n.a[1]+dz*next;
-    if(!player||Math.hypot(player.x-x,player.z-z)>gap){
-      n.t=next;p.set(x,ground(x,z),z);
-      if(next===0||next===1){n.dir*=-1;n.wait=.72}
-    }
-  }
+  if(speaking||face)goal=Math.atan2(player.x-p.x,player.z-p.z);
+  else if(n.social)goal=Math.atan2(peer.x-p.x,peer.z-p.z);
+  else if(n.wait&&n.role!=='chat')goal+=.66*(n.index%2?1:-1);
   turnToward(n.model,goal,dt);
-  animate(n.model,dt,{move:walking?n.speed/WALK_SPEED:0});
-  const u=n.model.userData;
-  if(greeting){
-    u.head.rotation.x+=.075*Math.sin(u.breath*3);
-    if(n.wave>1.65){
-      const k=Math.min(1,(3.9-n.wave)*4,(n.wave-1.65)*4);
-      u.arms[0].rotation.x-=k*.77;u.arms[0].rotation.z-=k*.42;
-      u.fore[0].rotation.x-=k*1.82;u.fore[0].rotation.z+=k*Math.sin(11*n.wave)*.3
-    }
-  }
+  n.pace=Math.min(1.25,travel/Math.max(.001,dt)/WALK_SPEED);
+  n.attention=near?Math.atan2(Math.sin(Math.atan2(player.x-p.x,player.z-p.z)-n.model.rotation.y),Math.cos(Math.atan2(player.x-p.x,player.z-p.z)-n.model.rotation.y)):0;
+  n.attending=near;n.speaking=speaking;n.activity=activity(n);
+  if(animate)animate(n.model,dt,{move:n.pace})
 }

@@ -8,14 +8,14 @@ import {paintDuel} from './impact.js';
 import {unlockArena,soundArena,quietArena} from './ringside.js';
 import {Football} from './football.js';
 import {closestPeer,gestureTick,sendGesture,gesturePose} from './social.js';
-import {walkCity,placePlayer,closestResident,ground,turnToward} from './streets.js';
+import {walkCity,placePlayer,closestResident,ground,turnToward,reply} from './streets.js';
 import {setupDisplay} from './display.js';
 import {makePanco,framePanco,resetPanco,posePanco,stepPanco,pushPanco,disposePanco} from './panco.js';
 import * as T from '../vendor/three.module.min.js';
 import {PLACES,ROUTE,COLORS,initialProfile,normalize,unpackLook,loadProfile,saveProfile,level} from './data.js';
 import {Creator} from './creator.js';
 import {makeCharacter,animateCharacter,bicycle,releaseRig} from './character.js';
-import {makeWorld,makeStudio,makeRenderer,canMove} from './world.js';
+import {makeWorld,makeStudio,makeRenderer,canMove,clearSight} from './world.js';
 import {Input} from './input.js';
 import {UI,el,hide,text,button,para} from './ui.js';
 import {Network} from './net.js';
@@ -72,7 +72,7 @@ resize(){
   this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix()
 }
 showCreator(edit){this.creator.show(edit)}
-enterWorld(){if(!this.profile)return;this.mode='world';this.moveAmount=0;this.match=null;hide('start');hide('creator');this.refreshCharacter();placePlayer(this.world,this.player,...this.profile.position);this.near=null;this.input.orbit=1.31;this.player.rotation.y=this.input.orbit-Math.PI;this.input.reset();this.ui.playing(true);this.ui.update();this.snapCamera();this.save()}
+enterWorld(){if(!this.profile)return;this.mode='world';this.moveAmount=0;this.match=null;hide('start');hide('creator');this.refreshCharacter();placePlayer(this.world,this.player,...this.profile.position);this.near=null;this.input.orbit=1.64;this.player.rotation.y=this.input.orbit-Math.PI;this.input.reset();this.ui.playing(true);this.ui.update();this.snapCamera();this.save()}
 goHome(){this.gesture=null;this.nudge=null;this.playful=false;this.save();this.net.leave().catch(()=>{});this.mode='start';this.ui.playing(false);hide('start',false);this.creator.home();this.input.reset()}
 refreshCharacter(){const old=this.player;this.player=makeCharacter(this.profile);this.player.position.copy(old.position);this.player.rotation.copy(old.rotation);releaseRig(old);this.world.scene.add(this.player)}
 save(){if(this.trial||!this.profile)return;if(this.mode==='world'){this.profile.position=[this.player.position.x,this.player.position.z]}saveProfile(this.profile);this.ui.update()}
@@ -90,13 +90,14 @@ interact(){if(this.mode!=='world'||this.ui.open||!this.near)return;if(this.near.
 moveModel(model,dx,dz,dt,speed,bounds=null,coll=true){const x=model.position.x+dx*speed*dt,z=model.position.z+dz*speed*dt;const ok=(x,z)=>bounds?Math.abs(x-bounds.x)<bounds.r&&Math.abs(z-bounds.z)<bounds.r:coll?canMove(this.world,x,z):Math.abs(x)<43&&Math.abs(z)<43;if(ok(x,model.position.z))model.position.x=x;if(ok(model.position.x,z))model.position.z=z;if(Math.hypot(dx,dz)>.03)model.rotation.y=angle(model.rotation.y,Math.atan2(dx,dz),Math.min(1,dt*12))}
 greet(n){
   if(this.mode!=='world'||this.ui.open||!n||dist(this.player,n.model)>2.1)return;
+  const message=reply(n,this.profile);
   if(!this.profile.met.includes(n.id)){this.profile.met.push(n.id);this.save()}
   n.wave=3.9;this.talking=n;
   const p=this.player.position,r=n.model.position;
   const sight=Math.atan2(p.x-r.x,p.z-r.z)-this.input.orbit;
   const offset=Math.atan2(Math.sin(sight),Math.cos(sight));
   this.greetingShift=(offset>=0?-1:1)*Math.max(0,.76-Math.abs(offset));
-  this.ui.speech(n.name,n.lines[n.line++%n.lines.length]);this.sfx(384)
+  this.ui.speech(n.name,message);this.sfx(384)
 }
 worldMove(dt){
   const m=this.input.move(),run=this.input.down('shift','sprint'),player=this.player;
@@ -162,7 +163,7 @@ worldCamera(dt,snap=false){
   else this.boom+=(reach-this.boom)*(1-Math.exp(-dt*7));
   const d=this.boom,close=1-Math.min(1,d/2.9);
   this.target.set(p.x+fx*blend,1.11+p.y+.48*close+.14*blend,p.z+fz*blend);
-  this.camera.position.set(p.x+sx*d,travel?3.6:2.04+p.y+.34*close,p.z+sz*d);
+  this.camera.position.set(p.x+sx*d,(travel?3.6:2.04+p.y+.34*close)+(this.input.lift||0),p.z+sz*d);
   this.camera.lookAt(this.target)
 }
 prepareMatch(){this.talking=null;this.ui.speech?.();this.player.userData.pace=0;this.returnPos=this.player.position.clone();this.returnYaw=this.player.rotation.y;this.input.reset();this.ui.nearest(null);hide('quest');hide('mapHud');hide('prompt');this.near=null}
@@ -207,7 +208,8 @@ fightUpdate(dt,now){
     const tappedFoot=I.take(...foot),tappedFist=I.take(...fist);
     const kind=tappedFoot?'kick':tappedFist?'punch':I.down(...foot)?'kick':I.down(...fist)?'punch':null;
     const {x,z}=I.move(p2);
-    return {x,z,guard:p2?I.down('i'):I.down('k','block'),kind,tap:tappedFoot||tappedFist,
+    const dodge=p2?I.take('dodge2','enter'):I.take('dodge',' ');
+    return {x,z,dodge,guard:p2?I.down('i'):I.down('k','block'),kind,tap:tappedFoot||tappedFist,
       held:kind==='kick'?I.down(...foot):I.down(...fist)}
   };
   const done=stepDuel(m,dt,[command(false),m.local?command(true):null],this.profile.fitness,e=>soundArena(this,e));
@@ -264,7 +266,7 @@ pausePanco(){
 renderPanco(){
   const m=this.match,done=m.phase==='result';
   el('pancoFill').style.width=m.value+'%';text('pancoTime',Math.ceil(m.time));
-  const state=[m.phase,m.paused,m.winner,this.touch].join('/');
+  const state=[m.phase,m.paused,m.winner,this.touch,this.input.gamepadActive].join('/');
   if(m.view===state)return;m.view=state;
   const pause=el('pancoPause'),off=done||m.paused;
   el('pancoLeft').setAttribute?.('aria-label',m.local?'Dorong pemain satu, J':'Dorong, J');
@@ -281,7 +283,8 @@ renderPanco(){
   if(!m.local)label=this.touch?'Ketuk Dorong berulang':'Tekan J berulang atau klik Dorong';
 
   if(m.phase==='live')label=m.local?'Terus dorong!':this.touch?'Terus ketuk!':'Terus tekan J!';
-  if(m.paused)label='Dijeda · Tekan ▶ untuk lanjut';
+  if(this.input.gamepadActive)label=m.local?'P1 dan P2 · Tekan ✕ berulang':'Tekan ✕ berulang · Options untuk jeda';
+  if(m.paused)label=this.input.gamepadActive?'Dijeda · Options untuk lanjut':'Dijeda · Tekan ▶ untuk lanjut';
   if(done){
     const who=m.winner<0?'Seri':m.winner===0?(m.local?'Pemain 1 menang':'Kamu menang'):m.local?'Pemain 2 menang':'Bambang menang';
     label=who+(!m.local&&m.winner===0?' · Rp1.200 · +35 EXP':'')
@@ -330,6 +333,7 @@ endMatch(won,cancel=false,label='',rank=0){if(this.mode==='panco')return this.le
   if(!cancel&&m.champion){this.ui.jawaraResult(m,bonus);return}
   if(!cancel){this.ui.modal('Hasil kompetisi',[para(label||'Pertandingan selesai'),para(cash||xp?'Hadiah: Rp'+cash.toLocaleString('id-ID')+' · +'+xp+' EXP':m.local?'Pertandingan lokal tidak menambah uang atau EXP.':'Tidak ada hadiah kali ini.'),button('Kembali ke kota',()=>this.ui.close())],'PERTANDINGAN SELESAI')}}
 update(dt,now){
+if(this.input.poll?.(this,dt))return;
 if(this.net?.wire&&this.mode!=='world'&&this.profile)this.net.tick(now,this.profile,{...this.pose(),visible:false,gesture:null,fun:false});
 if(this.football?.active)return this.football.step(Math.min(.25,this.elapsed||dt));
 if(this.mode==='start'){if(this.input.take('escape')&&this.ui.open)this.ui.close();return}
@@ -348,6 +352,8 @@ for(const r of this.remotes.values()){r.model.visible=this.mode==='world';const 
 if(this.mode==='world')this.ui.peers?.(closestPeer(this));else hide('peerDock');
 if(this.mode==='world'){this.net.tick(now,this.profile,this.pose());if(now-this.lastSave>4500){this.save();this.lastSave=now}}
 if(now-this.lastMap>150){this.ui.drawMap();this.lastMap=now}
+clearSight(this.world.postsInView,this.camera.position,this.player.position,
+  this.mode==='fight'?this.match.opp.position:this.mode==='world'?this.talking?.model.position:null);
 for(const c of this.world.fans)c.visible=this.mode==='fight'&&c.position.distanceTo(this.camera.position)>2.74;
 for(const ring of this.world.markers||[])ring.visible=this.mode==='world';
 const sky=this.world.sky;

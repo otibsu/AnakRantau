@@ -2,13 +2,19 @@
 export const horizontal=e=>document.getElementById('viewport').classList.contains('turned')?e.clientY:e.clientX;
 export function localDelta(dx,dy,turned){return turned?[dy,-dx]:[dx,dy]}
 export const isHandset=(coarse,points,canHover,mobile)=>!!(mobile||coarse||(points>0&&!canHover));
-export function guideFor(mode,local){
-  if(mode==='futsal')return [['WASD','Gerak'],['Shift','Lari'],['J','Tembak'],['K','Oper'],['L','Rebut'],['Esc','Keluar']];
-  if(mode==='race')return [['WASD','Kemudi'],['Shift','Kayuh cepat'],['Geser','Kamera'],['Esc','Jeda']];
+export function guideFor(mode,local,pad=false){
+  if(pad){
+    if(mode==='fight')return [[local?'P1 / P2':'L','Gerak'],['□','Tinju'],['△','Tendang'],['○','Tangkis'],['✕','Elak'],['Options','Jeda']];
+    if(mode==='race')return [['L','Kemudi'],['R','Kamera'],['✕','Kayuh cepat'],['Options','Jeda']];
+    if(mode==='futsal')return [['L','Gerak'],['✕','Oper'],['□','Tembak'],['○','Rebut'],['△','Lari'],['Options','Keluar']];
+    return [['L','Gerak'],['R','Kamera'],['✕','Aksi'],['○','Lari'],['□','Peta'],['△','Profil'],['Options','Menu']]
+  }
+  if(mode==='futsal')return [['WASD / ↑←↓→','Gerak'],['Shift','Lari'],['J','Tembak'],['K','Oper'],['L','Rebut'],['Esc','Keluar']];
+  if(mode==='race')return [['WASD / ↑←↓→','Kemudi'],['Shift','Kayuh cepat'],['Geser','Kamera'],['Esc','Jeda']];
   if(mode==='fight')return local?
     [['P1 · WASD','Gerak'],['J / K','Tinju / tangkis'],['L','Tendang'],['P2 · ↑←↓→','Gerak'],['U / I','Tinju / tangkis'],['O','Tendang'],['Esc','Jeda']]:
-    [['WASD','Gerak'],['J','Tinju'],['L','Tendang'],['K','Tangkis'],['Esc','Jeda']];
-  return [['WASD','Gerak'],['Shift','Lari'],['Geser','Kamera'],['E','Aksi / sapa'],['Esc','Menu']]
+    [['WASD / ↑←↓→','Gerak'],['J','Tinju'],['L','Tendang'],['K','Tangkis'],['Spasi','Elak'],['Esc','Jeda']];
+  return [['WASD','/ ↑←↓→ Gerak'],['Shift','Lari'],['Geser','Kamera'],['E','Aksi / sapa'],['Esc','Menu']]
 }
 export function setupDisplay(g){
   const $=id=>document.getElementById(id),v=$('viewport'),game=$('game');
@@ -28,22 +34,25 @@ export function setupDisplay(g){
   function controls(){
     const mode=g.mode,local=!!g.match?.local;
     const playing=['world','race','fight','futsal'].includes(mode)&&!(mode==='futsal'&&g.football?.done);
-    g.touch=touch;game.dataset.input=touch?'touch':'keys';game.dataset.mode=mode;
+    const pad=g.input.gamepadActive,mobile=touch&&!pad;
+    g.input.dual=mode==='fight'&&local;
+    g.touch=mobile;game.dataset.input=pad?'pad':mobile?'touch':'keys';game.dataset.mode=mode;
     game.classList.toggle('split',mode==='fight'&&local);
-    $('mobile').classList.toggle('hidden',!playing||!touch);
-    $('desktopHelp').classList.toggle('hidden',!playing||touch);
+    $('mobile').classList.toggle('hidden',!playing||!mobile);
+    $('desktopHelp').classList.toggle('hidden',!playing||mobile);
+    $('promptKey').textContent=pad?'✕':'E';
     if(playing){
       const btn=game.querySelector('[data-action=sprint]');
       btn.textContent=mode==='race'?'Kayuh':'Lari';btn.setAttribute('aria-label',btn.textContent);
-      $('desktopHelp').replaceChildren(...guideFor(mode,local).map(([key,action])=>{
+      $('desktopHelp').replaceChildren(...guideFor(mode,local,pad).map(([key,action])=>{
         const span=document.createElement('span'),kbd=document.createElement('kbd');
-        kbd.textContent=key;span.append(kbd,document.createTextNode(action));return span
+        kbd.textContent=key;if(pad)kbd.dataset.pad=key;span.append(kbd,document.createTextNode(action));return span
       }))
     }
     if(mode==='panco')g.renderPanco();
     fit()
   }
-  function device(next){if(touch!==next){touch=next;controls()}}
+  function device(next){if(touch!==next||g.input.gamepadActive){touch=next;g.input.useKeys();controls()}}
   window.addEventListener('pointerdown',e=>{
     if(e.pointerType==='touch'||e.pointerType==='pen')device(true);
     else if(e.pointerType==='mouse'&&!phone())device(false)

@@ -1,6 +1,7 @@
 import {addChampions,updateChampions} from './pesilat.js';
 import {roadside,postBounds,pinOffsets} from './poles.js';
-import {RESIDENTS,walkable,ground,updateResident} from './streets.js';
+import {createResidents,crowd,vendorLook,serve} from './warga.js';
+import {walkable,ground} from './streets.js';
 import {texture} from './surfaces.js';
 import {district} from './district.js';
 import {SoftwareRenderer} from './software.js';
@@ -32,7 +33,8 @@ if(!big){
     for(const q of [-1,1]){
       const px=x+q*(w*.5-.093),pz=edge+side*.78;
       const top=h-.38,base=ground(px,pz)>.05?ground(px,pz)-.02:-.032;
-      box(scene,'#534940',px,(top+base)*.5,pz,.084,top-base,.084);
+      const pole=box(scene,'#534940',px,(top+base)*.5,pz,.084,top-base,.084);
+      scene.userData.postsInView.push({model:pole,x:px,z:pz,r:.061});
       coll.push(postBounds(px,pz,.042,'awning'))
     }
     box(scene,'#292f32',x,h-.42,edge+side*.923,w+.39,.122,.071)
@@ -67,9 +69,22 @@ function curb(s,x,z,w,d){
   for(const t of [-16.5,16.5])box(s,'#79756a',x+(w>d?t:0),.071,z+(w>d?0:t),w>d?25:w,.14,w>d?d:25,false)
 }
 function lights(scene){scene.add(new T.HemisphereLight('#cce6ff','#d3ac8b',1.66));const sun=new T.DirectionalLight('#ffd29c',3.05);sun.position.set(-58,33,-29);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);Object.assign(sun.shadow.camera,{left:-48,right:48,top:48,bottom:-48,near:1,far:100});sun.shadow.bias=-.00025;sun.shadow.normalBias=.04;scene.add(sun)}
+// Halangan tipis di depan tokoh disembunyikan dari kamera tanpa mengubah batas tabrakan.
+export function clearSight(posts,camera,player,other=null){
+  if(!posts)return;
+  function blocks(b,p){
+    if(!p)return false;
+    const dx=p.x-camera.x,dz=p.z-camera.z,px=b.x-camera.x,pz=b.z-camera.z;
+    const t=(dx*px+dz*pz)/Math.max(.0001,dx*dx+dz*dz);
+    if(t<0||t>=1)return false;
+    const r=b.r+.073+t*.226+(b.model.visible?0:.055);
+    return (px-t*dx)**2+(pz-t*dz)**2<r*r
+  }
+  for(const b of posts)b.model.visible=!(blocks(b,player)||blocks(b,other))
+}
 export function makeWorld(){
 seed=181;const scene=new T.Scene();scene.background=new T.Color('#a5bdc9');scene.fog=new T.FogExp2('#d6aa87',.0165);lights(scene);scene.userData.district=district(scene);
-const coll=[],npcs=[];
+const coll=[],npcs=createResidents(),postsInView=scene.userData.postsInView=[];
 for(const a of [-33,0,33]){road(scene,a,0,6.4,84);road(scene,0,a,84,6.4)}
 for(const a of [-33,0,33]){for(const side of [-1,1]){curb(scene,a+side*3.7,0,.9,82);curb(scene,0,a+side*3.7,82,.9)}}
 // Distinct districts: industrial blocks, residential alley, pasar and public arena.
@@ -90,11 +105,11 @@ for(const x of [-39,-5,5,39])for(let z=-40;z<=40;z+=8){if(Math.abs(z)<5||Math.ab
 for(const z of [-39,39])for(let x=-28;x<=28;x+=8)if(Math.abs(x)>5)tree(scene,x,z,.9);
 const posts=roadside();
 for(const row of posts.rows)for(const pole of row){
-  lamppost(scene,pole);coll.push(postBounds(pole.x,pole.z,.126,'lamp'))
+  lamppost(scene,pole);postsInView.push({model:pole.model,x:pole.x,z:pole.z,r:.128});coll.push(postBounds(pole.x,pole.z,.126,'lamp'))
 }
 for(const f of posts.flags){
   const mast=obj(scene,'cyl','#9b9e9a',f.x,f.y+2.05,f.z,.026,4.1,.026);
-  mast.name='Tiang umbul';coll.push(postBounds(f.x,f.z,.046,'flag'))
+  mast.name='Tiang umbul';postsInView.push({model:mast,x:f.x,z:f.z,r:.042});coll.push(postBounds(f.x,f.z,.046,'flag'))
 }
 for(let i=0;i<11;i++){
   const x=-40+i*8;
@@ -110,7 +125,7 @@ for(const p of PLACES){let ring=new T.Mesh(new T.RingGeometry(.83,1.08,40),new T
 coll.push({x:-17,z:24,w:1.15,d:.60,low:true});
 for(const x of [6,10,14])coll.push({x,z:-27,w:1.25,d:.8,low:true});
 const vendors=[6.51,14].map((x,i)=>{
-  const z=-25.86,person=makeCharacter({shirt:'brick',face:i+1,cut:1,beard:2,skin:1,hair:0,body:1.09});
+  const z=-25.86,person=makeCharacter(vendorLook(i));
   person.position.set(x,ground(x,z),z);person.rotation.y=Math.PI;
   person.name=i?'Penjual kopi':'Pedagang pasar';scene.add(person);
   coll.push({x,z,w:.25,d:.215,low:true});
@@ -126,14 +141,6 @@ const vendors=[6.51,14].map((x,i)=>{
   }
   return person
 });
-RESIDENTS.forEach(([id,name,a,b,lines],i)=>{
-  const model=makeCharacter({skin:i%3,face:(i+1)%3,hair:i%4,cut:i%3,denim:i%3,
-    beard:[1,0,2,0,1,0][i],shoes:(i+1)%3,shirt:['cream','navy','olive','brick','black','orange'][i]});
-  const t=i===5?.24:i*.2,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;
-  model.name=name;model.position.set(x,ground(x,z),z);
-  model.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);
-  scene.add(model);npcs.push({id,name,lines,kind:'resident',a,b,model,t,dir:1,wave:0,wait:0,line:0,speed:i===5?.65:1.16+i*.056})
-});
 const arenaSurface=new T.Mesh(new T.PlaneGeometry(8.45,8.45),new T.MeshStandardMaterial({map:texture('matras'),roughness:.81}));
 arenaSurface.receiveShadow=true;arenaSurface.rotation.x=-Math.PI/2;arenaSurface.position.set(25,.307,26);scene.add(arenaSurface);
 const fans=[
@@ -148,7 +155,7 @@ const fans=[
 });
 const checkpoint=new T.Mesh(new T.TorusGeometry(1.7,.11,8,40),new T.MeshBasicMaterial({color:'#d6ff76',transparent:true,opacity:.9}));checkpoint.visible=false;scene.add(checkpoint);
 const challengers=addChampions(coll);
-return {scene,coll,posts,markers,npcs,challengers,checkpoint,fans,sky:scene.userData.district.sky,labels:scene.children.filter(o=>o.userData.label),update(dt,player=null,profile=null){
+return {scene,coll,posts,postsInView,markers,npcs,challengers,checkpoint,fans,sky:scene.userData.district.sky,labels:scene.children.filter(o=>o.userData.label),update(dt,player=null,profile=null){
   updateChampions(scene,challengers,player,dt,profile);
   for(const [i,c] of fans.entries())if(c.visible){
     animateCharacter(c,dt,{});
@@ -160,16 +167,9 @@ return {scene,coll,posts,markers,npcs,challengers,checkpoint,fans,sky:scene.user
     rig.fore[0].rotation.x=-1.16;
     rig.shadow.position.y=.002;
   }
-  for(const actor of vendors){
-    actor.visible=!!player&&Math.hypot(player.x-actor.position.x,player.z-actor.position.z)<25;
-    if(actor.visible){
-      animateCharacter(actor,dt,{});
-      const rig=actor.userData;
-      rig.head.rotation.y=Math.max(-.47,Math.min(.47,(actor.position.x-player.x)*.23));
-      rig.arms[0].rotation.x=-.58;rig.fore[0].rotation.x=-.73
-    }
-  }
-  for(const n of npcs)updateResident(n,dt,player,animateCharacter)
+  for(const [i,actor] of vendors.entries())serve(actor,i,player,dt);
+  crowd(this,dt,player)
+
 }};
 }
 export const canMove=walkable;

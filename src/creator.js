@@ -45,13 +45,17 @@ export class Creator{
   }
   bind(){
     const g=this.game;
+    el('padStatus').onclick=()=>g.ui.padGuide();
     el('guide').onclick=()=>g.ui.modal('Cara bermain',[
       para('Buat karakter, lalu buka peta Lokasi dan pilih Kawasan Industri untuk memulai kerja pertamamu.'),
       para('Duel cepat langsung membuka latihan dengan lawan komputer. Latihan tidak mengubah uang, EXP atau rekor kemenangan.'),
       para('Jawara di halaman awal untuk latihan bebas. Dari kota, buka Menu → Jawara daerah untuk berburu gelar. Cari tanda wajik di peta atau tekan Temui. Kalahkan tiga preman setempat untuk membuka bosnya.'),
       para('Buka Kompetisi lalu Futsal untuk bermain 3 lawan 3. Enam pemain dapat memakai kode ruang yang sama. Untuk langsung berlatih, pilih Futsal 3v3 di halaman awal.'),
       para('Di HP, gerakkan joystick dengan ibu jari kiri. Geser layar untuk memutar kamera. Tombol Peta berubah menjadi Aksi di tujuan atau Sapa saat bertemu warga. Di arena, ketuk Tinju atau Tendang, lalu tahan Tangkis untuk bertahan.'),
-      para('Di PC, gunakan WASD untuk berjalan, Shift untuk berlari, E untuk berinteraksi atau menyapa warga, J untuk tinju, L untuk menendang, K untuk menangkis, serta Esc untuk membuka menu.'),
+      para('PC · Panah atau WASD untuk bergerak, Shift berlari, E menyapa, J tinju, L menendang, K menangkis, Spasi mengelak dan Esc membuka menu. Saat duel berdua, WASD untuk P1 dan panah untuk P2.'),
+      para('Gamepad · Sambungkan stik, lalu tekan satu tombol. Analog kiri atau D-pad untuk bergerak, analog kanan untuk kamera dan Options untuk menu. Di kota gunakan ✕ untuk aksi, ○ untuk lari, □ untuk peta dan △ untuk profil.'),
+      para('Cari 50 warga di kota. Sapa mereka lagi setelah kembali dari pertandingan atau bekerja.'),
+      button('Kontrol gamepad',()=>g.ui.padGuide(),'secondary'),
       para('Tekan Tendang berulang tanpa arah untuk berganti gerak. Saat menendang, tahan arah maju untuk depan, atas untuk sabit, bawah untuk rendah, atau mundur untuk samping.'),
       para('Kunjungi Kedai Senja atau Pasar Rantau dari peta. Pilih barang dengan panah, lalu tekan J untuk pesan atau pakai. Esc membatalkan sebelum uang diterima.'),
       button('Mengerti',()=>g.ui.close())

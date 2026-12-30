@@ -1,3 +1,4 @@
+import {vendorLook} from './warga.js';
 import * as T from '../vendor/three.module.min.js';
 import {smooth,releaseRig} from './surfaces.js';
 import {makeCharacter} from './character.js';
@@ -33,12 +34,15 @@ export function makeStall(profile,item,detail=true){
   const scene=makeStudio(),camera=new T.PerspectiveCamera(28,16/9,.025,14);
   const m={scene,camera,detail,props:counter(scene),money:note(scene),actors:[
     actor(scene,{...profile},0,detail),
-    actor(scene,{face:profile.face===1?2:1,beard:2,shirt:'brick',hair:0,skin:1,cut:1,body:1.09},1,detail)
+    actor(scene,vendorLook(item.kind==='shirt'?0:1),1,detail)
   ]};
   selectProduct(m,item);return m
 }
 export function selectProduct(m,item){
   if(m.goods)releaseRig(m.goods.root);
+  if(m.item&&(m.item.kind==='shirt')!==(item.kind==='shirt')){
+    removeActor(m.actors[1]);m.actors[1]=actor(m.scene,vendorLook(item.kind==='shirt'?0:1),1,m.detail)
+  }
   m.item=item;m.goods=product(m.scene,item);
   m.props.rack.visible=item.kind==='shirt';m.props.jars.visible=!m.props.rack.visible
 }

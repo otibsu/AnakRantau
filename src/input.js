@@ -1,7 +1,9 @@
+import {Gamepads} from './gamepad.js';
 import {horizontal,localDelta} from './display.js';
 export class Input{
   constructor(){
     this.keys=new Set();this.edge=new Set();this.touches=new Set();
+    this.dual=false;this.lift=0;this.gamepadActive=false;this.support=new Gamepads(this);
     this.canvas=document.getElementById('scene');this.orbit=0;this.pads=[];this.bind()
   }
   bind(){
@@ -12,7 +14,8 @@ export class Input{
       if(!this.keys.has(k)&&!e.repeat)this.edge.add(k);this.keys.add(k)
     });
     window.addEventListener('keyup',e=>this.keys.delete(e.key.toLowerCase()));
-    window.addEventListener('blur',()=>this.reset());document.addEventListener('visibilitychange',()=>{if(document.hidden)this.reset()});
+    window.addEventListener('blur',()=>{this.support.hidden=true;this.reset()});
+    window.addEventListener('focus',()=>{this.support.hidden=false;this.reset()});document.addEventListener('visibilitychange',()=>{if(document.hidden)this.reset()});
     const ends=['pointerup','pointercancel','lostpointercapture'];
     for(const id of ['joystick','otherStick']){
       const j=document.getElementById(id),knob=j.querySelector('.padKnob'),p={id:null,x:0,y:0,knob};
@@ -46,14 +49,17 @@ export class Input{
     for(const t of ends)this.canvas.addEventListener(t,e=>{if(this.drag?.id===e.pointerId)this.drag=null})
   }
   recenter(p){p.x=p.y=0;p.id=null;p.knob.style.transform=''}
-  down(...ks){return ks.some(k=>this.keys.has(k)||this.touches.has(k))}
-  take(...ks){const yes=ks.some(k=>this.edge.has(k));for(const k of ks)this.edge.delete(k);return yes}
+  poll(game,dt){return this.support.poll(game,dt)}
+  useKeys(){this.gamepadActive=false;this.support.clearFocus()}
+  down(...ks){return ks.some(k=>this.keys.has(k)||this.touches.has(k)||this.support.held.has(k))}
+  take(...ks){const yes=ks.some(k=>this.edge.has(k)||this.support.events.has(k));for(const k of ks){this.edge.delete(k);this.support.events.delete(k)}return yes}
   move(p2=false){
-    const p=this.pads[+p2];
-    let x=+this.down(p2?'arrowright':'d')-this.down(p2?'arrowleft':'a')+p.x;
-    let z=+this.down(p2?'arrowdown':'s')-this.down(p2?'arrowup':'w')+p.y;
+    const p=this.pads[+p2],pad=this.support.motion[+p2];
+    const dir=(key,arrow)=>(!p2&&this.down(key))||((p2||!this.dual)&&this.down(arrow));
+    const x=+dir('d','arrowright')-dir('a','arrowleft')+p.x+pad.x;
+    const z=+dir('s','arrowdown')-dir('w','arrowup')+p.y+pad.z;
     const len=Math.hypot(x,z);
     return {x:x/Math.max(1,len),z:z/Math.max(1,len),len:Math.min(1,len)}
   }
-  reset(){this.drag=null;this.keys.clear();this.edge.clear();this.touches.clear();for(const p of this.pads)this.recenter(p)}
+  reset(){this.support.reset();this.drag=null;this.keys.clear();this.edge.clear();this.touches.clear();for(const p of this.pads)this.recenter(p)}
 }

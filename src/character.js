@@ -157,7 +157,7 @@ const shadeColors=new Float32Array(shadeGeometry.attributes.position.count*3).fi
 shadeColors[0]=shadeColors[1]=shadeColors[2]=.067;
 shadeGeometry.setAttribute('color',new T.BufferAttribute(shadeColors,3));
 shadeGeometry.userData.shared=true;
-const shadeMat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.MultiplyBlending,depthWrite:false,side:T.DoubleSide,toneMapped:false,fog:false});
+const shadeMat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.MultiplyBlending,premultipliedAlpha:true,depthWrite:false,side:T.DoubleSide,toneMapped:false,fog:false});
 function contactShade(root){
   const m=new T.Mesh(shadeGeometry,shadeMat);
   m.rotation.x=-Math.PI/2;m.scale.set(.49,.38,1);m.name='Bayangan kaki';m.userData.shadow=true;

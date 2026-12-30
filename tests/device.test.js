@@ -6,7 +6,7 @@ import {Input} from '../src/input.js';
 class Element{
   constructor(){
     this.style={};this.dataset={};this.classes=new Set();this.listeners={};
-    this.classList={toggle:(k,on)=>on?this.classes.add(k):this.classes.delete(k),contains:k=>this.classes.has(k)}
+    this.classList={add:k=>this.classes.add(k),remove:k=>this.classes.delete(k),toggle:(k,on)=>on?this.classes.add(k):this.classes.delete(k),contains:k=>this.classes.has(k)}
   }
   setAttribute(key,val){this[key]=val}
   addEventListener(k,fn){this.listeners[k]??=[];this.listeners[k].push(fn)}
@@ -88,4 +88,70 @@ test('Duel cepat dan dua pemain menyesuaikan rotasi, gerak serta ukuran area ber
       g.match.local=false;display.controls();assert(!get('game').classes.has('split'))
     }
   }
+});
+
+function padFixture(t){
+  const env=browser(t,false,true),{g,display}=env;
+  env.get('creator').classList.add('hidden');
+  const create=index=>({index,id:'Test '+index,mapping:'standard',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false}))});
+  const p=create(2),q=create(3),slots=[null,null,p,null];
+  const old=Object.getOwnPropertyDescriptor(navigator,'getGamepads');
+  Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>slots});
+  t.after(()=>{if(old)Object.defineProperty(navigator,'getGamepads',old);else delete navigator.getGamepads});
+  Object.assign(g,{display,ui:{open:false,menu(){this.open=true;g.input.reset()}},football:{}});
+  const step=()=>g.input.poll(g,.04);
+  step();
+  return {...env,p,q,slots,step,I:g.input}
+}
+test('Panah dan WASD menggerakkan P1 tanpa menggandakan kecepatan. Duel berdua memisahkan keduanya',t=>{
+  const {g,I,win,step}=padFixture(t),press=key=>win.on('keydown',{key});
+  for(const mode of ['world','fight','futsal','race']){
+    g.mode=mode;step();press('ArrowRight');assert.equal(I.move().x,1);
+    press('d');assert.equal(I.move().len,1);press('ArrowUp');
+    assert(Math.abs(I.move().x-Math.SQRT1_2)<.00001);I.reset()
+  }
+  g.mode='fight';g.match={local:true};step();
+  press('ArrowLeft');assert.equal(I.move().x,0);assert.equal(I.move(true).x,-1);
+  press('d');assert.equal(I.move().x,1);assert.equal(I.move(true).x,-1)
+});
+test('Zona mati, analog proporsional, D-pad, kamera, lari, kehilangan fokus dan kembali ke keyboard',t=>{
+  const {I,g,p,get,step,win}=padFixture(t);
+  p.axes=[.09,.04,.13,.05];step();assert.equal(I.move().len,0);assert.equal(I.orbit,0);
+  p.axes=[-.61,.12,.74,.62];step();
+  assert(I.move().len>.4&&I.move().len<.6);assert(I.orbit<0&&I.lift>0);
+  assert.equal(get('game').dataset.input,'pad');assert.equal(get('promptKey').textContent,'✕');
+  p.buttons[13].pressed=true;p.buttons[1].pressed=true;step();
+  assert.equal(I.move().z,1);assert(I.down('sprint'));
+  win.on('blur');step();assert(!I.down('sprint'));assert.equal(I.move().len,0);
+  win.on('focus');step();assert(!I.down('sprint'));assert(!I.move().len);
+  p.axes=[0,0,0,0];p.buttons[13].pressed=p.buttons[1].pressed=false;step();
+  win.on('keydown',{key:'d'});step();
+  assert.equal(get('game').dataset.input,'keys');assert.equal(I.move().x,1);assert.equal(g.touch,false)
+});
+test('Stik kedua berfungsi terpisah dan pencabutan P1 tidak memindahkan P2 saat pertandingan',t=>{
+  const {g,p,q,I,slots,step}=padFixture(t);
+  g.mode='fight';g.match={local:true};slots[3]=q;step();
+  p.axes[0]=1;q.axes[0]=-1;p.buttons[2].pressed=q.buttons[3].pressed=true;step();
+  assert.equal(I.move().x,1);assert.equal(I.move(true).x,-1);
+  assert(I.down('j')&&I.down('o'));assert(!I.down('l','u'));assert(I.take('o'));assert(!I.take('o'));step();assert(!I.take('o'));
+  slots[2]=null;step();assert(g.ui.open);assert(!I.down('j'));assert(!I.move().len);
+  g.ui.open=false;q.axes[0]=0;q.buttons[3].pressed=false;step();q.axes[1]=1;step();
+  assert(!I.move().len);assert.equal(I.move(true).z,1)
+});
+test('Keempat tombol muka mengikuti aktivitas dan menahan tombol tidak mengulangi aksi satu kali',t=>{
+  const {g,p,I,step}=padFixture(t);
+  for(const [mode,keys] of Object.entries({fight:['dodge','k','j','l'],futsal:['pass','steal','shot','sprint'],roster:['j','escape','l','e'],market:['j','escape'],panco:['j','escape'],world:['interact','sprint']})){
+    g.mode=mode;
+    keys.forEach((key,i)=>{
+      p.buttons[i].pressed=true;step();assert(I.take(key),mode+key);assert(!I.take(key));
+      step();assert(!I.take(key));assert(I.down(key));I.reset();step();assert(!I.down(key));
+      p.buttons[i].pressed=false;step()
+    })
+  }
+});
+test('Menolak akses gamepad tidak menghalangi keyboard',t=>{
+  const {I,win,step}=padFixture(t);
+  Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>{throw Error('Permission denied')}});
+  win.on('keydown',{key:'ArrowUp'});step();assert.equal(I.move().z,-1);
+  assert(!I.gamepadActive)
 });
