@@ -84,13 +84,26 @@ test('Changing studio light preserves the model and keeps a fixed light count',(
    assert.equal(model.parent,studio);assert.equal(studio.userData.lightMode,mode)
  }
 });
-test('PWA offline manifest includes every runtime module and graphic',()=>{
- const src=fs.readFileSync(projectFile('sw.js'),'utf8'),files=JSON.parse(src.split('const CORE=')[1].split(';')[0]);
- assert.equal(files.length,new Set(files).size);
- for(const f of files)assert(fs.existsSync(projectFile(f)),f);
- for(const path of ['src','assets/rantau']){
-   for(const f of fs.readdirSync(projectFile(path)).filter(s=>/\.(js|css|woff|webp)$/.test(s)))assert(files.includes('./'+path+'/'+f),f);
+test('Paket mandiri memuat semua modul inti, gaya dan tekstur. Pengaturan Firebase tetap eksternal.',()=>{
+ const html=fs.readFileSync(projectFile('index.html'),'utf8');
+ assert(!html.includes('<script src='));assert(!html.includes('type="importmap"'));
+ assert(!html.includes('src="assets/'));assert(!html.includes('href="src/'));
+ const game=html.split('<script id="ar-game">')[1].split('</script>')[0];
+ for(const f of fs.readdirSync(projectFile('src')).filter(t=>t.endsWith('.js')&&!['bootstrap.js','firebase-config.js'].includes(t))){
+   assert(game.includes('__arModules["'+f+'"]=('),f)
  }
+ assert(game.includes("new URL('./src/firebase-config.js',document.baseURI)"));
+ assert(!game.includes('YOUR_API_KEY'));
+ for(const f of fs.readdirSync(projectFile('assets/rantau')).filter(t=>/\.(webp|woff|svg)$/.test(t))){
+  assert(html.includes(fs.readFileSync(projectFile('assets/rantau/'+f)).toString('base64')),f)
+ }
+ assert(!fs.readFileSync(projectFile('sw.js'),'utf8').includes('firebase-config.js'));
+});
+test('Versi halaman harus sama dengan penanda akhir paket dan worker',()=>{
+ const html=fs.readFileSync(projectFile('index.html'),'utf8');
+ const version=html.match(/name="ar-build" content="([.0-9]+)"/)[1];
+ assert(fs.readFileSync(projectFile('sw.js'),'utf8').includes("const BUILD='"+version+"'"));
+ assert(html.trimEnd().endsWith('<!-- ar-finish-'+version+' -->'));
 });
 test('Guard, hands and riding pose return to the neutral pose',()=>{
   const rig=makeCharacter(initialProfile());

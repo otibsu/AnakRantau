@@ -1,5 +1,5 @@
 import {RESIDENTS} from './streets.js';
-export const VERSION='0.4.3';
+export const VERSION='0.4.4';
 export const SAVE_KEY='anak-rantau.profile.v1';
 export const COLORS={teal:'#264d48',navy:'#283a60',cream:'#c9bda2',brick:'#a84e38',black:'#292d30',orange:'#e68d35',olive:'#718050'};
 export const SKINS=['#a9714c','#d5aa84','#805137'];
@@ -12,6 +12,7 @@ export const PLACES=[
 {id:'arena',name:'Gelanggang Bela Diri',desc:'Duel melawan AI atau teman',x:30,z:27,color:'#eab26b',icon:'⚑'},
 {id:'panco',name:'Warung Panco',desc:'Panco melawan AI atau teman',x:-17,z:27,color:'#e3b16f',icon:'✊'},
 {id:'race',name:'Sirkuit Sepeda',desc:'Balap sepeda mengelilingi kota',x:-33,z:4,color:'#9be28a',icon:'◎'},
+{id:'coffee',name:'Kedai Senja',desc:'Kopi tubruk, kopi susu dan roti cokelat',x:14,z:-29.32,color:'#ffbc78',icon:'☕'},
 {id:'shop',name:'Pasar Rantau',desc:'Belanja pakaian virtual',x:7,z:-30,color:'#b3d9c1',icon:'▤'}
 ];
 export const ROUTE=[[-33,4],[-33,-34],[0,-34],[33,-34],[33,4],[33,34],[0,34],[-33,34],[-33,4]];

@@ -78,6 +78,7 @@ sign(scene,'KAWASAN INDUSTRI','Pekerjaan harian',-31,3,-23);
 for(let i=0;i<3;i++){building(scene,coll,7+i*8,15,6,5,3,['#c2ac91','#a6b2a0','#c1b9a2'][i],'#865d47')};sign(scene,'KONTRAKAN','Tempat tinggal',8,2.8,8);
 building(scene,coll,24,-19,11,7,4,'#b9b9a7','#314b45','factory');sign(scene,'SASANA RANTAU','Latihan fisik',28,2.8,-13);
 building(scene,coll,13,-20.45,6,7,3,'#bda58c','#a36d48');building(scene,coll,22,-28,7,5,2.8,'#c9c4a6','#63756b');sign(scene,'PASAR RANTAU','Toko kostum',7,2.8,-30);
+sign(scene,'KEDAI SENJA','Kopi dan roti',14,2.75,-29.25);
 for(let i=0;i<3;i++){let x=6+i*4;box(scene,'#a68a5d',x,.45,-27,2.5,.9,1.6);box(scene,i%2?'#e9c887':'#ae6445',x,2,-27,2.8,.16,2);for(const side of [-1,1])for(const front of [-1,1])obj(scene,'cyl','#655d4c',x+side*1.12,1.404,-27+front*.68,.043,1.05,.043);}
 building(scene,coll,-20,18,9,6,3,'#c7b09a','#87664d');sign(scene,'WARUNG PANCO','Kompetisi kekuatan',-17,2.8,27);
 box(scene,'#735b41',-17,.7,24,2.3,.15,1.2);for(const side of [-1,1])box(scene,'#5b4938',-17+side*.9,.35,24,.12,.7,.12);
@@ -107,6 +108,23 @@ for(const p of PLACES){let ring=new T.Mesh(new T.RingGeometry(.83,1.08,40),new T
 // Penghalang rendah juga menahan kaki pemain.
 coll.push({x:-17,z:24,w:1.15,d:.60,low:true});
 for(const x of [6,10,14])coll.push({x,z:-27,w:1.25,d:.8,low:true});
+const vendors=[6.51,14].map((x,i)=>{
+  const z=-25.86,person=makeCharacter({shirt:'brick',face:i+1,cut:1,beard:2,skin:1,hair:0,body:1.09});
+  person.position.set(x,ground(x,z),z);person.rotation.y=Math.PI;
+  person.name=i?'Penjual kopi':'Pedagang pasar';scene.add(person);
+  coll.push({x,z,w:.25,d:.215,low:true});
+  for(const j of [-1,0,1]){
+    if(i){
+      const cx=x+.215*j;
+      obj(scene,'cyl','#ede1c8',cx,.968,-27.21,.058,.136,.058);
+      obj(scene,'cyl','#522e1d',cx,1.038,-27.21,.05,.005,.05);
+      obj(scene,'cyl','#a55539',cx,1.017,-27.21,.059,.009,.059)
+    }else{
+      for(let f=0;f<3;f++)box(scene,['#9a4b36','#e5ae5a','#306657'][(j+f+3)%3],x-.44+j*.466,.935+.071*f,-27.19,.37,.069,.283)
+    }
+  }
+  return person
+});
 RESIDENTS.forEach(([id,name,a,b,lines],i)=>{
   const model=makeCharacter({skin:i%3,face:(i+1)%3,hair:i%4,cut:i%3,denim:i%3,
     beard:[1,0,2,0,1,0][i],shoes:(i+1)%3,shirt:['cream','navy','olive','brick','black','orange'][i]});
@@ -138,6 +156,15 @@ return {scene,coll,posts,markers,npcs,checkpoint,fans,sky:scene.userData.distric
     rig.arms[0].rotation.x=-1.18-.41*Math.sin(tick);
     rig.fore[0].rotation.x=-1.16;
     rig.shadow.position.y=.002;
+  }
+  for(const actor of vendors){
+    actor.visible=!!player&&Math.hypot(player.x-actor.position.x,player.z-actor.position.z)<25;
+    if(actor.visible){
+      animateCharacter(actor,dt,{});
+      const rig=actor.userData;
+      rig.head.rotation.y=Math.max(-.47,Math.min(.47,(actor.position.x-player.x)*.23));
+      rig.arms[0].rotation.x=-.58;rig.fore[0].rotation.x=-.73
+    }
   }
   for(const n of npcs)updateResident(n,dt,player,animateCharacter)
 }};

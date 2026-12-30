@@ -43,7 +43,8 @@ export function phases(strike){
   if(!strike)return {load:0,drive:0,coil:0,retract:0};
   const {age,peak,duration}=strike;
   const load=ramp(age,0,peak*.45)*(1-ramp(age,peak*.42,peak*.88));
-  const drive=ramp(age,peak*.4,peak)*(1-ramp(age,peak+.018,peak+(duration-peak)*.71));
+  const leg=strike.kind==='kick';
+  const drive=ramp(age,peak*(leg?.32:.4),peak)*(1-ramp(age,peak+(leg?.012:.018),peak+(duration-peak)*.71));
   const coil=ramp(age,0,peak*.56)*(1-ramp(age,peak+.024,duration));
   return {load,drive,coil,retract:coil*(1-drive)}
 }
@@ -55,17 +56,20 @@ export function poseFighter(model,state,gap=1.35){
   const kick=strike?.kind==='kick',silat=style==='Silat',box=style==='Boxing';
   const hand=strike?.limb??0,side=hand?1:-1;
   const p=kick?0:drive,k=kick?drive:0,legUp=kick?coil:0;
+  const round=strike?.variant==='round',lowKick=strike?.variant==='low',sideKick=strike?.variant==='side';
+  const pivot=round?1.14:sideKick?1.4:lowKick?.88:.25;
+  const lean=round?.365:sideKick?.465:lowKick?.074:.23;
   const breath=Math.sin(3.6*clock),sway=Math.sin(2*step)*pace;
   const ready=(silat?.103:box?.066:.083)+guard*.027;
   const recoil=hit*(state.blocked?.32:1);
   // Tekuk lutut, pindahkan berat ke kaki tumpu, lalu putar pinggul.
-  u.body.position.set(-.055*legUp+.014*sway+.016*side*p,
-    -ready-.031*load+.023*legUp+.006*breath-.022*recoil-.019*pace*Math.abs(sway),
+  u.body.position.set(-side*(sideKick?.087:.05)*legUp+.014*sway+.016*side*p,
+    -ready-.031*load+(sideKick?.063:lowKick?-.026:.028)*legUp+.006*breath-.022*recoil-.019*pace*Math.abs(sway),
     .028+.066*p+.014*k-.035*load-.08*recoil);
-  u.hips.rotation.set(0,.24+.1*load-(silat?.90:.54)*k-(hand?.48:-.12)*p,.04*sway+.073*legUp,'YXZ');
-  u.spine.rotation.set(.105+.093*p-.34*k+.055*guard-.22*recoil-.06*load,
-    (box?.44:silat?.28:.39)*(1-coil)+.38*load*side-.65*side*p-.41*k+.18*hit*twist+.035*breath,
-    -.04*sway+.10*k-.07*side*p+.088*hit*twist,'YXZ');
+  u.hips.rotation.set(0,.24+.1*load-side*pivot*k-(hand?.48:-.12)*p,.04*sway+side*(sideKick?.15:.072)*legUp,'YXZ');
+  u.spine.rotation.set(.105+.093*p-lean*k+.055*guard-.22*recoil-.06*load,
+    (box?.44:silat?.28:.39)*(1-coil)+.38*load*side-.65*side*p-side*(sideKick?.98:round?.63:lowKick?.47:.21)*k+.18*hit*twist+.035*breath,
+    -.04*sway+side*(round?.166:sideKick?.22:lowKick?-.12:.055)*k-.07*side*p+.088*hit*twist,'YXZ');
   u.spine.position.y=.915+.003*breath;
   u.head.rotation.set(-.037+.12*guard+.068*p+.14*k-.18*hit,
     -.79*u.spine.rotation.y+.24*hit*twist,-u.spine.rotation.z*.74,'YXZ');
@@ -78,17 +82,30 @@ export function poseFighter(model,state,gap=1.35){
     const planted=V(x,.032+.065*swing,z);
     const knee=V(s*.29,.48,.73);
     let yaw=s*(lead?.065:.47),pitch=.19*swing;
-    if(lead){
-      yaw-=legUp*(silat?1.04:.52);
-      planted.x-=.026*legUp;
-      planted.z-=.075*legUp;
-      planted.z+=.03*load;
+    if(kick&&i===hand){
+      const reach=Math.min(1.11,Math.max(.41,gap-(state.againstGuard?.242:.165)));
+      // Lintasan pergelangan kaki mengikuti putaran pinggul sampai kontak.
+      const arc=round?.43:sideKick?.16:lowKick?.309:.045;
+      const up=round?.694:sideKick?.721:lowKick?.269:.59;
+      const height=lowKick?(state.againstGuard?.475:.536):round?1.135:sideKick?1.035:.985;
+      const offset=lowKick?.106:round?.04:sideKick?.018:.003;
+      const target=V(s*(.086+arc),up,sideKick?.098:.224);
+      const landing=V(offset,height,reach-(lowKick?.248:.134));
+      planted.lerp(target,coil).lerp(landing,drive);
+      planted.x+=s*arc*.39*Math.sin(Math.PI*drive)*coil;
+      if(lowKick)planted.z+=.051*drive;
+      knee.set(s*(.22+(round?.85:sideKick?.68:lowKick?.62:.012)*coil),
+        .48+(lowKick?.23:round?.64:sideKick?.57:1.14)*coil,.79);
+      pitch=.47*retract+drive*(round?-.19:sideKick?-.265:lowKick?.22:.07);
+      yaw=s*(.33*retract-(round?.59:sideKick?.13:lowKick?.37:.02)*drive)
     }else if(kick){
-      const reach=Math.min(1.08,Math.max(.45,gap-(state.againstGuard?.247:.178)));
-      const target=V(silat?.236:.088,.64,.23);
-      planted.lerp(target,coil).lerp(V(.007,silat?1.017:box?.957:1.06,reach-.145),drive);
-      knee.set(.24+(silat?.52:.04)*coil,.48+1.08*coil,.78);
-      pitch=.51*retract+drive*(silat?-.28:.11);yaw=.33*retract-(silat?.45:.02)*drive
+      yaw-=side*legUp*(round?1.16:sideKick?1.46:lowKick?.75:.27);
+      planted.x-=side*.029*legUp;
+      planted.z+=(lead?-.074:.148)*legUp
+    }else if(lead){
+      const check=state.check||0;
+      planted.z+=.03*load+.102*check;planted.y+=.265*check;planted.x-=.06*check;
+      pitch+=.57*check;knee.x-=check*.129;
     }else{
       pitch+=p*(hand?.24:.08);planted.y+=p*(hand?.04:.012);yaw-=p*.38
     }
@@ -106,7 +123,8 @@ export function poseFighter(model,state,gap=1.35){
       target.lerp(V(.205*s,1.215,.13),load);
       target.lerp(V(.016*s,hand?1.278:1.36,reach),drive)
     }else if(kick){
-      target.lerp(V(s*(lead?.145:.351),lead?1.396:1.085,lead?.21:-.19),legUp)
+      const covers=i!==hand;
+      target.lerp(V(s*(covers?.136:round?.41:.315),covers?1.403:lowKick?1.24:1.016,covers?.256:sideKick?-.24:-.138),legUp)
     }else if(strike){
       target.lerp(V(s*.099,1.462,.192),coil)
     }
@@ -129,7 +147,7 @@ export function poseFighter(model,state,gap=1.35){
 // Titik kontak mengikuti buku jari atau ujung sepatu.
 export function impactPoint(model,action){
   const u=model.userData;
-  return action.kind==='kick'?V(0,.008,.143).applyMatrix4(u.feet[1].matrixWorld)
+  return action.kind==='kick'?V(0,.008,.143).applyMatrix4(u.feet[action.limb].matrixWorld)
     :V(-.011*(action.limb?1:-1),-.329,.009).applyMatrix4(u.fore[action.limb].matrixWorld)
 }
 export function contactTest(model,target,action,blocking){
@@ -143,6 +161,10 @@ export function contactTest(model,target,action,blocking){
     if(delta<separation){separation=delta}
   };
   const reach=action.kind==='kick'?.086:.062;
+  if(action.variant==='low')for(let i=0;i<2;i++){
+    touch(u.legs[i],V(0,-.06,0),V(0,-.42,0),.092);
+    touch(u.shins[i],V(),V(0,-.33,0),.073)
+  }
   touch(u.spine,V(0,.038,.016),V(0,.454,0),.173);
   touch(u.head,V(0,-.08,0),V(0,.04,.005),.111);
   if(blocking)for(const arm of u.fore)touch(arm,V(),V(0,-.319,0),.107);

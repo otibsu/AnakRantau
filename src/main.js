@@ -1,3 +1,4 @@
+import {Market} from './market.js';
 import {newDuel,stepDuel,beginStrike,duelCamera} from './duel.js';
 import {resetFighter} from './fight-pose.js';
 import {paintDuel} from './impact.js';
@@ -21,7 +22,7 @@ const angle=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t;
 export class Game{
 constructor(){
 this.mode='start';this.profile=loadProfile();this.input=new Input();this.studio=makeStudio();this.renderer=makeRenderer(el('scene'));this.camera=new T.PerspectiveCamera(48,1,.065,200);this.target=new T.Vector3();this.player=new T.Group();this.player.position.set(8,.02,11);this.sound=true;this.ui=new UI(this);this.creator=new Creator(this);this.netState='Offline';this.remotes=new Map();this.net=new Network(p=>this.updateRemotes(p),s=>{this.netState=s;if(this.onlineStatus?.isConnected)this.onlineStatus.textContent=s});this.route=ROUTE;this.near=null;this.lastSave=0;this.lastMap=0;this.lastHud=0;this.clock=new T.Clock();this.input.orbit=.38;this.player.rotation.y=-.3;
-this.playful=false;this.football=new Football(this);
+this.playful=false;this.football=new Football(this);this.market=new Market(this);
 this.net.onDrop=reason=>{this.gesture=null;this.playful=false;this.nudge=null;
  if(this.football.active&&this.football.room)this.football.finish(reason);else this.ui.toast(reason)};
 this.bind();this.resize();this.frame=()=>{this.elapsed=this.clock.getDelta();const dt=Math.min(.10,this.elapsed);this.update(dt,performance.now());requestAnimationFrame(this.frame)};requestAnimationFrame(this.frame);
@@ -33,7 +34,7 @@ bind(){
   this.reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
   this.impactCanvas=el('hitFX');
   el('quickFight').onclick=()=>this.quickFight();
-  const unlock=()=>{if(this.mode==='fight'&&this.sound&&this.audio?.state!=='running')unlockArena(this)};
+  const unlock=()=>{if((this.mode==='fight'||this.mode==='market')&&this.sound&&this.audio?.state!=='running')unlockArena(this)};
   window.addEventListener('pointerdown',unlock,true);
   window.addEventListener('keydown',unlock,true);
   window.addEventListener('keydown',e=>{
@@ -62,6 +63,7 @@ bind(){
 resize(){
   if(this.mode==='creator')return this.creator.resize();
   if(this.mode==='panco')return this.resizePanco();
+  if(this.mode==='market')return this.market.resize();
   const w=el('game').clientWidth,h=el('game').clientHeight;if(!w||!h)return;
   this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix()
 }
@@ -79,7 +81,7 @@ const active=new Set(entries.map(([id])=>id));for(const [id,remote]of this.remot
 }
 sfx(freq=220){if(!this.sound)return;try{this.audio??=new (window.AudioContext||window.webkitAudioContext)();if(this.audio.state==='suspended')this.audio.resume().catch(()=>{});let o=this.audio.createOscillator(),g=this.audio.createGain();o.frequency.value=freq;o.type='triangle';g.gain.setValueAtTime(.045,this.audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,this.audio.currentTime+.10);o.connect(g);g.connect(this.audio.destination);o.start();o.stop(this.audio.currentTime+.11)}catch{}}
 interact(){if(this.mode!=='world'||this.ui.open||!this.near)return;if(this.near.kind==='resident')return this.greet(this.near);
-  const p=this.near.id;this.sfx(460);if(p==='futsal')this.ui.futsal();else if(p==='work')this.ui.work();else if(p==='gym')this.ui.training();else if(p==='arena')this.ui.arena();else if(p==='race')this.ui.race();else if(p==='panco')this.ui.panco();else if(p==='shop')this.ui.shop();else this.ui.profile()}
+  const p=this.near.id;this.sfx(460);if(p==='futsal')this.ui.futsal();else if(p==='work')this.ui.work();else if(p==='gym')this.ui.training();else if(p==='arena')this.ui.arena();else if(p==='race')this.ui.race();else if(p==='panco')this.ui.panco();else if(p==='shop')this.ui.shop('shirt');else if(p==='coffee')this.ui.shop('food');else this.ui.profile()}
 moveModel(model,dx,dz,dt,speed,bounds=null,coll=true){const x=model.position.x+dx*speed*dt,z=model.position.z+dz*speed*dt;const ok=(x,z)=>bounds?Math.abs(x-bounds.x)<bounds.r&&Math.abs(z-bounds.z)<bounds.r:coll?canMove(this.world,x,z):Math.abs(x)<43&&Math.abs(z)<43;if(ok(x,model.position.z))model.position.x=x;if(ok(model.position.x,z))model.position.z=z;if(Math.hypot(dx,dz)>.03)model.rotation.y=angle(model.rotation.y,Math.atan2(dx,dz),Math.min(1,dt*12))}
 greet(n){
   if(this.mode!=='world'||this.ui.open||!n||dist(this.player,n.model)>2.1)return;
@@ -319,6 +321,7 @@ if(this.net?.wire&&this.mode!=='world'&&this.profile)this.net.tick(now,this.prof
 if(this.football?.active)return this.football.step(Math.min(.25,this.elapsed||dt));
 if(this.mode==='start'){if(this.input.take('escape')&&this.ui.open)this.ui.close();return}
 if(this.mode==='creator'){this.creator.render(dt,now);return}
+if(this.mode==='market')return this.market.update(dt);
 if(this.mode==='panco'){this.pancoUpdate(Math.min(1,this.elapsed||dt));return}
 if(this.input.take('escape')){if(this.ui.open)this.ui.close();else if(this.talking){this.talking=null;this.ui.speech()}else this.ui.menu()}
 if(!this.ui.open){if(this.mode==='world')this.worldMove(dt);else if(this.mode==='fight')this.fightUpdate(dt,now);else if(this.mode==='race')this.raceUpdate(dt,now);this.world.update(dt,this.mode==='world'?this.player.position:null)}

@@ -260,7 +260,7 @@ kbd{font:700 .95em DM,sans-serif;padding:2px 6px;background:#d6ecf81f;border:1px
 #pancoFill{height:100%;width:50%;position:relative;background:var(--p1);border-radius:6px 0 0 6px;transition:width .092s linear}
 #pancoFill:after{content:'';position:absolute;right:-3px;top:-4px;bottom:-4px;width:6px;background:white;border-radius:2px;box-shadow:0 0 8px #16161991}
 #tension i{position:absolute;top:-1px;bottom:-1px;left:50%;border-left:2px solid #17202275}
-#pancoStage{position:relative;overflow:hidden;min-height:0;background:#171714 url(../assets/rantau/warung.webp) 50% 25%/cover no-repeat}
+#pancoStage,#marketStage{position:relative;overflow:hidden;min-height:0;background:#171714 url(../assets/rantau/warung.webp) 50% 25%/cover no-repeat}
 #pancoStage #scene{pointer-events:none}
 #pancoFoot{justify-content:center;border-top:1px solid #ffffff20;border-bottom:0;padding:12px var(--pr) max(12px,env(safe-area-inset-bottom)) var(--pl);min-height:calc(var(--bar) + 25px)}
 #pancoFoot .hint{font-size:clamp(13px,2.12cqh,18px);font-weight:700;color:#f7f2e7;text-align:center;line-height:1.2;text-wrap:balance}
@@ -382,3 +382,67 @@ kbd{font:700 .95em DM,sans-serif;padding:2px 6px;background:#d6ecf81f;border:1px
  #game.split[data-mode=fight] #mobile .touch-actions button{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.duelEnergy i,.duelEnergy i:first-child{transition:none}}
+
+/* Kedai dan pasar. Kontrol memakai baris tersendiri di luar kanvas. */
+#marketOverlay{--edge:max(3.3cqw,env(safe-area-inset-left),env(safe-area-inset-right));--gold:#ffc478;position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;z-index:22;background:#0c191a;color:#fff7e6;font-size:clamp(13px,1.23cqw,18px);user-select:none}
+#marketStage #scene{pointer-events:none}
+#game.marketLive :is(#toast,#vignette,#hitFX){display:none}
+#marketOverlay button,.mTop nav,.mRight,.mTray,.mPicker,.wallet,.mProduct>div{display:flex;align-items:center;justify-content:center}
+#marketOverlay button{appearance:none;border:0;border-radius:10px;background:none;color:inherit;font:bold 1em DM,system-ui,sans-serif;min-height:44px;min-width:44px;padding:0 .83em;white-space:nowrap;touch-action:manipulation}
+#marketOverlay button:enabled:active{transform:translateY(1px)}
+#marketOverlay button:focus-visible{outline-offset:0}
+.mTop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:max(1.4cqh,env(safe-area-inset-top)) var(--edge) 1.4cqh;border-bottom:1px solid #ecd6ad30;background:#101d1b}
+.mTop nav{gap:.34em}
+#marketOverlay .mTop nav button{color:#b3c5bf}
+#marketOverlay .mTop nav button[aria-pressed=true]{color:var(--gold);background:#ffbc6415;box-shadow:inset 0 0 0 1px #ffbc6442;opacity:1}
+#marketOverlay .mTop nav span{margin-left:.26em}
+#marketOverlay .mTop button svg{margin-right:.52em}
+#marketOverlay #mBack{justify-self:start;padding-left:0}
+#marketOverlay #mMute{padding:0}
+#marketOverlay #mMute svg{margin-right:0}
+.mRight{gap:1.25em;justify-self:end}
+.wallet{gap:.45em;font-variant-numeric:tabular-nums;color:var(--gold)}
+#mMute[aria-pressed=true] .mOff,#mMute[aria-pressed=false] .mOn{display:none}
+.mTray{position:relative;gap:clamp(22px,5cqw,92px);padding:2.23cqh var(--edge) max(2.23cqh,env(safe-area-inset-bottom));background:linear-gradient(100deg,#0d1918,#162825 51%,#101f1d)}
+.mTrack{position:absolute;top:0;width:100%;height:3px;background:#ffffff0e}
+#mProgress{display:block;width:100%;height:100%;background:var(--gold);transform-origin:left}
+.mPicker{gap:2cqw}
+#marketOverlay .mPicker button{border-radius:50%;width:clamp(44px,4.65cqw,62px);aspect-ratio:1;padding:0;border:1px solid #cfdeca47;background:#ffffff07}
+.mProduct{width:clamp(202px,23.5cqw,370px);line-height:1.22}
+.mProduct>div{justify-content:space-between;gap:.35em}
+#mName{font:700 clamp(24px,2.7cqw,39px)/1.1 Barlow,sans-serif;letter-spacing:.005em}
+#mCount{font-weight:700;font-size:.78em;color:#a9bcb4}
+#mDetail{display:block;margin-top:.28em;color:#d5d9c9;min-height:1.22em;font-size:.92em}
+#marketOverlay #mBuy{min-height:clamp(46px,6.8cqh,68px);min-width:clamp(143px,16cqw,240px);color:#201b0e;background:var(--gold);font-size:1.1em}
+#marketOverlay.ordering #mBuy{color:#c8ddd2;opacity:1;background:#273b35}
+#marketOverlay.ordering #mDetail{color:var(--gold)}
+#game[data-input=keys] #marketOverlay:not(.ordering) #mBuy:enabled::after{content:"J";margin-left:1em;border:1px solid #51361377;border-radius:4px;font-size:.75em;padding:.1em .4em}
+@media(hover:hover){#marketOverlay button:enabled:hover{background-color:#ffffff16}#marketOverlay #mBuy:enabled:hover{background:#ffd49f}}
+@container (max-height:480px) or (max-width:790px){
+  #marketOverlay{font-size:13px}
+  .mTop{padding-top:0;padding-bottom:0}
+  #marketOverlay .mTop nav button{min-height:36px}
+  .mTray{padding-top:1.9cqh;padding-bottom:max(1.65cqh,env(safe-area-inset-bottom))}
+  #mName{font-size:23px}
+  #mDetail{margin-top:.12em}
+  .mRight{gap:.35em}
+  .mProduct{width:194px}
+  .mPicker{gap:1.45cqw}
+  #marketOverlay #mBuy{min-height:42px}
+}
+@container (max-width:695px){
+  #marketOverlay .mTop nav span,#mExit,.wallet svg{display:none}
+  #marketOverlay .mTop button svg{margin-right:.23em}
+  #marketOverlay .mTop nav button{padding:0 .52em}
+  #marketOverlay #mBuy{min-width:112px;font-size:1em}
+}
+@container (max-width:520px){
+  #marketOverlay{--edge:8px;font-size:12px}
+  #marketOverlay .mTop nav button svg,#mCount,#game[data-input=keys] #marketOverlay #mBuy:after{display:none}
+  .mTop{grid-template-columns:auto 1fr auto}
+  .mPicker{gap:2px}
+  .mTray{gap:8px}
+  .mProduct{width:calc(100cqw - 217px);min-width:94px;max-width:183px}
+  #mName{font-size:20px}
+  #marketOverlay #mBuy{min-width:89px}
+}

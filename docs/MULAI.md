@@ -1,17 +1,17 @@
-# ANAK RANTAU v0.4.3
+# ANAK RANTAU v0.4.4
 
 ## Membuka permainan
 
-Buka `index.html` di Chrome, Edge, atau Firefox untuk mencoba perjalanan, bela diri, panco dan latihan futsal lokal. Kode 3D, tekstur, ekspresi dan suara pertarungan sudah ada di dalamnya. Untuk melanjutkan progres lama, gunakan alamat situs dan profil peramban yang sama seperti sebelumnya.
+Buka `index.html` di Chrome, Edge, atau Firefox untuk mencoba perjalanan, bela diri, panco dan latihan futsal lokal. Kode 3D, tekstur, ekspresi dan suara pertarungan serta transaksi sudah ada di dalamnya. Untuk melanjutkan progres lama, gunakan alamat situs dan profil peramban yang sama seperti sebelumnya.
 
 ## Memperbarui situs GitHub Pages
 
-Patch kumulatif ini berlaku untuk v0.4.1 dan v0.4.2. Tidak perlu memasang v0.4.2 terlebih dahulu.
+Gunakan patch ini untuk memperbarui v0.4.3 ke v0.4.4. Paket memuat berkas yang berubah atau baru.
 
 1. Buat cadangan folder game. Ekstrak ZIP di folder yang memuat `index.html` lama. Gabungkan subfolder dan timpa berkas yang namanya sama. Biarkan `src/firebase-config.js` tetap di tempatnya.
 2. Unggah semua isi patch dalam satu commit ke folder yang diterbitkan GitHub Pages. Pastikan `index.html` dan `sw.js` sejajar di folder itu. Jangan menaruhnya di dalam subfolder tambahan.
-3. Setelah GitHub Pages selesai menerbitkan perubahan, tutup tab game dan aplikasi lama. Buka [ANAK RANTAU v0.4.3](https://otibsu.github.io/AnakRantau/?v=0.4.3) satu kali saat terhubung ke internet.
-4. Cek tulisan **v0.4.3** pada halaman awal. Jika masih muncul versi lama, tekan Ctrl+Shift+R di PC atau buka kembali alamat tadi di Chrome Android. Cek juga cabang dan folder publik di pengaturan Pages. Pertahankan data situs dan pilih **Lanjutkan** untuk memuat karakter lama.
+3. Setelah GitHub Pages selesai menerbitkan perubahan, tutup tab game dan aplikasi lama. Buka [ANAK RANTAU v0.4.4](https://otibsu.github.io/AnakRantau/?v=0.4.4) satu kali saat terhubung ke internet.
+4. Cek tulisan **v0.4.4** pada halaman awal. Jika masih muncul versi lama, tekan Ctrl+Shift+R di PC atau buka kembali alamat tadi di Chrome Android. Cek juga cabang dan folder publik di pengaturan Pages. Pertahankan data situs dan pilih **Lanjutkan** untuk memuat karakter lama.
 
 ## Menjajal gerakan baru
 
@@ -27,11 +27,42 @@ Untuk pertandingan yang memberi hadiah, pilih **Menu → Kompetisi → Bela diri
 | Tangkis | Tahan K | Tahan I | Tahan Tangkis |
 | Jeda | Esc | Esc | Menu |
 
-Coba pukul sekali dari posisi awal. Jika terlalu jauh, hanya terdengar ayunan dan HP lawan tetap. Majulah sekitar satu langkah dan tinju lagi. Tekan berurutan untuk berganti tangan. Tendangan butuh persiapan lebih lama dan bisa menjangkau lebih jauh. Mundur sebelum serangan lawan sampai untuk menghindar.
+Coba pukul sekali dari posisi awal. Jika terlalu jauh, hanya terdengar ayunan dan HP lawan tetap. Majulah sekitar satu langkah dan tinju lagi. Tekan berurutan untuk berganti tangan. Tendangan menjangkau lebih jauh. Waktu dari mulai gerak ke kontak sekarang sekitar 0,13–0,22 detik, bergantung pada jurus dan aliran bela diri. Mundur sebelum serangan lawan sampai untuk menghindar.
+
+Tekan berulang atau tahan **Tendang** tanpa arah untuk memakai empat variasi bergantian. Untuk memilih gerakan, tahan arah saat menekan **L** untuk pemain pertama, **O** untuk pemain kedua atau tombol **Tendang** di ponsel.
+
+| Gerakan | Pemain 1 | Pemain 2 | Arah joystick |
+| --- | --- | --- | --- |
+| Depan | D | → | Mendekati lawan |
+| Sabit | W | ↑ | Atas |
+| Rendah | S | ↓ | Bawah |
+| Samping | A | ← | Menjauhi lawan |
 
 Kilatan keemasan muncul saat tangan atau kaki mengenai sasaran. Kilatan biru menunjukkan tangkisan yang mengurangi dampak. Tombol suara mengaktifkan atau mematikan efek audio. Periksa juga volume media perangkat. Pengaturan sistem untuk mengurangi gerakan akan meniadakan getaran kamera dan jejak serangan.
 
 Di pembuatan karakter, pilih bagian tubuh dan aliran bela diri, lalu pilih **Peragakan gerakan**. Dalam pratinjau ini hanya terdengar ayunan karena tidak ada lawan.
+
+## Jajan dan membeli kaus
+
+Masuk ke kota, lalu pilih **Menu → Kedai & pasar**. Kamu juga bisa membuka peta, memilih **Kedai Senja** atau **Pasar Rantau**, lalu menekan **E** atau mengetuk **Aksi** di penanda. Kedua kios ada di sisi utara kota.
+
+Gunakan panah di bawah adegan atau tombol A dan D untuk melihat barang. Tekan **Pesan**, **Beli & pakai**, **Pakai** atau tombol J. Semua harga memakai uang permainan.
+
+| Produk | Harga | Hasil |
+| --- | ---: | --- |
+| Kopi tubruk | Rp1.000 | +3 EXP |
+| Kopi susu | Rp1.500 | +4 EXP |
+| Roti cokelat | Rp800 | +2 EXP |
+| Kaus atau jersey baru | Rp3.500–Rp6.500 | Masuk inventaris dan langsung dipakai |
+| Kaus milik sendiri | Gratis | Ganti pakaian |
+
+Saldo awal karakter baru Rp2.500. Untuk mendapat upah Rp2.000, ambil satu giliran kerja di Kawasan Industri dan susun tiga peti. Kaus bata seharga Rp3.500 bisa dibeli setelah itu.
+
+- Sebelum uang berpindah tangan, **Batal** atau Esc membatalkan transaksi tanpa biaya.
+- Setelah dibayar, **Lewati** atau Esc mengakhiri animasi. Barang atau EXP tetap menjadi milikmu. Pilih **Kembali** untuk melanjutkan perjalanan.
+- Pesanan dikunci selama adegan. Karakter yang memakai kaus milik sendiri langsung masuk ke adegan mencoba pakaian.
+- Saat tab tersembunyi, adegan dijeda. Tombol pengeras suara di kanan atas mengatur efek suara. Opsi pengurangan gerak di perangkat membuat kamera tetap di posisi lebar.
+- Progres tersimpan di peramban. Bila penyimpanan lokal ditolak, transaksi batal dan uang tetap utuh. Cadangan daring memakai menu profil yang sudah ada.
 
 ## Jalan dan lapangan
 
@@ -39,7 +70,7 @@ Lampu berada di trotoar dan menghadap ke jalan. Setiap kabel memanjang dari isol
 
 ## Pemulihan saat halaman gagal dimuat
 
-Versi ini juga memuat perbaikan ekspresi panco. Bila konsol masih merujuk ke `bootstrap.js?v=0.4.1` atau `panco.js:4`, periksa halaman yang diterbitkan. Berkas `index.html` baru berukuran sekitar 6,4 MB, memiliki penanda `ar-build` 0.4.3 dan berakhir dengan penanda `ar-finish-0.4.3`. Pembaruan PWA baru tersimpan setelah berkas lengkap tersedia.
+Versi ini juga memuat perbaikan ekspresi panco. Bila konsol masih merujuk ke `bootstrap.js?v=0.4.1` atau `panco.js:4`, periksa halaman yang diterbitkan. Berkas `index.html` baru berukuran sekitar 6,6 MB, memiliki penanda `ar-build` 0.4.4 dan berakhir dengan penanda `ar-finish-0.4.4`. Pembaruan PWA tersimpan setelah berkas lengkap tersedia. Jika salah satu server sempat mengirim versi lama, PWA yang sudah memuat v0.4.4 tetap memakai salinan terbaru di perangkat.
 
 ## Mode daring dan pemeliharaan
 
@@ -47,7 +78,7 @@ Firebase hanya dibaca saat memilih gabung via Firebase atau cadangan profil. Pem
 
 Sumber game tetap terpisah di `src`, `assets` dan `vendor`. Untuk pengembangan berikutnya, ubah sumber atau `tools/template.html` lalu jalankan `node tools/build.mjs` dengan Node.js 22 terbaru atau 24 di komputer pengembang. Ini dilakukan hanya jika mengubah sumber. ZIP ini sudah berisi hasil siap unggah. Ganti versi di sumber, template dan worker saat membuat rilis baru. Pembuat paket memeriksa impor, ekspor dan fungsi ekspresi sebelum menulis halaman. Berkas konfigurasi tidak disisipkan ke hasil pembuatan.
 
-## Langsung bermain
+## Bermain futsal
 
 Tekan Futsal 3v3 pada halaman awal untuk berlatih dengan lima pemain komputer. Tidak perlu membuat profil. Jika sudah berada di kota, pilih Menu → Kompetisi → Futsal 3 lawan 3. Peta juga menyediakan perjalanan cepat ke Lapangan Futsal.
 

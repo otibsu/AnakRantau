@@ -1,6 +1,6 @@
 // Satu halaman berisi mesin, seluruh logika dan seluruh tekstur.
 // Pemasangan gagal dengan aman jika halaman belum selesai terbit atau terpotong.
-const BUILD='0.4.3';
+const BUILD='0.4.4';
 const base=new URL(self.registration.scope);
 const prefix='anak-rantau-pwa:'+base.href+'@';
 const CACHE=prefix+BUILD;
@@ -12,6 +12,13 @@ const version=async r=>{
   if(!v||!html.includes('<script id="ar-game">')||!html.trimEnd().endsWith('<!-- ar-finish-'+v+' -->'))return '';
   return v
 };
+// Hindari kembali ke versi lama saat beberapa server masih menyajikan rilis sebelumnya.
+function compatible(v){
+  if(!v)return false;
+  const got=v.split('.').map(Number),current=BUILD.split('.').map(Number);
+  for(let i=0;i<3;i++)if(got[i]!==current[i])return got[i]>current[i];
+  return true
+}
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const res=await fetch(base.href+'?v='+BUILD,{cache:'reload'});
@@ -60,7 +67,7 @@ self.addEventListener('fetch',event=>{
     try{
       const fresh=await fetch(r,{cache:'no-cache'});
       // Izinkan rilis baru hanya setelah seluruh halaman diterbitkan.
-      if(await version(fresh))return fresh
+      if(compatible(await version(fresh)))return fresh
     }catch{}
     return saved||Response.error()
   })())

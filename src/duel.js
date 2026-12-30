@@ -13,7 +13,7 @@ const field=(obj,dx,dz)=>{
 };
 const fighter=(style,side)=>({
   style,side,hit:0,blocked:false,twist:1,guard:0,step:side*Math.PI,pace:0,clock:0,
-  forward:0,strafe:0,strike:null,flinch:0,vx:0,vz:0,pushX:0,pushZ:0,lastHand:1,
+  forward:0,strafe:0,strike:null,flinch:0,vx:0,vz:0,pushX:0,pushZ:0,lastHand:1,nextKick:0,
   chainLeft:0,pending:null,againstGuard:false
 });
 export function newDuel(p,opp,style,local,looks=[]){
@@ -31,19 +31,40 @@ export function newDuel(p,opp,style,local,looks=[]){
   }
   return m
 }
-export function moveInfo(style,kind,hand=0){
-  const kick=kind==='kick',box=style==='Boxing',silat=style==='Silat',spec=STYLES[style];
-  const peak=kick?(silat?.294:box?.329:.266):(box?.128:silat?.168:.183)+(hand?.042:0);
-  const duration=kick?(silat?.69:box?.8:.66):box?(hand?.406:.326):silat?(hand?.49:.417):(hand?.535:.46);
-  const strength=kick?(silat?1.34:box?1.15:1.21):hand?1.12:.89;
-  return {kind,limb:kick?1:hand,peak,duration,damage:spec.damage*strength,
-    stride:kick?(silat?.234:.16):hand?.15:.114,age:0,resolved:false,swung:false}
+// Nilai waktu dalam detik. Tungkai 0 di depan dan tungkai 1 di belakang.
+export const KICKS=[
+  {id:'front',label:'Depan',limb:0,peak:.148,duration:.341,strength:.89,stride:.195,force:1.36,stop:.017,pitch:1.08},
+  {id:'round',label:'Sabit',limb:1,peak:.188,duration:.431,strength:1.19,stride:.217,force:2.06,stop:.026,pitch:.90},
+  {id:'low',label:'Rendah',limb:0,peak:.137,duration:.305,strength:.79,stride:.156,force:1.14,stop:.015,pitch:1.17},
+  {id:'side',label:'Samping',limb:1,peak:.214,duration:.486,strength:1.32,stride:.24,force:2.42,stop:.029,pitch:.82}
+];
+export function kickChoice(cmd,i){
+  const x=(i?-1:1)*(cmd.x||0),z=cmd.z||0;
+  if(Math.max(Math.abs(x),Math.abs(z))<.46)return null;
+  if(Math.abs(z)>Math.abs(x))return z>0?2:1;
+  return x>0?0:3
 }
-export function beginStrike(m,i,kind='punch'){
+export function moveInfo(style,kind,hand=0,variant=0){
+  const box=style==='Boxing',silat=style==='Silat',spec=STYLES[style];
+  const base={kind,age:0,resolved:false,swung:false};
+  if(kind==='kick'){
+    const pat=KICKS[variant]||KICKS[0];
+    const pace=box?1.045:silat?(pat.id==='round'?.90:1):.94;
+    return {...base,limb:pat.limb,variant:pat.id,label:pat.label,peak:pat.peak*pace,
+      duration:pat.duration*pace,damage:spec.damage*pat.strength*(box?.89:silat?1.06:1),
+      stride:pat.stride*(silat?1.07:1),force:pat.force,stop:pat.stop,pitch:pat.pitch}
+  }
+  const peak=(box?.128:silat?.168:.183)+(hand?.042:0);
+  const duration=box?(hand?.406:.326):silat?(hand?.49:.417):(hand?.535:.46);
+  return {...base,limb:hand,peak,duration,damage:spec.damage*(hand?1.12:.89),stride:hand?.15:.114}
+}
+export function beginStrike(m,i,kind='punch',choice=null){
   const f=m.fighters[i];
   if(m.finished||f.strike||m.cool[i]>0||f.flinch>0||m.block[i])return false;
   const hand=f.chainLeft>0?1-f.lastHand:0;
-  const a=f.strike=moveInfo(f.style,kind,hand);
+  const variant=choice??f.nextKick;
+  const a=f.strike=moveInfo(f.style,kind,hand,variant);
+  if(kind==='kick')f.nextKick=(variant+1)%KICKS.length;
   if(kind==='punch'){f.lastHand=hand;f.chainLeft=a.duration+.46}else f.chainLeft=0;
   a.yaw=aim(m.models[i].position,m.models[1-i].position);
   a.id=++m.sequence;f.pending=null;m.cool[i]=a.duration+.014;m.attack[i]=1;
@@ -51,7 +72,7 @@ export function beginStrike(m,i,kind='punch'){
 }
 function cue(m,i,sample,a,send){
   const punch=sample==='punch',kick=a.kind==='kick',air=sample==='swish';
-  const pitch=(air?(kick?.88:1.235):punch?(a.limb?.94:1.09):sample==='kick'?.82:1.04)
+  const pitch=(air?(kick?.52+a.pitch*.62:1.235):punch?(a.limb?.94:1.09):sample==='kick'?a.pitch:1.04)
     +Math.sin(a.id*24.53)*.047;
   send?.({sample,pitch,volume:air?(kick?.525:.37):sample==='guard'?.72:.96,pan:i?.26:-.26,kind:a.kind,id:a.id,who:i,at:m.clock})
 }
@@ -65,17 +86,17 @@ function impact(m,i,a,result,fitness,send){
   if(!guarded&&def.strike&&!def.strike.resolved){
     def.strike=null;m.attack[j]=0;m.cool[j]=def.flinch+.024;def.pending=null
   }
-  const power=guarded?.59:kick?2.35:1.32;
+  const power=guarded?.49:kick?a.force:1.32;
   def.pushX=Math.sin(a.yaw)*power;def.pushZ=Math.cos(a.yaw)*power;
-  m.shake=Math.max(m.shake,guarded?.19:kick?1:.59);
-  m.freeze=Math.max(m.freeze,guarded?.014:kick?.055:.036);
+  m.shake=Math.max(m.shake,guarded?.19:kick?a.force*.425:.59);
+  m.freeze=Math.max(m.freeze,guarded?.012:kick?a.stop:.028);
   m.flashes.push({point:result.point.clone(),kind:a.kind,guarded,id:a.id,t:0,
     dir:new T.Vector3(Math.sin(a.yaw),0,Math.cos(a.yaw))});
   cue(m,i,guarded?'guard':a.kind,a,send)
 }
 function botPlan(m,d){
   const bot=m.fighters[1],foe=m.fighters[0].strike;
-  const threat=foe&&!foe.resolved&&foe.age>.082&&m.aiStep%3===1&&d<1.39;
+  const threat=foe&&!foe.resolved&&foe.age>Math.min(.082,foe.peak*.42)&&m.aiStep%3===1&&d<1.39;
   const pressing=d>1.016,retreat=d<.77;
   const kick=m.aiStep%3===2;
   const attack=!threat&&d<(kick?1.338:1.116)&&m.aiWait<=0&&!bot.strike&&bot.flinch<=0;
@@ -91,10 +112,10 @@ function motion(m,i,cmd,dt){
   m.block[i]=!!cmd.guard&&!f.strike&&!m.finished;
   f.guard+=(+m.block[i]-f.guard)*(1-Math.exp(-dt*28));
   if(m.block[i]||m.finished)f.pending=null;
-  else if(cmd.tap)f.pending={kind:cmd.kind,life:.17};
+  else if(cmd.tap)f.pending={kind:cmd.kind,choice:kickChoice(cmd,i),life:.155};
   if(f.pending&&(f.pending.life-=dt)<=0)f.pending=null;
   const wanted=f.pending?.kind||cmd.kind;
-  if(wanted)beginStrike(m,i,wanted);
+  if(wanted)beginStrike(m,i,wanted,f.pending?f.pending.choice:kickChoice(cmd,i));
   const a=f.strike,turn=a&&!a.resolved?a.yaw:to;
   model.rotation.y+=delta(model.rotation.y,turn)*(1-Math.exp(-dt*32));
   let step=0;
@@ -147,7 +168,7 @@ export function stepDuel(m,elapsed,commands,fitness=1,send){
   const still={x:0,z:0,kind:null,guard:false,tap:false};
   const inputs=commands.map(c=>({...still,...c}));
   if(!remain){
-    for(const [i,c] of inputs.entries())if(c.tap&&c.kind)m.fighters[i].pending={kind:c.kind,life:.18};
+    for(const [i,c] of inputs.entries())if(c.tap&&c.kind)m.fighters[i].pending={kind:c.kind,choice:kickChoice(c,i),life:.17};
     return
   }
   while(remain>1e-7){
@@ -166,14 +187,16 @@ export function stepDuel(m,elapsed,commands,fitness=1,send){
     }
     const gap=spacing(hero,rival),contacts=[];
     for(let i=0;i<2;i++){
-      const f=m.fighters[i];f.againstGuard=m.block[1-i];const low=m.fighters[1-i].strike?.kind==='kick';
+      const f=m.fighters[i];f.againstGuard=m.block[1-i];const incoming=m.fighters[1-i].strike;
+      const low=incoming?.kind==='kick'&&incoming.variant!=='low';
+      f.check=(f.check||0)+(+(incoming?.variant==='low'&&m.block[i])-(f.check||0))*(1-Math.exp(-dt*31));
       f.lowGuard=(f.lowGuard||0)+(+low-(f.lowGuard||0))*(1-Math.exp(-dt*27));
       poseFighter(m.models[i],f,gap)
     }
     for(let i=0;i<2;i++){
       const a=m.fighters[i].strike;if(!a)continue;
       m.attack[i]=Math.max(0,1-a.age/a.duration);
-      if(!a.swung&&a.age>=a.peak-(a.kind==='kick'?.135:.092)){
+      if(!a.swung&&a.age>=a.peak-(a.kind==='kick'?a.peak*.53:.092)){
         cue(m,i,'swish',a,send);a.swung=true
       }
       if(!a.resolved&&a.age>=a.peak*.4){

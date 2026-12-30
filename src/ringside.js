@@ -1,3 +1,4 @@
+import {shopClips} from './market-sounds.js';
 import {clips} from './arena-sounds.js';
 
 // AudioContext dibuka pada interaksi langsung, sebelum pukulan pertama.
@@ -11,7 +12,7 @@ export function unlockArena(game){
     if(game.effects?.ctx===ctx)return;
     const buffers={},bus=ctx.createGain();
     bus.gain.value=.86;bus.connect(ctx.destination);
-    for(const [key,str] of Object.entries(clips)){
+    for(const [key,str] of Object.entries({...clips,...shopClips})){
       const bytes=atob(str),buf=ctx.createBuffer(1,bytes.length/2,24000),floats=buf.getChannelData(0);
       for(let i=0;i<floats.length;i++)floats[i]=((bytes.charCodeAt(2*i)|(bytes.charCodeAt(2*i+1)<<8))<<16>>16)/32768;
       buffers[key]=buf

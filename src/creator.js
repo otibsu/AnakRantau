@@ -51,6 +51,8 @@ export class Creator{
       para('Buka Kompetisi lalu Futsal untuk bermain 3 lawan 3. Enam pemain dapat memakai kode ruang yang sama. Untuk langsung berlatih, pilih Futsal 3v3 di halaman awal.'),
       para('Di HP, gerakkan joystick dengan ibu jari kiri. Geser layar untuk memutar kamera. Tombol Peta berubah menjadi Aksi di tujuan atau Sapa saat bertemu warga. Di arena, ketuk Tinju atau Tendang, lalu tahan Tangkis untuk bertahan.'),
       para('Di PC, gunakan WASD untuk berjalan, Shift untuk berlari, E untuk berinteraksi atau menyapa warga, J untuk tinju, L untuk menendang, K untuk menangkis, serta Esc untuk membuka menu.'),
+      para('Tekan Tendang berulang tanpa arah untuk berganti gerak. Saat menendang, tahan arah maju untuk depan, atas untuk sabit, bawah untuk rendah, atau mundur untuk samping.'),
+      para('Kunjungi Kedai Senja atau Pasar Rantau dari peta. Pilih barang dengan panah, lalu tekan J untuk pesan atau pakai. Esc membatalkan sebelum uang diterima.'),
       button('Mengerti',()=>g.ui.close())
     ],'PANDUAN');
     el('coverAudio').onclick=()=>{el('soundBtn').click();active(el('coverAudio'),g.sound)};
@@ -269,19 +271,20 @@ export class Creator{
       animateCharacter(this.model,.22,{})
     }
     const time=this.action?Math.max(0,(now-this.action)*.001):0;
-    const phase=Math.min(1,time/2.25);
+    const phase=Math.min(1,time/2.86);
     const delta=Math.min(.22,(now-this.last)*.001);
     this.model.rotation.y=this.yaw+(this.action?1.11*Math.sin(Math.PI*phase)**.55:0);
     if(this.action&&phase<1){
       const style=this.look.style;
-      const slot=time<.71?0:time<1.34?1:2;
-      const a=moveInfo(style,slot===2?'kick':'punch',slot===1?1:0);
-      a.age=time-[.19,.71,1.34][slot];
+      const starts=[.075,.556,1.125,1.538,2.03,2.355];
+      const slot=starts.reduce((last,t,i)=>time>=t?i:last,0);
+      const a=moveInfo(style,slot>1?'kick':'punch',slot===1?1:0,Math.max(0,slot-2));
+      a.age=time-starts[slot];
       const strike=a.age>=0&&a.age<a.duration?a:null;
-      poseFighter(this.model,{clock:time,style,strike},slot===2?1.24:1.04);
+      poseFighter(this.model,{clock:time,style,strike},slot>1?1.21:1.04);
       this.inPose=true;
       if(strike&&a.age>=a.peak-.095&&a.age<a.peak+.08&&this.lastSwish!==slot){
-        soundArena(g,{sample:'swish',volume:.34,pitch:slot===2?.87:1.21,pan:0});this.lastSwish=slot
+        soundArena(g,{sample:'swish',volume:.34,pitch:slot>1?a.pitch:1.21,pan:0});this.lastSwish=slot
       }
     }else{
       if(this.inPose){resetFighter(this.model);this.inPose=false}
