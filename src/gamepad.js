@@ -226,7 +226,7 @@ export class Gamepads{
         if(s.arrow)this.events.add(s.arrow);
         on(0,'j');on(1,'escape');
         if(mode==='roster'){
-          on(2,'l');on(3,'e');on(4,'arrowup');on(5,'arrowdown')
+          on(2,'l');on(3,'e');on(4,'arrowup');on(5,'arrowdown');on(11,'r')
         }else if(b(4)||b(5))$(b(4)?'mFood':'mShirt').click()
       }else if(mode==='world'||mode==='race'){
         I.orbit-=s.right.x*dt*2.68;

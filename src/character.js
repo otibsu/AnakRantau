@@ -1,3 +1,4 @@
+import {stridePose} from './locomotion.js';
 import {ground} from './streets.js';
 import * as T from '../vendor/three.module.min.js';
 import {accessories} from './accessories.js';
@@ -8,7 +9,8 @@ export {releaseRig} from './surfaces.js';
 const skinColors=[
   ['#c18a68','#dba785','#966041'],
   ['#bf8461','#db9f76','#945f40'],
-  ['#c68866','#dda27e','#956143']
+  ['#c68866','#dda27e','#956143'],
+  ['#ca8c65','#e3a576','#a46944']
 ];
 const pants=['#4b5f73','#363a3d','#827760'];
 const sneakers=['#282827','#f1e6d3','#914b34'];
@@ -183,7 +185,7 @@ export function makeCharacter(look={},options={}){
   root.userData={shadow:detail||options.panco?null:contactShade(root),body,spine,hips,head,arms:upper,fore,legs,shins,walk:0,breath:0,detail};
   return root
 }
-export function animateCharacter(c,dt,{move=0,attack=0,block=false,style='Silat',cycle=false,fight=false}={}){
+export function animateCharacter(c,dt,{move=0,attack=0,block=false,style='Silat',cycle=false,fight=false,terrain=false}={}){
   const u=c?.userData;if(!u?.arms)return;
   if(u.shadow){
     const x=c.position.x,z=c.position.z;
@@ -191,17 +193,24 @@ export function animateCharacter(c,dt,{move=0,attack=0,block=false,style='Silat'
     u.shadow.position.y=level-c.position.y
   }
   const sprint=clamp((move-1)/.30),stride=clamp(move);
+  if(!fight&&!cycle&&!block&&attack<=0){
+    u.breath+=dt*(1.88+1.52*stride);
+    stridePose(c,dt,move,terrain?ground:null);return
+  }
+  if(u.gait){
+    u.gait=null;
+    for(const j of [...u.legs,...u.shins,...u.arms,...u.fore])j.rotation.set(j.rotation.x,0,j.rotation.z,'XYZ');
+    for(let i=0;i<2;i++)u.feet[i].rotation.set(0,i?.1:-.1,0)
+  }
   u.walk+=dt*(cycle?6+2.7*stride:move>0?5.1+stride*3.9+sprint*3:1.5);
   u.breath+=dt*(1.88+1.52*stride);
   const f=stride,swing=Math.sin(u.walk)*(fight?.67:.455+.23*sprint)*f;
   const lerp=(o,k,v)=>o[k]+=(v-o[k])*(1-Math.exp(-dt*16));
   const q=Math.sin(u.breath),hit=Math.sin(attack*Math.PI);
-  const gait=!fight&&!cycle&&!block&&attack<=0?f:0;
-  u.body.position.y=cycle?.263:gait*(.014+.022*sprint)*Math.cos(u.walk*2);
-  lerp(u.hips.rotation,'y',gait*Math.sin(u.walk)*.09);
-  lerp(u.hips.rotation,'z',gait*Math.cos(u.walk)*.035);
-  lerp(u.spine.rotation,'z',-gait*Math.cos(u.walk)*.039);
-  lerp(u.body.position,'x',.017*gait*Math.cos(u.walk));
+  u.body.position.y=cycle?.263:0;
+  for(const axis of ['y','z'])lerp(u.hips.rotation,axis,0);
+  lerp(u.spine.rotation,'z',0);
+  lerp(u.body.position,'x',0);
   if(!cycle&&(block||attack>0))u.body.position.y-=block?.024:style==='Karate'?.048:style==='Boxing'?.033:.004;
   u.spine.position.y=.915+.0025*q;u.spine.rotation.y=.011*q-.135*swing+hit*(style==='Boxing'?.4:-.26);
   if(fight&&!cycle){
@@ -209,15 +218,13 @@ export function animateCharacter(c,dt,{move=0,attack=0,block=false,style='Silat'
     u.spine.rotation.y+=.22*(1-hit)*(style==='Silat'?1:-1)
   }
   u.head.rotation.y=-.47*u.spine.rotation.y+.017*Math.sin(u.breath*.63);
-  u.head.rotation.x=(cycle?-.34:-.055*gait-.105*sprint)+.008*q;
+  u.head.rotation.x=(cycle?-.34:-.105*sprint)+.008*q;
   u.head.rotation.z=-u.spine.rotation.z*.7;
   u.spine.rotation.x=cycle?.39:.012+f*.101+.108*sprint+hit*.125+(fight?.095:0);
-  let floor=Infinity;
   for(let i=0;i<2;i++){
     const phase=u.walk+i*Math.PI,cross=i===0?swing:-swing,side=i===0?-1:1;
     let arm=-cross*(.69+.22*sprint)-.075+.24*sprint,fl=-.13-.31*f-.77*sprint;
-    const recovery=Math.max(0,-Math.cos(phase));
-    let knee=.012+gait*(.13+(.66+.49*sprint)*recovery**2),thigh=cross-.075*f-knee*.46;
+    let knee=.012,thigh=cross-.075*f-knee*.46;
     if(cycle){thigh=-.94+Math.sin(phase)*.43;knee=1.22+Math.cos(phase)*.49;arm=-.81;fl=-.38}
     else if(block){arm=-1.12+side*.11;fl=-1.49;thigh=-.18+.16*side;knee=.29}
     else if(attack>0){
@@ -245,16 +252,8 @@ export function animateCharacter(c,dt,{move=0,attack=0,block=false,style='Silat'
     lerp(u.arms[i].rotation,'x',arm);lerp(u.fore[i].rotation,'x',fl);
     lerp(u.legs[i].rotation,'x',thigh);lerp(u.shins[i].rotation,'x',knee);
     const foot=u.shins[i].getObjectByName('Sepatu');
-    lerp(foot.rotation,'x',gait?-(thigh+knee)*.93+gait*(recovery*.31+Math.sin(phase)*.15):cycle?-.2:0);
-    if(gait){
-      // Hitung ketinggian ujung dan tumit dari pose aktual setelah interpolasi.
-      const a=u.legs[i].rotation.x,b=a+u.shins[i].rotation.x,c=b+foot.rotation.x;
-      const sole=.852-.421*Math.cos(a)-.397*Math.cos(b)-.03*Math.cos(c)
-        -Math.max(.174*Math.sin(c),-.073*Math.sin(c));
-      floor=Math.min(floor,sole)
-    }
+    lerp(foot.rotation,'x',cycle?-.2:0);
   }
-  if(gait)u.body.position.y=clamp(-floor,-.108,.03)*Math.min(1,gait*4)+.024*sprint*Math.sin(u.walk)**2
 }
 // Geometri sepeda terpisah dari rig pemain.
 const G={torus:new T.TorusGeometry(1,.12,8,24),box:new T.BoxGeometry(1,1,1)};

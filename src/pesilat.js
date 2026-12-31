@@ -1,7 +1,9 @@
+import {poseFighter} from './fight-pose.js';
 import * as T from '../vendor/three.module.min.js';
 import {makeCharacter,animateCharacter,releaseRig} from './character.js';
 import {Surface,surface,weave} from './surfaces.js';
-import {JAWARA} from './jawara.js';
+import {dressBoss} from './bosbambu.js';
+import {ALL_RIVALS} from './jawara.js';
 import {ground,turnToward,walkable} from './streets.js';
 
 const weaveBand=(x,y,z,u,v,a)=>[x,y+1.55*Math.sin(a*2+v),z,...weave(2,u,v),.89+.1*Math.cos(v*31.42)];
@@ -9,6 +11,7 @@ const weaveBand=(x,y,z,u,v,a)=>[x,y+1.55*Math.sin(a*2+v),z,...weave(2,u,v),.89+.
 export function makeChampion(c,detail=false){
   const model=makeCharacter(c.look,{detail}),u=model.userData,n=detail?48:24;
   model.name=c.name;
+  if(c.final)return dressBoss(model,detail);
   const band=surface(c.cloth,'',.77),trim=surface(c.trim,'',.52);
   for(const [i,arm] of u.fore.entries()){
     const w=new Surface(),edge=new Surface(),wide=c.look.cut===2?6:0;
@@ -64,7 +67,7 @@ export function makeChampion(c,detail=false){
 }
 // Hanya tampilkan model dunia yang dekat. Posisi tetap tersedia untuk peta dan tabrakan.
 export function addChampions(coll){
-  return JAWARA.map(c=>{
+  return ALL_RIVALS.map(c=>{
     const spot={x:c.x,z:c.z,w:.292,d:.292,low:true,rival:c.id};coll.push(spot);
     return {kind:'jawara',id:c.id,name:c.name,def:c,model:null,spot,clock:0}
   })
@@ -89,7 +92,23 @@ export function updateChampions(scene,all,player,dt,profile){
     }
     r.model.visible=true;r.clock+=dt;
     turnToward(r.model,d<5.8?Math.atan2(player.x-c.x,player.z-c.z):Math.atan2(-c.x,-c.z),dt);
-    animateCharacter(r.model,dt,{style:c.style,fight:d<5.8});
+    // Ambil kuda-kuda secara bertahap saat penantang mendekat. Bayangan tetap di tanah kota.
+    const rig=r.model.userData;
+    animateCharacter(r.model,dt,{});
+    r.guard=(r.guard||0)+(+(d<5.8)-(r.guard||0))*(1-Math.exp(-dt*6));
+    if(r.guard>.005){
+      const w=r.guard,blend=w<.997;
+      const joints=[rig.hips,rig.spine,rig.head,...rig.legs,...rig.shins,...rig.feet,...rig.arms,...rig.fore];
+      if(blend){
+        rig.relaxed??=joints.map(j=>j.quaternion.clone());
+        joints.forEach((j,i)=>rig.relaxed[i].copy(j.quaternion))
+      }
+      poseFighter(r.model,{style:c.style,clock:r.clock,side:null,guard:.06+.034*Math.sin(r.clock*3)});
+      if(blend){
+        joints.forEach((j,i)=>j.quaternion.slerp(rig.relaxed[i],1-w));
+        rig.body.position.multiplyScalar(w)
+      }
+    }
     r.pin.material=markerMats[profile?.jawara?.includes(c.id)?3:c.boss?2:c.city];
     r.pin.position.y=2.03+Math.sin(r.clock*2.7)*.035;r.pin.rotation.y=r.clock*1.87
   }

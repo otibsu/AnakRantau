@@ -1,6 +1,6 @@
 // Satu halaman berisi mesin, seluruh logika dan seluruh tekstur.
 // Pemasangan gagal dengan aman jika halaman belum selesai terbit atau terpotong.
-const BUILD='0.4.6';
+const BUILD='0.4.7';
 const base=new URL(self.registration.scope);
 const prefix='anak-rantau-pwa:'+base.href+'@';
 const CACHE=prefix+BUILD;

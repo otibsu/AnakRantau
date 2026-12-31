@@ -22,7 +22,7 @@ test('Migration preserves purchases, stats, position, original hair, and selecte
  delete globalThis.localStorage
 });
 test('Optional room payload decodes and obeys Firebase rule for appearance',()=>{
- const rules=JSON.parse(fs.readFileSync(projectFile('database.rules.json'),'utf8')).rules;
+ const rules=JSON.parse(fs.readFileSync(projectFile('firebase/database.rules.json'),'utf8')).rules;
  const specification=rules.rooms.$room.players.$uid.details['.validate'];
  const re=new RegExp(specification.split('/')[1]);
  const n=new Network(()=>{},()=>{});n.dbapi={serverTimestamp:()=>12345};

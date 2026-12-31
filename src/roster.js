@@ -1,5 +1,6 @@
+import {horizontal} from './display.js';
 import * as T from '../vendor/three.module.min.js';
-import {releaseRig} from './character.js';
+import {releaseRig,animateCharacter} from './character.js';
 import {makeChampion} from './pesilat.js';
 import {makeStudio,studioLight} from './world.js';
 import {prepareExpression} from './head.js';
@@ -10,7 +11,7 @@ import {poseFighter} from './fight-pose.js';
 import {placePlayer} from './streets.js';
 import {rupiah} from './data.js';
 import {el,hide,text} from './ui.js';
-import {CITIES,findJawara,opponents,beaten,unlocked,wonCity,prize,titleOf,suggested} from './jawara.js';
+import {JAWARA,CITIES,findJawara,opponents,beaten,unlocked,wonCity,prize,titleOf,suggested} from './jawara.js';
 
 export function createPortrait(c,detail=true){
   const scene=makeStudio(),camera=new T.PerspectiveCamera(25,1,.035,15);
@@ -31,7 +32,7 @@ export function signature(c){
   }
   return {moves,duration:time+.445}
 }
-export function posePortrait(b,aspect,clock,still=false,replay=null){
+export function posePortrait(b,aspect,clock,still=false,replay=null,turn=null){
   const {model,c,camera,state,face}=b;
   const t=still?0:clock,q=Math.sin(t*2.05),tilt=c.boss?.12:.23;
   state.clock=t;state.guard=.075+.065*q;
@@ -52,6 +53,24 @@ export function posePortrait(b,aspect,clock,still=false,replay=null){
     camera.lookAt(.047+.29*blend,1.278-.455*blend,.07);
     camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
     return
+  }
+  if(turn!==null||c.final){
+    const full=turn!==null,rig=model.userData;
+    rig.breath=1.87*t;
+    animateCharacter(model,0,{});
+    const blink=Math.pow(Math.max(0,Math.cos(1.91*t+1.5)),90);
+    if(!full){
+      rig.head.rotation.y-=.24+.05*q;rig.spine.rotation.y+=.055*Math.sin(t*.75);
+      rig.head.rotation.x+=.047+.018*q;rig.arms[1].rotation.z+=.028*q
+    }
+    model.rotation.y=full?turn:.30+.059*Math.sin(t*.92);
+    face(.045,.13+.04*q,blink,.15,0);
+    camera.aspect=aspect;
+    const h=full?Math.max(2.04,1.12/aspect):Math.max(.968,.84/aspect);
+    const dist=h/(2*Math.tan(camera.fov*Math.PI/360));
+    camera.position.set(0,full?1.13:1.425,dist+.1);
+    camera.lookAt(0,full?.893:1.34,.025);
+    camera.updateProjectionMatrix();camera.updateMatrixWorld(true);return
   }
   poseFighter(model,state);
   const rig=model.userData;
@@ -83,6 +102,20 @@ export class Roster{
     el('coverJawara').onclick=()=>this.open();
     el('jBack').onclick=()=>this.close();
     el('jKarawang').onclick=()=>this.city(0);el('jBekasi').onclick=()=>this.city(1);
+    el('jFinal').onclick=()=>this.city(2);
+    el('jInspect').onclick=()=>this.inspect();
+    const stage=el('jStage');
+    stage.addEventListener('pointerdown',e=>{
+      if(this.turn===null||e.target.closest('button'))return;
+      stage.setPointerCapture(e.pointerId);
+      this.drag={id:e.pointerId,x:horizontal(e),base:this.turn}
+    });
+    stage.addEventListener('pointermove',e=>{
+      if(this.turn===null||this.drag?.id!==e.pointerId)return;
+      this.turn=this.drag.base+(horizontal(e)-this.drag.x)*6/stage.clientWidth;
+      this.manual=true
+    });
+    stage.addEventListener('lostpointercapture',()=>{this.drag=null});
     for(const n of slots)el('jSlot'+n).onclick=()=>this.select(opponents(this.current.city)[n]);
     el('jDemo').onclick=()=>this.showMove();
     el('jGo').onclick=()=>this.go();
@@ -110,30 +143,38 @@ export class Roster{
     if(g.mode!=='roster'||!c||this.current===c)return;
     this.stopMove();if(this.view)releaseRig(this.view.model);
     this.current=c;this.clock=0;
-    const p=g.profile,city=c.city,unlockedHere=unlocked(p,c),cleared=beaten(p,c);
+    this.turn=null;this.drag=null;press('jInspect',false);el('jStage').classList.remove('turning');
+    el('jName').closest('article').scrollTop=0;
+    const p=g.profile,city=c.city,unlockedHere=unlocked(p,c)||(this.practice&&c.final),cleared=beaten(p,c);
     const group=opponents(city);
     this.view=createPortrait(c,!g.renderer.isSoftware);
     const count=region=>opponents(region).filter(r=>beaten(p,r)).length+' / 4';
     const award=prize(p,c);
     text('jCount0',count(0));text('jCount1',count(1));
     el('roster').dataset.city=String(city);
-    press('jKarawang',city===0);press('jBekasi',city===1);
+    press('jKarawang',city===0);press('jBekasi',city===1);press('jFinal',city===2);
+    if(c.final){
+      const n=JAWARA.filter(r=>beaten(p,r)).length;
+      text('jRouteName',cleared?'Gelar Legenda Rantau':n===8?'Duel puncak terbuka':'Kemenangan di dua wilayah');
+      text('jProgress',n+' / 8');
+      el('jTrack').style.setProperty('--won',n*12.5+'%')
+    }
     text('jTitle',this.practice?'Latihan bebas':titleOf(p));
-    text('jNumber','0'+c.stars);
+    text('jNumber',c.final?'09':'0'+(c.stars+4*city));
     text('jName',c.name);text('jAlias',c.alias);
-    text('jSpot',c.spot);text('jType',c.boss?'Bos wilayah':'Preman lokal');
+    text('jSpot',c.spot);text('jType',c.final?'Duel puncak':c.boss?'Bos wilayah':'Preman lokal');
     text('jQuote','“'+c.line+'”');
-    text('jStyle',c.style+(c.second?' → '+c.second:''));
-    text('jStars',['Pemula','Menengah','Sulit','Elite'][c.stars-1]);
+    text('jStyle',[c.style,c.second,c.third].filter(Boolean).join(' → '));
+    text('jStars',['Pemula','Menengah','Sulit','Elite','Terkuat'][c.stars-1]);
     text('jSkill',c.skill);
     text('jHint',c.hint);
-    text('jPrize',!unlockedHere?'Kalahkan tiga preman '+CITIES[city]+'  ·  '+wonCity(p,city)+'/3':
+    text('jPrize',c.final&&!unlockedHere?'Kalahkan 8 jawara Karawang dan Bekasi':!unlockedHere?'Kalahkan tiga preman '+CITIES[city]+'  ·  '+wonCity(p,city)+'/3':
       this.practice?'Latihan tanpa hadiah atau perubahan progres':
       (cleared?'Tanding ulang':'Hadiah pertama')+'  ·  Rp'+rupiah(award.cash)+'  ·  +'+award.xp+' EXP');
     text('jEnter',!unlockedHere?'Terkunci':this.practice?'Latihan':cleared?'Tanding ulang':'Tantang');
     el('jGo').disabled=!unlockedHere;
     text('jFind',this.practice?(p?'Mode cerita':'Buat karakter'):'Temui');
-    el('scene').setAttribute('aria-label',c.name+', '+c.alias+' dari '+CITIES[c.city]);
+    el('scene').setAttribute('aria-label',c.name+', '+c.alias+' dari '+(c.final?c.spot:CITIES[c.city]));
     for(const [n,f] of group.entries()){
       const locked=!unlocked(p,f),done=beaten(p,f),key='jSlot'+n;
       press(key,c===f);text('jLabel'+n,f.name);
@@ -148,9 +189,16 @@ export class Roster{
     if(this.replay)quietArena(this.g);
     this.replay=null;text('jDemoText','Lihat jurus');press('jDemo',false)
   }
+  inspect(){
+    if(this.g.mode!=='roster')return;
+    this.stopMove();this.drag=null;this.manual=false;
+    this.turn=this.turn===null?0:null;press('jInspect',this.turn!==null);
+    el('jStage').classList.toggle('turning',this.turn!==null);this.render()
+  }
   showMove(){
     if(this.g.mode!=='roster')return;
     if(this.replay){this.stopMove();this.render();return}
+    if(this.turn!==null)this.inspect();
     unlockArena(this.g);
     this.replay={...signature(this.current),time:0};
     press('jDemo',true);text('jDemoText','Berhenti');this.render()
@@ -165,7 +213,7 @@ export class Roster{
   }
   render(){
     const {g,view}=this;
-    posePortrait(view,this.aspect||1,this.clock,g.reducedMotion,this.replay);
+    posePortrait(view,this.aspect||1,this.clock,g.reducedMotion,this.replay,this.turn);
     if(g.renderer.isSoftware)g.renderer.last=-1;
     g.renderer.render(view.scene,view.camera);this.last=this.clock
   }
@@ -174,11 +222,19 @@ export class Roster{
     if(document.hidden)return;
     if(knob.take('escape')){this.close();return}
     if(knob.take('l'))this.showMove();
+    if(knob.take('r'))this.inspect();
     if(knob.take('j')){this.go();return}
     if(knob.take('e')){this.meet();return}
-    if(knob.take('w','s','arrowup','arrowdown'))this.city(1-this.current.city);
+    if(knob.take('w','arrowup'))this.city((this.current.city+2)%3);
+    if(knob.take('s','arrowdown'))this.city((this.current.city+1)%3);
     const left=knob.take('a','arrowleft'),right=knob.take('d','arrowright');
-    if(left!==right){
+    if(this.turn!==null){
+      if(left!==right){this.turn+=(left?-1:1)*Math.PI/4;this.manual=true;this.render()}
+      else if(!this.drag&&!this.manual&&!g.reducedMotion)this.turn+=dt*.78;
+      if(this.clock-this.last>=(g.renderer.isSoftware?.072:.025))this.render();
+      this.clock+=dt;return
+    }
+    if(left!==right&&!this.current.final){
       const team=opponents(this.current.city);
       this.select(team[(team.indexOf(this.current)+(left?3:1))%4])
     }
@@ -210,7 +266,7 @@ export class Roster{
   }
   go(){
     const g=this.g,c=this.current;
-    if(g.mode!=='roster'||!unlocked(g.profile,c))return;
+    if(g.mode!=='roster'||(!unlocked(g.profile,c)&&!(c.final&&this.practice)))return;
     this.close();
     if(this.practice)g.quickFight(c);
     else g.startFight(false,c)

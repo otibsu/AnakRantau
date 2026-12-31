@@ -109,7 +109,7 @@ worldMove(dt){
     const wave=this.input.take('g','wave'),bump=this.input.take('h','bump');
     if(wave||bump)sendGesture(this,wave?'wave':'bump')
   }
-  animateCharacter(player,dt,{move:this.moveAmount});
+  animateCharacter(player,dt,{move:this.moveAmount,terrain:true});
   if(this.net?.wire){
     gesturePose(player,this.gesture,this.net.wire.now());
     if(this.nudge)player.userData.spine.rotation.z=.28*Math.sin(this.nudge.t*10)
@@ -168,7 +168,7 @@ worldCamera(dt,snap=false){
 }
 prepareMatch(){this.talking=null;this.ui.speech?.();this.player.userData.pace=0;this.returnPos=this.player.position.clone();this.returnYaw=this.player.rotation.y;this.input.reset();this.ui.nearest(null);hide('quest');hide('mapHud');hide('prompt');this.near=null}
 quickFight(champion=null){
-  if(this.mode!=='start'||this.trial||champion&&!unlocked(this.profile,champion))return;
+  if(this.mode!=='start'||this.trial||champion&&(findJawara(champion.id)!==champion||(!champion.final&&!unlocked(this.profile,champion))))return;
   unlockArena(this);this.ui.close();
   this.trial={profile:this.profile};
   this.profile=this.profile?{...this.profile}:initialProfile('Kamu');
@@ -190,7 +190,7 @@ leaveTrial(cancel,label){
   ],'DUEL CEPAT')
 }
 startFight(local,champion=null){
-  if(this.mode!=='world'||(champion&&(local||!unlocked(this.profile,champion)||findJawara(champion.id)!==champion)))return;
+  if(this.mode!=='world'||(champion&&(local||(!unlocked(this.profile,champion)&&!(this.trial&&champion.final))||findJawara(champion.id)!==champion)))return;
   this.ui.close?.();
   unlockArena(this);this.prepareMatch();this.mode='fight';
   const rival=champion?.look||{shirt:'brick',face:1,cut:2,skin:2,hair:0,body:1.09};
@@ -346,7 +346,7 @@ if(!this.ui.open){if(this.mode==='world')this.worldMove(dt);else if(this.mode===
 if(this.mode==='fight'){
   duelCamera(this.match,this.camera,dt,this.reducedMotion)
 }else this.worldCamera(dt)
-for(const r of this.remotes.values()){r.model.visible=this.mode==='world';const v=r.pose;r.model.position.lerp(new T.Vector3(v.x,ground(v.x,v.z),v.z),Math.min(1,dt*8));r.model.rotation.y=angle(r.model.rotation.y,v.yaw,Math.min(1,dt*8));animateCharacter(r.model,dt,{move:clamp(Number(v.move)||0,0,1.3)});
+for(const r of this.remotes.values()){r.model.visible=this.mode==='world';const v=r.pose;r.model.position.lerp(new T.Vector3(v.x,ground(v.x,v.z),v.z),Math.min(1,dt*8));r.model.rotation.y=angle(r.model.rotation.y,v.yaw,Math.min(1,dt*8));animateCharacter(r.model,dt,{move:clamp(Number(v.move)||0,0,1.3),terrain:true});
   if(this.net?.wire)gesturePose(r.model,v,this.net.wire.now())
 }
 if(this.mode==='world')this.ui.peers?.(closestPeer(this));else hide('peerDock');

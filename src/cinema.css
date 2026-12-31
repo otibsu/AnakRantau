@@ -597,3 +597,37 @@ kbd{font:700 .95em DM,sans-serif;padding:2px 6px;background:#d6ecf81f;border:1px
  #game[data-input=pad] #desktopHelp span:last-child{display:none}
  #game[data-input=pad] #desktopHelp{font-size:10.5px;gap:4px 8px}
 }
+
+/* Duel puncak dan pratinjau model */
+#roster[data-city="2"]{--zone:#f7cf81;--dark:#0d392f;--hot:#538871;grid-template-rows:clamp(45px,10cqh,88px) minmax(0,1fr) clamp(42px,10cqh,88px)}
+#roster .jTop #jFinal{color:#efd193}
+#roster #jFinal::before{content:"";width:.52em;height:.52em;background:currentColor;transform:rotate(45deg);margin-right:.12em}
+#roster[data-city="2"] .jSlots,.jRoute{display:none}
+#roster[data-city="2"] .jRoute{display:flex;align-items:center;padding:0 var(--gap);gap:2em;border-top:1px solid #a4cdc22b;font-weight:700;color:#e1ebe4}
+#jTrack{height:7px;flex:1;background:linear-gradient(90deg,var(--zone) var(--won),#2c433d var(--won));border-radius:3px;overflow:hidden}
+#jTrack:after{display:block;height:100%;content:"";background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 4px),#09171a calc(12.5% - 4px) 12.5%)}
+#jProgress{color:var(--zone);font-variant-numeric:tabular-nums}
+#roster #jInspect{position:absolute;top:5%;right:7%;min-height:39px;z-index:4;padding:.46em 1em;border:1px solid #fff5db54;background:#081919c9;border-radius:30px;font-size:.88em}
+#roster #jInspect[aria-pressed=true]{background:var(--zone);color:#102024}
+#jStage.turning{touch-action:none;cursor:grab}
+#jStage.turning:active{cursor:grabbing}
+#jStage.turning .jPlace{display:none}
+#jStage.turning:after{background:linear-gradient(90deg,transparent 81%,#102024)}
+@container (max-width:820px){
+ .jTop nav{gap:.32em}
+ #roster #jInspect{min-height:35px;top:4%;font-size:11px;padding:.45em .8em}
+ #roster .jRank span{display:none}
+ #roster[data-city="2"] .jRoute{gap:1em;font-size:.94em}
+}
+@container (max-height:415px){
+ #roster[data-city="2"] .jHero{align-items:baseline;gap:.25rem .73rem}
+ #roster[data-city="2"] .jDetails{padding-block:4px;gap:5px}
+ #roster[data-city="2"] #jHint{font-size:11px}
+ #roster[data-city="2"] .jAdvice>div{gap:0 .8rem}
+}
+@container (max-width:530px){
+ .jTop small,#roster #jFinal:before{display:none}
+ #roster .jTop nav button{font-size:12px}
+ #roster .jRank{visibility:hidden}
+ #roster .jRoute{font-size:11px}
+}

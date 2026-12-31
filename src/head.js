@@ -4,7 +4,8 @@ import {Surface,TAU,sample,clamp,smooth,bell,noise,surface,weave} from './surfac
 const scans=[
   {img:'wajah',w:1254,h:1254,cx:627,top:14,chin:1159,half:383,eyes:165,brow:455,eye:540,tip:737,lip:924,ear:1077},
   {img:'wajah-dua',w:1774,h:887,cx:448,top:3,chin:829,half:282,eyes:124,brow:316,eye:371,tip:510,lip:643,ear:784},
-  {img:'wajah-dua',w:1774,h:887,cx:1333,top:6,chin:828,half:287,eyes:120,brow:314,eye:383,tip:514,lip:648,ear:1668}
+  {img:'wajah-dua',w:1774,h:887,cx:1333,top:6,chin:828,half:287,eyes:120,brow:314,eye:383,tip:514,lip:648,ear:1668},
+  {img:'bosbambu',w:1536,h:865,cx:250.5,top:24,chin:134,half:35.4,eyes:14.8,brow:70,eye:82,tip:98,lip:111,ear:291}
 ];
 // Fictive scan landmarks expressed in local head coordinates [height fraction, half width, front, back].
 const profile=[
@@ -19,6 +20,7 @@ export function neckSurface(look){
   return surface(faces[look.skin||0],scans[look.face||0].img,.87)
 }
 export function neckUV(look,a,v){
+  if(look.face===3)return [(250+17*Math.sin(a))/1536,1-(146-v*8)/865];
   const sc=scans[look.face||0],q=sc.top+(.13+v*.206)*(sc.chin-sc.top);
   return [(sc.cx+Math.sin(a)*sc.half*.49)/sc.w,1-q/sc.h]
 }
@@ -77,6 +79,13 @@ function coord(t,a,shape,scan,look){
     const backUV=scan.top+(scan.chin-scan.top)*(.197+.125*t);
     v=py*(1-k)+backUV*k;
     u=(1-m)*u+m*(scan.cx+Math.sin(a)*scan.half*.49);
+  }
+  if(scan.img==='bosbambu'){
+    // Peta depan mengikuti wajah. Ambil warna dahi pada sisi di bawah rambut.
+    const turn=smooth((.27-c)/.34);
+    const cheek=clamp(1-1.32*Math.max(0,t-.645)-2.28*Math.max(0,t-.89));
+    u=scan.cx+s*scan.half*cheek*(1-.54*turn);
+    v=py*(1-turn)+(58+2*t)*turn
   }
   const ao=1-.31*bell(t-1,.065)-.08*bell(t-.8,.15)*(1-clamp(c));
   return [x,-y,z,u/scan.w,1-v/scan.h,ao];

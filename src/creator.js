@@ -27,7 +27,7 @@ export class Creator{
     this.stage=el('studioStage');
     this.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.bind();this.home();
-    for(const name of ['wajah','wajah-dua','bahan','flanel','kawung'])texture(name);
+    for(const name of ['wajah','wajah-dua','bahan','flanel','kawung','bosbambu'])texture(name);
     readyMaps().then(done=>{
       this.loaded=true;this.dirty=true;
       if(!done.every(Boolean))game.ui.toast('Ada tekstur yang gagal dimuat. Periksa berkas aset game.')
@@ -49,7 +49,7 @@ export class Creator{
     el('guide').onclick=()=>g.ui.modal('Cara bermain',[
       para('Buat karakter, lalu buka peta Lokasi dan pilih Kawasan Industri untuk memulai kerja pertamamu.'),
       para('Duel cepat langsung membuka latihan dengan lawan komputer. Latihan tidak mengubah uang, EXP atau rekor kemenangan.'),
-      para('Jawara di halaman awal untuk latihan bebas. Dari kota, buka Menu → Jawara daerah untuk berburu gelar. Cari tanda wajik di peta atau tekan Temui. Kalahkan tiga preman setempat untuk membuka bosnya.'),
+      para('Jawara di halaman awal untuk latihan bebas. Dari kota, buka Menu → Jawara daerah untuk berburu gelar. Cari tanda wajik di peta atau tekan Temui. Kalahkan tiga preman setempat untuk membuka bosnya. Setelah delapan kemenangan berbeda, tantang BosBambu. Untuk langsung berlatih, pilih tab BosBambu dari halaman awal.'),
       para('Buka Kompetisi lalu Futsal untuk bermain 3 lawan 3. Enam pemain dapat memakai kode ruang yang sama. Untuk langsung berlatih, pilih Futsal 3v3 di halaman awal.'),
       para('Di HP, gerakkan joystick dengan ibu jari kiri. Geser layar untuk memutar kamera. Tombol Peta berubah menjadi Aksi di tujuan atau Sapa saat bertemu warga. Di arena, ketuk Tinju atau Tendang, lalu tahan Tangkis untuk bertahan.'),
       para('PC · Panah atau WASD untuk bergerak, Shift berlari, E menyapa, J tinju, L menendang, K menangkis, Spasi mengelak dan Esc membuka menu. Saat duel berdua, WASD untuk P1 dan panah untuk P2.'),

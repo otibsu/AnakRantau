@@ -1,3 +1,4 @@
+import {playBall} from './locomotion.js';
 import * as T from '../vendor/three.module.min.js';
 import {makeCharacter,animateCharacter,releaseRig} from './character.js';
 import {HALF,SIDE,GOAL,BAR,R,side,clamp} from './futsal.js';
@@ -176,16 +177,7 @@ export function buildCourt(profiles,me=0,low=false){
       a.rotation.y+=Math.atan2(Math.sin(turn-a.rotation.y),Math.cos(turn-a.rotation.y))*(s.phase==='goal'?1-Math.exp(-dt*5):smooth);
       shade.position.set(a.position.x+.05,.014,a.position.z+.06);
       animateCharacter(a,dt,{move:s.phase==='play'?Math.min(1.3,Math.hypot(p.vx,p.vz)/4.05):0});
-      const kick=s.phase==='play'?Math.sin(Math.min(1,p.kick/.34)*PI):0,steal=s.phase==='play'?Math.sin(Math.min(1,p.slide/.28)*PI):0;
-      if(kick>0||steal>0){
-        u.legs[1].rotation.x=-.92*kick-.64*steal;u.shins[1].rotation.x=.21*kick+.19*steal;
-        u.arms[0].rotation.z=-.17-kick*.68;u.arms[1].rotation.z=.2+kick*.47;
-        u.spine.rotation.x+=.16*steal;u.body.position.y-=.08*steal
-      }
-      if(i>=4&&s.ball.owner!==i&&Math.abs(p.x)>7.3){
-        u.arms[0].rotation.z=-.64-steal*.7;u.arms[1].rotation.z=.64+steal*.7;u.spine.rotation.x=.20;
-        u.body.position.y-=.042;u.legs[0].rotation.z=-.24;u.legs[1].rotation.z=.24
-      }
+      if(s.phase==='play')playBall(u,p.kick,p.slide,i>=4&&s.ball.owner!==i&&Math.abs(p.x)>7.3);
       if(s.phase==='goal'&&side(i)===s.team){
         const reach=Math.min(1,(2.15-s.delay)*3,s.delay*3);
         u.arms[0].rotation.z=-2.58*reach;u.arms[1].rotation.z=2.58*reach;

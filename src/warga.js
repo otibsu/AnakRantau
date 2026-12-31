@@ -166,6 +166,8 @@ export function makeNeighbor(i){
   u.prop=equipment(actor,outfit.role,outfit);
   u.expression=prepareExpression(u.head,outfit.shape);
   u.breath=i*2.7;u.walk=(i*5.4)%6.28;
+  u.firstStep=i%2?.18:.68;
+  u.cadence=.957+.013*(i%7)+(outfit.role==='parcel'?-.052:outfit.role==='jog'?.026:0);
   return actor
 }
 const down=V(0,-1,0);
@@ -189,19 +191,25 @@ function gesture(u,k,time){
 }
 export function poseNeighbor(n,dt){
   const actor=n.model,u=actor.userData,prop=u.prop,role=n.role;
-  // Awali gerak dari pose jalan terakhir agar rotasi siku tidak terakumulasi.
-  const bones=[...u.arms,...u.fore];
-  if(u.prev)bones.forEach((b,i)=>b.quaternion.copy(u.prev[i]));
-  animateCharacter(actor,dt,{move:n.pace});
-  u.prev??=bones.map(b=>b.quaternion.clone());bones.forEach((b,i)=>u.prev[i].copy(b.quaternion));
+  animateCharacter(actor,dt,{move:n.pace,terrain:true});
   const t=n.time,tick=t-n.started,rest=n.wait>0&&!n.speaking&&!n.attending;
   const nod=Math.sin(t*4.3),roll=Math.cos(t*2.9);
   n.idle=blend(n.idle,+rest,dt);n.hello=blend(n.hello,+n.speaking,dt);
   const w=n.idle,h=n.hello;
   const say=n.speaking||n.social&&(Math.floor(tick/1.52)+n.index)%2===0;
-  u.head.rotation.y+=clamp(n.attention,-.56,.56);
-  u.head.rotation.x+=h*(.04+.084*nod);
+  // Mata dan leher mendahului dada. Saat membawa barang, tangan dan bahu
+  // tetap mengikuti beban sewaktu kepala menoleh atau menyapa.
+  const busy=['coffee','phone','sweep','parcel','watch'].includes(role);
+  u.gaze=blend(u.gaze||0,clamp(n.attention,-.69,.69),dt*1.45);
+  u.turnChest=blend(u.turnChest||0,u.gaze*(busy?.14:.32),dt*.61);
+  u.spine.rotation.y+=u.turnChest;
+  u.head.rotation.y+=u.gaze-u.turnChest;
+  u.head.rotation.x+=h*(.04+.066*nod+.018*Math.sin(8.2*t));
+  u.head.rotation.z+=.044*h*roll;
   u.spine.rotation.x+=.044*h;
+  if(role==='bag'){u.spine.rotation.z+=.045;u.arms[1].rotation.z+=.073}
+  if(role==='jog')for(const a of u.fore)a.rotation.x-=.43*(1-w)*n.pace;
+  if(role==='sweep')u.spine.rotation.x+=.095*w;
   u.spine.rotation.y*=role==='parcel'?.22:1;
   if(n.distance<5.2&&t>=(u.nextFace||0)){
     const blink=Math.pow(Math.max(0,Math.cos(t*1.89)),94);
@@ -211,7 +219,7 @@ export function poseNeighbor(n,dt){
   if(role==='parcel'){
     const lift=.017*nod+.043*w;
     prop.position.set(0,.195+lift,.259);
-    u.spine.rotation.x-=.09;
+    u.spine.rotation.x-=.09;u.head.rotation.x+=.071;
     for(let i=0;i<2;i++)hold(u,i,V((i?1:-1)*.173,.105+lift,.264));
     u.head.rotation.x+=w*.36
   }else if(role==='coffee'){

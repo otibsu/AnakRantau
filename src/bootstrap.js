@@ -32,7 +32,7 @@
     sw?.register('./sw.js',{updateViaCache:'none'}).catch(()=>{})
   }catch{}
   try{
-    await import('./main.js?v=0.4.6');
+    await import('./main.js?v=0.4.7');
     if(!window.__AR_GAME__)throw Error('Game belum siap');
     panel.classList.add('hidden')
   }catch(e){

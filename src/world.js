@@ -1,3 +1,5 @@
+import {courtyard} from './bosbambu.js';
+import {BOSBAMBU} from './jawara.js';
 import {addChampions,updateChampions} from './pesilat.js';
 import {roadside,postBounds,pinOffsets} from './poles.js';
 import {createResidents,crowd,vendorLook,serve} from './warga.js';
@@ -155,6 +157,7 @@ const fans=[
 });
 const checkpoint=new T.Mesh(new T.TorusGeometry(1.7,.11,8,40),new T.MeshBasicMaterial({color:'#d6ff76',transparent:true,opacity:.9}));checkpoint.visible=false;scene.add(checkpoint);
 const challengers=addChampions(coll);
+courtyard(scene,BOSBAMBU,ground(BOSBAMBU.x,BOSBAMBU.z),coll,postsInView);
 return {scene,coll,posts,postsInView,markers,npcs,challengers,checkpoint,fans,sky:scene.userData.district.sky,labels:scene.children.filter(o=>o.userData.label),update(dt,player=null,profile=null){
   updateChampions(scene,challengers,player,dt,profile);
   for(const [i,c] of fans.entries())if(c.visible){

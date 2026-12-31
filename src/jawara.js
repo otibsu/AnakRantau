@@ -52,23 +52,36 @@ export const JAWARA=[
     cloth:'#972719',trim:'#ffb44f',band:true,sash:true,style:'Karate',second:'Boxing',sets:['DJ','M','RR','JD'],last:['JJJ','RJ','JDJ','JJ'],speed:.87,wait:.44,react:.078,defend:7,drift:.18,plan:'iron'
   }
 ];
-export const findJawara=id=>JAWARA.find(c=>c.id===id);
+// Gelar lintas wilayah disimpan terpisah dari dua kelompok empat petarung.
+export const BOSBAMBU={
+  id:'bosbambu',name:'BosBambu',alias:'Pendekar Pangkalan',city:2,spot:'Pelataran Bambu',x:7.5,z:38.5,
+  boss:true,final:true,stars:5,plan:'bamboo',
+  line:'Bambu itu lentur. Coba tebak ke mana baliknya.',
+  skill:'Sabet tiga ruas',hint:'Hindari sabit terakhir. Balas saat ia menarik kaki. Waspadai tinju cepat di fase akhir.',
+  look:{face:3,skin:1,hair:1,beard:1,body:1.065,jaw:4,nose:1,shirt:'olive',denim:1,shoes:0},
+  cloth:'#203d31',trim:'#a4c49e',style:'Silat',second:'Karate',third:'Boxing',
+  sets:['RJS','JD','SJ','DJR'],last:['MJD','JMS','DJS','RJ'],finish:['JJJ','JDJ','JJS','RJJ'],
+  speed:.916,wait:.397,react:.068,defend:8,drift:.385
+};
+export const ALL_RIVALS=[...JAWARA,BOSBAMBU];
+export const findJawara=id=>ALL_RIVALS.find(c=>c.id===id);
 export const opponents=city=>JAWARA.filter(c=>c.city===city);
 export const beaten=(p,c)=>p?.jawara?.includes(c.id)===true;
 export const wonCity=(p,city)=>opponents(city).filter(c=>!c.boss&&beaten(p,c)).length;
-export const unlocked=(p,c)=>!!c&&(!c.boss||wonCity(p,c.city)===3);
+export const unlocked=(p,c)=>!!c&&(c.final?JAWARA.every(o=>beaten(p,o)):!c.boss||wonCity(p,c.city)===3);
 export function cleanWins(ids){
   const p={jawara:Array.isArray(ids)?ids:[]};
-  return JAWARA.filter(c=>beaten(p,c)&&unlocked(p,c)).map(c=>c.id)
+  return ALL_RIVALS.filter(c=>beaten(p,c)&&unlocked(p,c)).map(c=>c.id)
 }
 export function titleOf(p){
+  if(beaten(p,BOSBAMBU)&&unlocked(p,BOSBAMBU))return 'Legenda Rantau';
   const bosses=JAWARA.filter(c=>c.boss&&beaten(p,c));
   return bosses.length===2?'Jawara Dua Kota':bosses.length===1?'Jawara '+CITIES[bosses[0].city]:'Penantang'
 }
 export function prize(p,c){
   const first=!beaten(p,c),tier=c.stars-1;
-  return {first,cash:(first?[1900,2500,3300,5000]:[550,750,950,1400])[tier],
-    xp:(first?[55,75,95,140]:[16,22,28,40])[tier]}
+  return {first,cash:(first?[1900,2500,3300,5000,10000]:[550,750,950,1400,2000])[tier],
+    xp:(first?[55,75,95,140,250]:[16,22,28,40,55])[tier]}
 }
 export function awardWin(p,c){
   if(!unlocked(p,c))return null;
@@ -77,6 +90,7 @@ export function awardWin(p,c){
   return bonus
 }
 export function suggested(p,city){
+  if(city===2)return BOSBAMBU;
   const local=opponents(city);
   return local.find(c=>!beaten(p,c)&&unlocked(p,c))||local[3]
 }
@@ -91,12 +105,13 @@ export function initOpponent(m,c){
 // Lawan hanya merespons gerakan yang sudah tampak, sesudah jeda reaksi.
 export function challengePlan(m,d,dt){
   const c=m.champion,b=m.brain,t=m.clock,bot=m.fighters[1],foe=m.fighters[0].strike;
-  if(c.boss&&b.phase===1&&m.hp[1]<=50&&!bot.strike&&bot.flinch<=0){
-    b.phase=2;b.chain=b.index=b.wind=0;b.reply=false;
-    m.style[1]=bot.style=c.second;m.aiWait=.48;b.withdraw=t+.22
+  const change=(b.phase===1&&m.hp[1]<=(c.final?68:50))||(c.final&&b.phase===2&&m.hp[1]<=32);
+  if(c.boss&&change&&m.hp[1]>0&&!bot.strike&&bot.flinch<=0){
+    b.phase++;b.chain=b.index=b.wind=0;b.reply=false;b.guardUntil=0;
+    m.style[1]=bot.style=b.phase===3?c.third:c.second;m.aiWait=.48;b.withdraw=t+.22
   }
-  const late=b.phase===2,sets=late?c.last:c.sets;
-  const careful=c.plan==='counter',rush=c.plan==='rush'||c.plan==='press'||(late&&c.plan==='iron');
+  const late=b.phase>=2,sets=b.phase===3?c.finish:late?c.last:c.sets;
+  const careful=c.plan==='counter'||(c.final&&b.phase===2),rush=c.plan==='rush'||c.plan==='press'||(late&&c.plan==='iron')||b.phase===3;
   const chain=sets[b.chain%sets.length],letter=chain[b.index],kick=letter!=='J';
   const reach=kick?(letter==='R'?1.235:1.29):1.047;
   const struck=bot.hit>.9&&!bot.blocked;
@@ -126,7 +141,7 @@ export function challengePlan(m,d,dt){
   let forward=retreat?.64:d<target-.16?.29:d>target? -speed:0;
   if(careful&&m.aiWait>.25&&d<1.6)forward=.15;
   if(guard)forward=careful?-.14:0;
-  const weave=c.plan==='weave'?Math.cos(t*2.65):.61+.36*Math.cos(t*3.6);
+  const weave=c.plan==='weave'||(c.final&&b.phase===1)?Math.cos(t*2.65):.61+.36*Math.cos(t*3.6);
   const z=guard||combo||attack||bot.strike?0:b.side*c.drift*weave;
   bot.intent=!guard&&b.wind>0?Math.min(1,b.wind/prep):0;
   if(!attack)return {x:forward,z,guard,kind:null};

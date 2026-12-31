@@ -4,7 +4,7 @@
   const id=name=>document.getElementById(name);
   const web=location.protocol==='https:'||location.protocol==='http:';
   window.__arReport=function(cause){
-    console.error('ANAK RANTAU v0.4.6',cause);
+    console.error('ANAK RANTAU v0.4.7',cause);
     id('start').setAttribute('aria-busy','false');
     id('fatal').classList.remove('hidden');
     id('loadReason').textContent='Game gagal dibuka. '+String(cause?.message||cause||'Periksa berkas game.').slice(0,148);

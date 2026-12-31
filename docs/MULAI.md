@@ -1,4 +1,4 @@
-# ANAK RANTAU v0.4.6
+# ANAK RANTAU v0.4.7
 
 ## Membuka permainan
 
@@ -6,12 +6,24 @@ Buka `index.html` di Chrome, Edge, atau Firefox untuk mencoba perjalanan, bela d
 
 ## Memperbarui situs GitHub Pages
 
-Gunakan patch ini untuk memperbarui v0.4.5 ke v0.4.6. Paket memuat berkas yang berubah atau baru.
+Gunakan patch ini untuk memperbarui v0.4.6 ke v0.4.7. Paket memuat berkas yang berubah atau baru.
 
 1. Buat cadangan folder game. Ekstrak ZIP di folder yang memuat `index.html` lama. Gabungkan subfolder dan timpa berkas yang namanya sama. Biarkan `src/firebase-config.js` tetap di tempatnya.
 2. Unggah semua isi patch dalam satu commit ke folder yang diterbitkan GitHub Pages. Pastikan `index.html` dan `sw.js` sejajar di folder itu. Jangan menaruhnya di dalam subfolder tambahan.
-3. Setelah GitHub Pages selesai menerbitkan perubahan, tutup tab game dan aplikasi lama. Buka [ANAK RANTAU v0.4.6](https://otibsu.github.io/AnakRantau/?v=0.4.6) satu kali saat terhubung ke internet.
-4. Cek tulisan **v0.4.6** pada halaman awal. Jika masih muncul versi lama, tekan Ctrl+Shift+R di PC atau buka kembali alamat tadi di Chrome Android. Cek juga cabang dan folder publik di pengaturan Pages. Pertahankan data situs dan pilih **Lanjutkan** untuk memuat karakter lama.
+3. Setelah GitHub Pages selesai menerbitkan perubahan, tutup tab game dan aplikasi lama. Buka [ANAK RANTAU v0.4.7](https://otibsu.github.io/AnakRantau/?v=0.4.7) satu kali saat terhubung ke internet.
+4. Cek tulisan **v0.4.7** pada halaman awal. Jika masih muncul versi lama, tekan Ctrl+Shift+R di PC atau buka kembali alamat tadi di Chrome Android. Cek juga cabang dan folder publik di pengaturan Pages. Pertahankan data situs dan pilih **Lanjutkan** untuk memuat karakter lama.
+
+## Langsung coba BosBambu
+
+1. Di halaman awal, pilih **Jawara daerah → BosBambu**. Tekan **360°** untuk melihat seluruh badan. Geser pada model untuk mengatur sudut, atau tekan panah kiri dan kanan. Tekan **360°** sekali lagi untuk kembali.
+2. Pilih **Lihat jurus** untuk menyaksikan rangkaian pembuka Sabet Tiga Ruas. Pilih **Latihan** untuk masuk ke gelanggang, termasuk jika belum membuat karakter. Latihan tidak mengubah kemenangan, uang, inventaris atau EXP.
+3. Di mode cerita, kalahkan delapan lawan berbeda dari Karawang dan Bekasi. Masuk ke **Menu → Jawara daerah → BosBambu** lalu pilih **Temui** untuk pergi ke Pelataran Bambu atau **Tantang** untuk langsung memulai duel.
+4. BosBambu memulai duel dengan silat. Saat HP tersisa 68 atau kurang, ia beralih ke karate. Pada 32 HP atau kurang ia memakai boxing. Ia menyelesaikan serangan sebelumnya sebelum berganti aliran. Hindari serangan berulang yang mudah dibaca. Balas saat ia menarik kaki.
+5. Kemenangan pertama memberi gelar **Legenda Rantau**, Rp10.000 uang permainan dan 250 EXP. Kemenangan berikutnya memberi Rp2.000 dan 55 EXP. Jika sudah mengalahkan delapan lawan pada versi sebelumnya, lanjutkan profil lama di alamat situs dan peramban yang sama.
+
+## Gerak karakter
+
+Panjang langkah mengikuti perpindahan karakter. Kaki tumpu bertahan di tempat, lutut menekuk saat kaki mengayun, dan bahu bergerak berlawanan dengan pinggul. Di kota, tiap telapak mengikuti ketinggian jalan dan trotoar. Warga menoleh dan menyesuaikan sikap tubuh saat membawa barang, minum atau menyapa. Dalam futsal, perhatikan kaki tumpu, ayunan lengan dan gerak lanjutan setelah tendangan.
 
 ## Gamepad dan keyboard di PC
 
@@ -36,7 +48,7 @@ Jika posisi tombol berbeda, buka **Panduan bermain → Kontrol gamepad → Sesua
 | Futsal | ✕ oper, □ tembak, ○ rebut, △ atau R2 lari | K oper, J tembak, L rebut, Shift lari |
 | Balap sepeda | Analog kiri dan tahan ✕ | Panah atau WASD dan Shift |
 | Kedai dan pasar | Kiri atau kanan memilih, ✕ membeli, ○ kembali, L1 dan R1 ganti kios | A dan D atau panah, J membeli |
-| Jawara | Kiri atau kanan memilih, atas atau bawah ganti kota, □ lihat jurus, △ temui, ✕ tanding | Panah, L melihat, E menemui, J tanding |
+| Jawara | Kiri atau kanan memilih, L1 atau R1 pindah tab, R3 putar model, □ lihat jurus, △ temui, ✕ tanding | Panah untuk memilih, R putar model, L lihat jurus, E temui, J tanding |
 
 Di studio karakter, ketik nama dengan keyboard. Gunakan □ untuk mengacak penampilan, analog kanan untuk memutar badan dan △ untuk masuk ke kota.
 
@@ -64,14 +76,15 @@ Untuk bermain dengan progres, pilih **Buat karakter** atau **Mode cerita** di la
 | Bekasi | Emon “Guntur Pasar” | Los Tambun | Gedor tiga kali |
 | Bekasi | Bayu “Belut Kali” | Gang Jatiasih | Langkah silang |
 | Bekasi | Bang Gading “Palang Besi” | Simpang Bekasi Timur | Pintu besi |
+| Duel puncak | BosBambu “Pendekar Pangkalan” | Pelataran Bambu | Sabet Tiga Ruas |
 
 Semua karakter dan kisahnya fiktif. Nama tempat dipakai sebagai latar dunia permainan.
 
 Kalahkan tiga preman berbeda di satu wilayah untuk membuka bos wilayah itu. Urutan kota bebas. Ketika HP bos tinggal separuh atau kurang, Bah Ranu beralih dari silat ke karate dan Bang Gading beralih dari karate ke tinju. Perhatikan perubahan aliran di sebelah nama bos. Jawara berpengalaman dapat membalas jika kamu mengulang serangan yang sama. Coba variasikan jurus dan mundur ketika lawan menangkis.
 
-Kemenangan pertama memberi Rp1.900–Rp5.000 dan 55–140 EXP sesuai tingkat kesulitan. Menang lagi melawan orang yang sama memberi hadiah lebih kecil. Mengalahkan kedua bos memberi gelar **Jawara Dua Kota**. Periksa gelar dan jumlah lawan yang sudah dikalahkan di profil. Yang tersimpan adalah progres tiap karakter. Pertarungan ini melawan komputer, termasuk saat menjelajah bersama pemain lain.
+Untuk delapan petarung wilayah, kemenangan pertama memberi Rp1.900–Rp5.000 dan 55–140 EXP sesuai tingkat kesulitan. Menang lagi melawan orang yang sama memberi hadiah lebih kecil. Mengalahkan kedua bos memberi gelar **Jawara Dua Kota**. Periksa gelar dan jumlah lawan yang sudah dikalahkan di profil. Yang tersimpan adalah progres tiap karakter. Pertarungan ini melawan komputer, termasuk saat menjelajah bersama pemain lain.
 
-Di layar pilihan lawan, gunakan panah kiri dan kanan untuk berganti lawan, panah atas dan bawah untuk berganti kota, **L** untuk melihat jurus, **J** untuk bertanding, **E** untuk tombol kedua dan **Esc** untuk kembali. Saat duel dimulai, gunakan kontrol pertarungan di bawah.
+Di layar pilihan lawan, gunakan panah kiri dan kanan untuk berganti lawan, panah atas dan bawah untuk berganti tab, **L** untuk melihat jurus, **J** untuk bertanding, **E** untuk tombol kedua dan **Esc** untuk kembali. Saat duel dimulai, gunakan kontrol pertarungan di bawah.
 
 ## Kontrol duel
 
@@ -130,7 +143,7 @@ Lampu berada di trotoar dan menghadap ke jalan. Setiap kabel memanjang dari isol
 
 ## Pemulihan saat halaman gagal dimuat
 
-Versi ini juga memuat perbaikan ekspresi panco. Bila konsol masih merujuk ke `bootstrap.js?v=0.4.1` atau `panco.js:4`, periksa halaman yang diterbitkan. Berkas `index.html` baru berukuran sekitar 6,7 MB, memiliki penanda `ar-build` 0.4.6 dan berakhir dengan penanda `ar-finish-0.4.6`. Pembaruan PWA tersimpan setelah berkas lengkap tersedia. Jika salah satu server sempat mengirim versi lama, PWA yang sudah memuat v0.4.6 tetap memakai salinan terbaru di perangkat.
+Versi ini juga memuat perbaikan ekspresi panco. Bila konsol masih merujuk ke `bootstrap.js?v=0.4.1` atau `panco.js:4`, periksa halaman yang diterbitkan. Berkas `index.html` baru berukuran sekitar 6,8 MB, memiliki penanda `ar-build` 0.4.7 dan berakhir dengan penanda `ar-finish-0.4.7`. Pembaruan PWA tersimpan setelah berkas lengkap tersedia. Jika salah satu server sempat mengirim versi lama, PWA yang sudah memuat v0.4.7 tetap memakai salinan terbaru di perangkat.
 
 ## Mode daring dan pemeliharaan
 
@@ -178,4 +191,4 @@ Untuk saling senggol, kedua pemain memilih Mode Usil hingga tertulis Aktif di me
 
 ## Batas pengujian
 
-Pengujian otomatis mencakup waktu benturan, gerak sendi, kendali dua pemain, pemutaran efek dengan simulasi Web Audio, letak tiang, simulasi bola, aturan gol, kontrol, data avatar, senggolan dan enam klien program yang terhubung ke server LAN. Belum dilakukan uji langsung pada enam perangkat fisik dan proyek Firebase aktif. Peramban, jenis perangkat dan kualitas koneksi dapat memengaruhi respons kontrol. Futsal daring memakai perangkat pemandu sehingga ditujukan untuk laga persahabatan. Duel dan panco dapat dimainkan melawan komputer atau berdua pada satu perangkat. Balap sepeda memakai lawan komputer.
+Pengujian otomatis mencakup pemuatan skrip HTML dengan simulasi tombol dan elemen halaman, penyimpanan gelar, gerak lima puluh warga, posisi telapak di tepi trotoar, waktu benturan, gerak sendi, kendali dua pemain, pemutaran efek dengan simulasi Web Audio, letak tiang, simulasi bola, aturan gol, kontrol, data avatar, senggolan dan simulasi pertandingan enam pemain. Versi ini belum diuji langsung di peramban perangkat fisik, gamepad fisik atau proyek Firebase aktif. Peramban, jenis perangkat dan kualitas koneksi dapat memengaruhi respons kontrol. Futsal daring memakai perangkat pemandu sehingga ditujukan untuk laga persahabatan. Duel dan panco dapat dimainkan melawan komputer atau berdua pada satu perangkat. Balap sepeda memakai lawan komputer.

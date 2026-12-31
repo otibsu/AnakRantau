@@ -8,7 +8,7 @@ const ramp=(x,a,b)=>{const t=sat((x-a)/(b-a));return t*t*(3-2*t)};
 const inv=q=>q.clone().invert();
 
 // IK dua ruas mempertahankan panjang tulang. Arah siku dan lutut ditentukan terpisah.
-function chain(rig,upper,lower,tip,pole,lengthA,lengthB){
+export function chain(rig,upper,lower,tip,pole,lengthA,lengthB){
   const parent=upper.parent;
   const local=v=>v.sub(rig.body.position).divide(rig.body.scale).sub(parent.position)
     .applyQuaternion(inv(parent.quaternion)).sub(upper.position);
@@ -21,14 +21,14 @@ function chain(rig,upper,lower,tip,pole,lengthA,lengthB){
   upper.quaternion.setFromUnitVectors(down,elbow.normalize());
   lower.quaternion.setFromUnitVectors(down,fore).premultiply(inv(upper.quaternion))
 }
-function ankle(rig,i,yaw,pitch){
+export function ankle(rig,i,yaw,pitch){
   const leg=rig.legs[i],shin=rig.shins[i],foot=rig.feet[i];
   const q=rig.hips.quaternion.clone().multiply(leg.quaternion).multiply(shin.quaternion);
   foot.quaternion.setFromEuler(new T.Euler(pitch,yaw,0,'YXZ')).premultiply(q.invert())
 }
 export function resetFighter(model){
   const u=model?.userData;if(!u?.spine)return;
-  u.body.position.set(0,0,0);u.duelFace?.(0,0,0,0,0);
+  u.gait=null;u.body.position.set(0,0,0);u.duelFace?.(0,0,0,0,0);
   for(const joint of [u.hips,u.spine,u.head,...u.arms,...u.fore,...u.legs,...u.shins])joint.rotation.set(0,0,0,'XYZ');
   for(let i=0;i<2;i++){
     const side=i?1:-1;
@@ -78,8 +78,8 @@ export function poseFighter(model,state,gap=1.35){
   for(let i=0;i<2;i++){
     const s=i?1:-1,lead=!i;
     const swing=Math.max(0,-s*Math.sin(step))*pace*(1-coil);
-    const x=s*(silat?.18:.146)+strafe*stride*.1*s;
-    const z=(lead?.215:-.189)+s*.108*stride*forward;
+    const x=s*(silat?.18:.146)+strafe*stride*.112*s;
+    const z=(lead?.215:-.189)+s*.15*stride*forward;
     const planted=V(x,.032+.065*swing,z);
     const knee=V(s*.29,.48,.73);
     let yaw=s*(lead?.065:.47),pitch=.19*swing;
@@ -101,8 +101,14 @@ export function poseFighter(model,state,gap=1.35){
       yaw=s*(.33*retract-(round?.59:sideKick?.13:lowKick?.37:.02)*drive)
     }else if(kick){
       yaw-=side*legUp*(round?1.16:sideKick?1.46:lowKick?.75:.27);
-      planted.x-=side*.029*legUp;
-      planted.z+=(lead?-.074:.148)*legUp
+      // Berputar di telapak depan sebelum kontak. Lutut mengikuti putaran.
+      const turn=yaw-s*(lead?.065:.47);
+      planted.x-=Math.sin(turn)*.069;
+      planted.z+=.069*(1-Math.cos(turn))+(lead?-.042:.079)*legUp;
+      pitch+=.127*legUp;
+      planted.y+=.022*legUp;
+      knee.x+=Math.sin(turn)*.23;
+      knee.z-=.24*(1-Math.cos(turn))
     }else if(lead){
       const check=state.check||0;
       planted.z+=.03*load+.102*check;planted.y+=.265*check;planted.x-=.06*check;
