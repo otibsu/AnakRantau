@@ -199,6 +199,7 @@ export class Gamepads{
     }
     if(this.lost&&previouslyPlaying&&!g.ui.open){
       if(mode==='fight'||mode==='race')g.ui.menu();
+      if(mode==='bambu')g.festival.pause();
       if(mode==='panco'&&g.match.phase==='live'&&!g.match.paused)g.pausePanco();
       if(mode==='futsal'&&!g.football.ask&&!g.football.done&&!g.football.room)g.football.quit()
     }
@@ -221,6 +222,9 @@ export class Gamepads{
       if(mode==='fight'){
         on(2,i?'u':'j');on(3,i?'o':'l');on(1,i?'i':'k');on(0,i?'dodge2':'dodge');
         on(9,'escape')
+      }else if(mode==='bambu'){
+        on(2,'j');on(1,'l');on(0,'j');on(9,'escape');
+        if(s.arrow==='arrowleft'||s.arrow==='arrowright')this.events.add(s.arrow)
       }else if(mode==='panco'){
         on(0,i?'l':'j');on(9,'p');on(1,'escape')
       }else if(mode==='futsal'){

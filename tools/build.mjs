@@ -77,7 +77,7 @@ let html=read('tools/template.html');
 assert(html.includes('name="ar-build" content="'+V+'"'));
 const sw=read('sw.js');
 assert(sw.includes("const BUILD='"+V+"'"),'Versi sw.js tidak sesuai');
-const css=['style','cinema','futsal','title'].map(n=>read('src/'+n+'.css')).join('\n')
+const css=['style','cinema','futsal','title','festival'].map(n=>read('src/'+n+'.css')).join('\n')
  .replace(/url\(\.\.\/(assets\/[^)]+)\)/g,(_,p)=>'url('+asset(p)+')');
 html=html.replace(/<script type="importmap">[\s\S]*?<\/script>/g,'')
  .replace(/<link rel="(?:stylesheet|preload|manifest)"[^>]+>/g,'')

@@ -10,9 +10,15 @@ export function button(label,action,type='primary'){const b=node('button','btn '
 export function menuItem(icon,label,description,action){const b=node('button','menu-item');const tile=node('span','tile',icon),body=node('span');body.append(node('strong','',label),node('small','',description));b.append(tile,body,node('span','next','›'));b.addEventListener('click',action);return b}
 export function para(s){return node('p','',s)}
 export class UI{
-constructor(game){this.g=game;this.open=false;this.timeout=null;el('modalClose').onclick=()=>this.close();el('modal').onclick=e=>{if(e.target===el('modal'))this.close()};el('menuBtn').onclick=()=>this.menu();el('profileBtn').onclick=()=>this.profile();el('mapExpand').onclick=()=>this.locations();el('soundBtn').onclick=()=>{this.g.sound=!this.g.sound;if(!this.g.sound)quietArena(this.g);else unlockArena(this.g);el('soundBtn').textContent=this.g.sound?'♪':'×';el('soundBtn').setAttribute('aria-pressed',String(this.g.sound));if(this.g.mode!=='fight')this.toast(this.g.sound?'Suara aktif':'Suara nonaktif')};el('interactBtn').onclick=()=>this.g.interact()}
+constructor(game){this.g=game;this.open=false;this.timeout=null;el('modalClose').onclick=()=>this.close();
+// Buka menu dari sentuhan tombol Aksi tanpa langsung menutupnya lewat klik susulan.
+const shade=el('modal');
+shade.onpointerdown=e=>{this.outside=e.target===shade};
+shade.onpointercancel=()=>{this.outside=false};
+shade.onclick=e=>{if(this.outside&&e.target===shade)this.close();this.outside=false};
+el('menuBtn').onclick=()=>this.menu();el('profileBtn').onclick=()=>this.profile();el('mapExpand').onclick=()=>this.locations();el('soundBtn').onclick=()=>{this.g.sound=!this.g.sound;if(!this.g.sound)quietArena(this.g);else unlockArena(this.g);el('soundBtn').textContent=this.g.sound?'♪':'×';el('soundBtn').setAttribute('aria-pressed',String(this.g.sound));if(this.g.mode!=='fight')this.toast(this.g.sound?'Suara aktif':'Suara nonaktif')};el('interactBtn').onclick=()=>this.g.interact()}
 toast(s){if(this.g.mode==='panco')return;text('toast',s);el('toast').classList.add('show');clearTimeout(this.timeout);this.timeout=setTimeout(()=>el('toast').classList.remove('show'),2600)}
-modal(title,body,eyebrow='ANAK RANTAU'){hide('peerDock');this.open=true;this.g.talking=null;this.speech();this.g.input.reset();text('modalTitle',title);text('modalEyebrow',eyebrow);el('modalBody').replaceChildren(...body);hide('modal',false)}
+modal(title,body,eyebrow='ANAK RANTAU'){this.outside=false;hide('peerDock');this.open=true;this.g.talking=null;this.speech();this.g.input.reset();text('modalTitle',title);text('modalEyebrow',eyebrow);el('modalBody').replaceChildren(...body);hide('modal',false)}
 close(){this.open=false;hide('modal');this.g.input.reset()}
 update(){const p=this.g.profile;if(!p)return;text('playerName',p.name);text('levelLabel','LV. '+level(p));text('cash',rupiah(p.cash));el('xpBar').style.width=p.xp%100+'%';const q=quest(p);q.forEach((v,i)=>text(['questTitle','questText','questProgress'][i],v))}
 playing(on){
@@ -20,7 +26,7 @@ playing(on){
   if(!on)for(const id of ['prompt','matchHud'])hide(id);
   if(on)this.g.display?.controls()
 }
-menu(){if(!this.g.profile||this.g.mode==='panco'||this.g.mode==='market'||this.g.mode==='roster')return;const g=this.g;if(g.mode==='fight'){
+menu(){if(!this.g.profile||this.g.mode==='bambu'||this.g.mode==='panco'||this.g.mode==='market'||this.g.mode==='roster')return;const g=this.g;if(g.mode==='fight'){
   quietArena(g);
   this.modal('Duel dijeda',[
     menuItem('▶','Lanjutkan','Kembali ke arena',()=>this.close()),
@@ -29,6 +35,7 @@ menu(){if(!this.g.profile||this.g.mode==='panco'||this.g.mode==='market'||this.g
 }if(g.mode!=='world'){this.modal('Pertandingan dijeda',[para(g.trial?'Latihan ini tidak mengubah progres perjalanan.':'Kembali ke kota akan mengakhiri kompetisi tanpa hadiah.'),menuItem('▶','Lanjutkan','Kembali ke pertandingan',()=>this.close()),menuItem('↩',g.trial?'Halaman awal':'Batalkan pertandingan',g.trial?'Akhiri latihan':'Kembali ke posisi awal',()=>{this.close();g.endMatch(false,true)})]);return}this.modal('Menu perjalanan',[
 menuItem('▶','Lanjutkan','Kembali ke kota',()=>this.close()),menuItem('AR','Profil & inventaris','Level, statistik dan kostum',()=>this.profile()),
 menuItem('⌖','Peta lokasi','Arahkan perjalanan ke tujuan',()=>this.locations()),menuItem('⚑','Kompetisi','Futsal, duel, balap sepeda, panco',()=>this.competitions()),
+menuItem('▥','Kampung Bambu','Egrang, gasing dan kentongan',()=>g.festival.list()),
 menuItem('☕','Kedai & pasar','Pesan kopi, makan roti atau beli kaus',()=>{this.close();g.travel('coffee');this.shop('food')}),
 menuItem('◆','Jawara daerah',(g.profile.jawara?.length||0)+'/9 dikalahkan · '+titleOf(g.profile),()=>g.roster.open()),
 menuItem('◎','Multiplayer online',g.netState,()=>this.online()),menuItem('⌨','Kontrol & pengaturan','Kamera, tombol, penyimpanan',()=>this.settings()),
@@ -37,7 +44,7 @@ profile(){const g=this.g,p=g.profile;if(!p||g.mode!=='world')return;const stats=
 const grid=node('div','shop-grid');for(const id of p.inventory){let c=node('div','shop-card'),s=node('div','swatch');s.style.background=COLORS[id];c.append(s,node('strong','',COSTUMES.find(x=>x.id===id)?.name||id),button(p.shirt===id?'Digunakan':'Pakai',()=>{p.shirt=id;g.refreshCharacter();g.save();this.profile()},p.shirt===id?'secondary':'primary'));grid.append(c)}
 this.modal(p.name,[stats,menuItem('◆',titleOf(p),'Temui jawara dari kedua kota',()=>g.roster.open()),para('Aliran: '+p.style+' · EXP '+p.xp+' · Balap selesai '+p.races),button('Ubah penampilan',()=>{this.close();g.showCreator(true)},'secondary'),node('h3','','Inventaris pakaian'),grid]);}
 locations(){const g=this.g;if(g.mode!=='world')return;this.modal('Peta kota',[para('Pilih lokasi untuk perjalanan cepat. Wajik di peta menandai jawara.'),menuItem('◆','Jawara daerah','Pilih lawan lalu tekan Temui',()=>g.roster.open()),...PLACES.map(p=>menuItem(p.icon,p.name,p.desc,()=>{this.close();g.travel(p.id);this.toast('Tiba di '+p.name)}))]);}
-competitions(){const g=this.g;if(g.mode!=='world')return;this.modal('Arena kompetisi',[menuItem('⚽','Futsal 3 lawan 3','Latihan atau enam pemain online',()=>this.futsal()),menuItem('⚑','Bela diri','Silat, karate dan boxing',()=>this.arena()),menuItem('◆','Jawara daerah','Dua wilayah dan duel puncak BosBambu',()=>g.roster.open()),menuItem('◎','Balap sepeda','Balap melawan tiga peserta AI',()=>this.race()),menuItem('✊','Panco','Adu kekuatan melawan AI / teman',()=>this.panco())]);}
+competitions(){const g=this.g;if(g.mode!=='world')return;this.modal('Arena kompetisi',[menuItem('▥','Kampung Bambu','Egrang, gasing dan kentongan',()=>g.festival.list()),menuItem('⚽','Futsal 3 lawan 3','Latihan atau enam pemain online',()=>this.futsal()),menuItem('⚑','Bela diri','Silat, karate dan boxing',()=>this.arena()),menuItem('◆','Jawara daerah','Dua wilayah dan duel puncak BosBambu',()=>g.roster.open()),menuItem('◎','Balap sepeda','Balap melawan tiga peserta AI',()=>this.race()),menuItem('✊','Panco','Adu kekuatan melawan AI / teman',()=>this.panco())]);}
 arena(){this.modal('Gelanggang bela diri',[para(this.g.touch?'Dekati lawan. Ketuk Tinju atau Tendang. Tahan Tangkis saat serangan tiba.':this.g.input.gamepadActive?'□ tinju, △ tendang, tahan ○ untuk tangkis dan ✕ untuk mengelak.':'Panah atau WASD untuk mendekat, J untuk tinju, L untuk tendangan, dan tahan K untuk menangkis. Tekan J berurutan untuk kombinasi kiri dan kanan.'),para('Tanpa arah, tendangan bergantian. Tahan arah saat menendang untuk memilih. Maju untuk tendangan depan, atas untuk sabit, bawah untuk tendangan rendah, mundur untuk samping.'),menuItem('AI','Lawan komputer','Menang untuk memperoleh EXP dan hadiah',()=>{this.close();this.g.startFight(false)}),menuItem('2P','Duel satu perangkat',this.g.touch?'Dua joystick dan tombol di sisi masing-masing':'P1 · WASD dan J/K/L · P2 · panah dan U/I/O',()=>{this.close();this.g.startFight(true)}),menuItem('◆','Jawara daerah','Delapan lawan dari Karawang dan Bekasi',()=>this.g.roster.open())]);}
 race(){this.modal('Sirkuit sepeda',[para(this.g.touch?'Ikuti lingkaran hijau dengan joystick. Tahan Kayuh untuk mempercepat.':this.g.input.gamepadActive?'Arahkan stik kiri ke lingkaran hijau. Tahan ✕ untuk mengayuh.':'Ikuti lingkaran hijau dengan panah atau WASD. Tahan Shift untuk mempercepat.'),button('Mulai balapan',()=>{this.close();this.g.startRace()})]);}
 panco(){this.modal('Warung panco',[para(this.g.touch?'Ketuk Dorong berulang. Dalam mode berdua, tiap pemain mengetuk sisinya.':this.g.input.gamepadActive?'Tekan ✕ berulang dengan stik masing-masing.':'Tekan J berulang. Pemain kedua menggunakan L. Waktu berjalan mulai dorongan pertama.'),menuItem('AI','Lawan komputer','Adu kekuatan 15 detik',()=>{this.close();this.g.startPanco(false)}),menuItem('2P','Lawan teman','Dua pemain satu perangkat',()=>{this.close();this.g.startPanco(true)})]);}
@@ -51,6 +58,7 @@ padGuide(){
     para('Gerakkan analog kiri atau D-pad untuk berjalan dan memilih menu. Analog kanan mengatur kamera. Tekan ✕ untuk memilih, ○ untuk kembali, Options untuk menu atau jeda.'),
     para('Jawara · L1/R1 pindah tab, □ lihat jurus, R3 tampilan 360°, △ temui, ✕ tanding.'),
     para('Kota · ✕ aksi atau sapa, ○ atau R2 lari, □ peta, △ profil. Saat online gunakan L1 untuk melambai dan R1 untuk menyenggol.'),
+    para('Kampung Bambu · □ kiri atau panjang, ○ kanan atau pendek, ✕ tarik tali gasing, Options untuk jeda.'),
     para('Duel · □ tinju, △ tendang, tahan ○ untuk tangkis dan ✕ untuk mengelak. Tanpa arah, langkah elak akan mundur. Dua stik mengikuti urutan koneksi. Di keyboard, P1 memakai WASD dan Spasi, P2 memakai panah dan Enter.'),
     para('Futsal · ✕ oper, □ tembak, ○ rebut, △ atau R2 lari. Panco · tekan ✕ berulang. Balapan · tahan ✕ untuk mengayuh.'),
     para('Jawara · □ lihat jurus, △ temui, ✕ bertanding. Kedai · kiri dan kanan pilih barang, ✕ beli.'),
@@ -61,7 +69,7 @@ padGuide(){
     },'secondary'),button('Kembali',()=>this.close())
   ],'PANDUAN KONTROL')
 }
-settings(){const g=this.g;this.modal('Kontrol & pengaturan',[button('Kontrol gamepad',()=>this.padGuide(),'secondary'),para('Panduan tombol menyesuaikan mode di PC. Di HP, gunakan joystick dan geser area kosong untuk memutar kamera. Tombol Peta berubah menjadi Aksi di tujuan dan Sapa di dekat warga. Gunakan ikon empat sudut untuk beralih layar penuh.'),para('Data offline tersimpan pada browser ini. Jangan hapus data situs jika belum membuat salinan.'),g.renderer.isSoftware?para('Mode grafis ringan aktif karena WebGL 2 tidak tersedia.'):button('Kualitas bayangan: '+(g.renderer.shadowMap.enabled?'aktif':'nonaktif'),()=>{g.renderer.shadowMap.enabled=!g.renderer.shadowMap.enabled;this.settings()},'secondary'),button('Ekspor profil JSON',()=>{const blob=new Blob([JSON.stringify(g.profile,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='anak-rantau-profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},'secondary'),para('Versi 0.4.8 · prototype. Tidak ada transaksi uang asli.')]);}
+settings(){const g=this.g;this.modal('Kontrol & pengaturan',[button('Kontrol gamepad',()=>this.padGuide(),'secondary'),para('Panduan tombol menyesuaikan mode di PC. Di HP, gunakan joystick dan geser area kosong untuk memutar kamera. Tombol Peta berubah menjadi Aksi di tujuan dan Sapa di dekat warga. Gunakan ikon empat sudut untuk beralih layar penuh.'),para('Data offline tersimpan pada browser ini. Jangan hapus data situs jika belum membuat salinan.'),g.renderer.isSoftware?para('Mode grafis ringan aktif karena WebGL 2 tidak tersedia.'):button('Kualitas bayangan: '+(g.renderer.shadowMap.enabled?'aktif':'nonaktif'),()=>{g.renderer.shadowMap.enabled=!g.renderer.shadowMap.enabled;this.settings()},'secondary'),button('Ekspor profil JSON',()=>{const blob=new Blob([JSON.stringify(g.profile,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='anak-rantau-profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},'secondary'),para('Versi 0.4.9 · prototype. Tidak ada transaksi uang asli.')]);}
 futsal(){
   const g=this.g;
   this.modal('Futsal 3 lawan 3',[
@@ -79,7 +87,7 @@ peers(near){
   text('peerName',near.r.pose.name);
   hide('bumpBtn',!(g.playful&&near.r.pose.fun&&near.d<=1.66))
 }
-online(futsal=false){
+online(futsal=false,afterJoin){
   if(globalThis.location?.protocol==='file:'){
     this.modal('Bermain dari berkas',[para('Kamu bisa menjelajah, panco, dan latihan futsal di sini. Untuk bermain bersama atau memakai cadangan Firebase, buka situs game yang sudah diterbitkan.'),button('Kembali',()=>this.close())]);
     return
@@ -94,23 +102,23 @@ online(futsal=false){
       await g.net.join(input.value,g.profile,g.pose(),type);
       if(!status.isConnected||!this.open||g.mode!=='world'){await g.net.leave();return}
       if(!g.net.wire)return;
-      if(futsal){this.close();g.football.launch(true)}else{this.close();this.toast('Masuk '+g.net.room+' · '+type)}
+      if(afterJoin){this.close();afterJoin()}else if(futsal){this.close();g.football.launch(true)}else{this.close();this.toast('Masuk '+g.net.room+' · '+type)}
     }catch(e){status.textContent=networkError(e)}finally{join.disabled=lan.disabled=false}
   };
   const join=button('Gabung via Firebase',connect('Firebase'));
   const lan=button('Gabung via Wi-Fi lokal',connect('Wi-Fi'),'secondary');
   const leave=button('Keluar ruang',async()=>{g.playful=false;g.gesture=null;g.nudge=null;await g.net.leave().catch(()=>{});this.online()},'secondary');
   const fun=button('Mode Usil · '+(g.playful?'Aktif':'Nonaktif'),()=>{
-    g.playful=!g.playful;g.gesture=null;g.nudge=null;g.net.last=-Infinity;this.online(futsal)
+    g.playful=!g.playful;g.gesture=null;g.nudge=null;g.net.last=-Infinity;this.online(futsal,afterJoin)
   },g.playful?'primary':'secondary');
   const save=button('Cadangkan profil ke Firebase',async()=>{try{await g.net.upload(g.profile);this.toast('Profil berhasil dicadangkan')}catch(e){status.textContent=networkError(e)}},'secondary');
   const load=button('Pulihkan profil cloud',async()=>{if(!confirm('Ganti profil lokal dengan profil cloud?'))return;try{g.profile=await g.net.download();g.refreshCharacter();g.travel('home');g.save();this.close();this.toast('Profil cloud dipulihkan')}catch(e){status.textContent=networkError(e)}},'secondary');
   const desc=para('Gunakan kode ruang yang sama dengan teman. Firebase untuk internet, Wi-Fi lokal untuk server LAN.');
   status.setAttribute('role','status');
-  const members=g.net.wire?[menuItem('6P','Futsal 3 lawan 3','Masuk lobi '+g.net.room,()=>g.football.launch(true)),leave]:[desc,input,join,lan];
-  this.modal(futsal?'Bergabung untuk futsal':'Multiplayer',[status,...members,fun,
-    para('Sapa pemain di dekatmu. Senggol hanya aktif jika kalian berdua memilih Usil. Tanpa kerusakan atau pengurangan uang.'),
-    ...(!futsal?[save,load]:[])],'ANAK RANTAU   /   RUANG')
+  const members=g.net.wire?[menuItem('6P','Futsal 3 lawan 3','Masuk lobi '+g.net.room,()=>g.football.launch(true)),menuItem('2P','Tanding bambu','Egrang, gasing atau kentongan',()=>g.festival.duel()),leave]:[desc,input,join,lan];
+  this.modal(afterJoin?'Tanding bambu':futsal?'Bergabung untuk futsal':'Multiplayer',[status,...members,...(afterJoin?[para('Setelah masuk, pilih permainan yang sama dengan teman. Laga dimulai otomatis saat dua pemain siap.')]:[fun,
+    para('Sapa pemain di dekatmu. Senggol hanya aktif jika kalian berdua memilih Usil. Tanpa kerusakan atau pengurangan uang.')]),
+    ...(!futsal&&!afterJoin?[save,load]:[])],'ANAK RANTAU   /   RUANG')
 }
 speech(name,line){
   hide('speech',!name);el('game').classList.toggle('speaking',!!name);
@@ -122,9 +130,9 @@ nearest(p){
   this.atPlace=p;
   const b=el('mobile').querySelector('[data-action=interact]');
   const meet=p?.kind==='resident',rival=p?.kind==='jawara';
-  b.textContent=rival?'Tantang':meet?'Sapa':p?'Aksi':'Peta';b.classList.toggle('mapShortcut',!p);
+  b.textContent=p?.id?.startsWith('bambu')?'Main':rival?'Tantang':meet?'Sapa':p?'Aksi':'Peta';b.classList.toggle('mapShortcut',!p);
   b.setAttribute('aria-label',rival?'Tantang '+p.name:meet?'Sapa '+p.name:p?'Interaksi di '+p.name:'Buka peta');
-  text('interactBtn',rival?'Tantang':meet?'Sapa':'Interaksi');
+  text('interactBtn',p?.id?.startsWith('bambu')?'Main':rival?'Tantang':meet?'Sapa':'Interaksi');
   hide('prompt',!p);if(p)text('promptText',rival?p.name+' · '+(unlocked(this.g.profile,p.def)?p.def.alias:'Bos terkunci'):meet?(this.g.touch?'Sapa ':'')+p.name+(p.activity&&!this.g.talking?' · '+p.activity:''):p.name)
 }
 jawaraResult(m,bonus){

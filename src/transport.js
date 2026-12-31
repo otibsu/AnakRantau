@@ -1,5 +1,6 @@
-// Empat saluran terpisah. Pengirim hanya pernah memperbarui simpul koneksinya sendiri.
-export const topics=['city','squad','input','screen'];
+// Saluran terpisah. Pengirim hanya pernah memperbarui simpul koneksinya sendiri.
+const basic=['city','squad','input','screen'];
+export const topics=[...basic,'bambu'];
 export function roomCode(raw){
   const code=String(raw).trim().toUpperCase();
   if(!/^[A-Z0-9_-]{3,16}$/.test(code))throw Error('Gunakan 3–16 huruf, angka, garis bawah atau tanda hubung.');
@@ -8,11 +9,11 @@ export function roomCode(raw){
 export async function firebaseWire(api,db,uid,room,onDrop){
   const path=(topic,id)=>api.ref(db,'rantau4/'+room+'/'+topic+(id?'/'+id:''));
   const id=api.push(path('city')).key;
-  const disconnects=[],off=new Set();
+  const disconnects=[],off=new Set(),active=new Set();
   let closed=false,online=false,offset=0;
   async function clearOwn(){
-    const updates={};for(const t of topics)updates[t+'/'+id]=null;
-    await api.update(api.ref(db,'rantau4/'+room),updates)
+    const updates={};for(const t of active)updates[t+'/'+id]=null;
+    if(active.size)await api.update(api.ref(db,'rantau4/'+room),updates)
   }
   function drop(){
     if(closed)return;
@@ -24,21 +25,28 @@ export async function firebaseWire(api,db,uid,room,onDrop){
   off.add(api.onValue(api.ref(db,'.info/connected'),s=>{
     if(s.val())online=true;else if(online)drop()
   }));
+  // Pasang pembersihan bambu ketika diperlukan. Aturan lama masih bisa melayani kota dan futsal.
+  async function reserve(t){
+    if(closed||!topics.includes(t))throw Error('Saluran tidak tersedia');
+    if(active.has(t))return;
+    const d=api.onDisconnect(path(t,id));await d.remove();
+    if(closed){await d.cancel();throw Error('Koneksi sudah ditutup')}
+    disconnects.push(d);active.add(t)
+  }
   try{
-    await Promise.all(topics.map(async t=>{
-      const d=api.onDisconnect(path(t,id));await d.remove();disconnects.push(d)
-    }))
+    await Promise.all(basic.map(reserve))
   }catch(e){closed=true;for(const f of off)f();throw e}
   if(closed)throw Error('Sambungan terputus.');
-  return {id,uid,room,type:'Firebase',now:()=>Date.now()+offset,
-    watch(t,fn,k){
+  return {id,uid,room,type:'Firebase',now:()=>Date.now()+offset,reserve,
+    watch(t,fn,k,failed=drop){
       if(closed)throw Error('Koneksi sudah ditutup');
-      const stop=api.onValue(path(t,k),s=>{if(!closed)fn(s.val()||{})},drop);
+      const stop=api.onValue(path(t,k),s=>{if(!closed)fn(s.val()||{})},failed);
       off.add(stop);return ()=>{stop();off.delete(stop)}
     },
     async put(t,v){
       if(closed)throw Error('Koneksi sudah ditutup');
-      await api.set(path(t,id),v===null?null:{...v,uid,ts:api.serverTimestamp()})
+      const stamp=t==='bambu'&&v&&v.born===0?{born:api.serverTimestamp()}:{};
+      await api.set(path(t,id),v===null?null:{...v,...stamp,uid,ts:api.serverTimestamp()})
     },
     async close(){
       if(closed)return;closed=true;for(const f of off)f();off.clear();

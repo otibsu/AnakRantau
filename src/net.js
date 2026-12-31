@@ -32,8 +32,9 @@ async connect(getOptions=loadWebConfig,getSdk=loadSdk){
   finally{this.connecting=null}
 }
 async join(code,p,pose,type='Firebase',base=''){
-  const room=roomCode(code);await this.leave();
-  const gen=++this.generation;
+  const room=roomCode(code),leaving=this.leave(),gen=this.generation;
+  await leaving;
+  if(gen!==this.generation)throw Error('Permintaan sudah dibatalkan.');
   const gone=message=>{
     if(gen!==this.generation)return;
     this.leave().catch(()=>{});this.onState(message);this.onDrop?.(message)
@@ -71,10 +72,13 @@ payload(p,pose){
 }
 tick(now,p,pose){
   const w=this.wire;if(!w)return;
-  const key=[pose.visible,pose.fun,pose.gesture?.at].join('/');
+  // Simpan detak pendek ketika diam agar Sapa dan Usil tetap dapat merespons.
+  const visible=pose.visible!==false,moving=visible&&pose.move>.01;
+  const key=visible?[moving,pose.fun,pose.gesture?.at].join('/'):'private';
   const changed=this.key!==key;
-  if(!changed&&(this.writeInFlight||now-this.last<(pose.visible===false?12000:132)))return;
-  this.last=now;this.key=key;this.writeInFlight=true;
+  const relocated=visible&&this.lastPoint&&Math.hypot(pose.x-this.lastPoint.x,pose.z-this.lastPoint.z)>1.5;
+  if(!changed&&!relocated&&(this.writeInFlight||now-this.last<(!visible?12000:moving?132:970)))return;
+  this.last=now;this.key=key;this.lastPoint={x:pose.x,z:pose.z};this.writeInFlight=true;
   const seq=this.postSeq=(this.postSeq||0)+1;
   w.put('city',this.payload(p,pose)).catch(()=>{if(w===this.wire)this.onState('Pembaruan kota gagal')})
     .finally(()=>{if(seq===this.postSeq)this.writeInFlight=false})

@@ -1,6 +1,20 @@
-# Firebase untuk ANAK RANTAU v0.4.2
+# Firebase untuk ANAK RANTAU v0.4.9
 
-Mode latihan dan server Wi-Fi dalam paket tidak memerlukan Firebase. Firebase dipakai untuk ruang jelajah daring, futsal daring dan cadangan profil. Versi ini memakai Firebase Authentication dan Realtime Database. Prototipe koordinasi Firestore sebelumnya tetap terpisah.
+Mode latihan dan server Wi-Fi dalam paket tidak memerlukan Firebase. Firebase dipakai untuk ruang jelajah daring, futsal daring, pertandingan bambu dan cadangan profil. Versi ini memakai Firebase Authentication dan Realtime Database. Prototipe koordinasi Firestore sebelumnya tetap terpisah.
+
+## Pembaruan v0.4.8 ke v0.4.9
+
+Lakukan langkah ini sekali untuk membuka **Tanding berdua** melalui internet. Mode solo dan Wi-Fi lokal tetap bisa digunakan tanpa Firebase.
+
+1. Simpan salinan aturan yang sedang aktif di **Firebase Console → Realtime Database → Rules**. Pastikan proyek dan alamat database sesuai dengan konfigurasi web game.
+2. Buka `firebase/database.rules.json` dari patch. Jika proyek khusus game ini masih memakai aturan standar v0.4.8, berkas lengkap mempertahankan semua cabang lama dan menambahkan satu cabang baru.
+3. Jika Anda mempunyai aturan khusus, salin hanya properti `"bambu"` beserta isinya dari `rules → rantau4 → $code`. Tempatkan di bawah `$code`, sejajar dengan `city`, `squad`, `input` dan `screen`. Pertahankan tanda koma antarproperti. Pertahankan aturan proyek yang lain. Pastikan tidak ada izin tulis umum pada induknya.
+4. Uji aturan dalam proyek pengujian. Pilih **Publish** di halaman Rules untuk menerapkannya. Mengunggah ZIP ke GitHub Pages hanya memperbarui game. Aturan baru diterapkan lewat konsol Firebase.
+5. Buka alamat game di dua perangkat berbeda. Gunakan dua identitas tamu, satu kode ruang baru dan satu permainan yang sama. Periksa bahwa kedua perangkat menampilkan hitung mundur, kemajuan lawan dan hasil yang sesuai. Keluar dari satu perangkat lalu periksa bahwa sesi lawan berhenti dan pemain lain masih bisa menjelajah.
+
+Di jalur `rantau4/{kode}/bambu/{koneksi}` setiap pemain menulis tiket, penampilan, pasangan, waktu mulai dan riwayat tombol miliknya. Izin menulis memerlukan autentikasi dan identitas pemain kota yang sesuai. Riwayat itu diputar ulang di kedua perangkat dengan kecepatan simulasi yang sama. Sesi yang sudah selesai dibersihkan dan tidak menjadi papan skor publik. Rekor pribadi tersimpan di profil dan dapat ikut dalam cadangan manual. Gunakan mode ini untuk laga persahabatan. Kode ruang tidak berfungsi sebagai kata sandi.
+
+Jika kota bisa dibuka tetapi arena bambu gagal, periksa cabang `bambu` dan izin Anonymous pada database yang sama. Konfigurasi web tetap menggunakan berkas `src/firebase-config.js` milik Anda. ZIP pembaruan tidak menyertakan kredensial.
 
 ## Membaca konfigurasi lama
 
@@ -29,7 +43,7 @@ Aturan contoh mewajibkan autentikasi dan memeriksa pemilik serta bentuk data di 
 
 - Konfigurasi belum diisi. Periksa API key Web App, authDomain, projectId dan databaseURL.
 - Akses ditolak. Periksa Anonymous Auth dan aturan rantau4 pada database yang ditunjuk aplikasi.
-- Jumlah pemain berbeda. Periksa kode ruang, jenis jaringan, versi aplikasi dan akun yang dipakai. Jangan gabungkan klien v0.3.0 dan v0.4.2.
+- Jumlah pemain berbeda. Periksa kode ruang, jenis jaringan, versi aplikasi dan akun yang dipakai. Jangan gabungkan klien v0.3.0 dan v0.4.9.
 - Cadangan profil memakai jalur profiles/{uid} lama. Jangan memulihkan cadangan yang tidak diinginkan. Ekspor profil lokal melalui pengaturan sebelum mengganti data.
 
 Rujukan resmi tersedia pada [penulisan RTDB](https://firebase.google.com/docs/database/web/read-and-write), [pemutusan koneksi](https://firebase.google.com/docs/database/web/offline-capabilities), serta [aturan validasi](https://firebase.google.com/docs/database/security/rules-conditions).

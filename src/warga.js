@@ -150,12 +150,19 @@ function equipment(model,role,look){
     box(u.fore[0],'Arloji','#e8c265',-.033,-.212,0,.018,.046,.056)
   }
   if(role==='sweep'){
-    drum(p,'Gagang sapu','#c89658',0,.645,0,.014,1.29);
-    box(p,'Dudukan sapu',look.ink,0,.089,0,.33,.044,.079);
-    for(let i=0;i<16;i++){
-      const brush=box(p,'Ijuk','#765137',-.156+i*.021,.04,0,.02,.075,.06);
-      brush.rotation.z=(i-8)*.021
+    // Tangkai berputar pada dudukan. Ijuk selalu rata, juga di tepi trotoar.
+    const shaft=p.userData.shaft=new T.Group(),head=p.userData.head=new T.Group();
+    shaft.name='Poros gagang';head.name='Kepala sapu';p.add(shaft,head);
+    drum(shaft,'Gagang sapu','#c6904b',0,.74,0,.015,1.48,.017);
+    for(const y of [.23,.55,.87,1.19,1.465])drum(shaft,'Buku bambu','#926631',0,y,0,.0178,.012);
+    drum(shaft,'Selongsong','#363e36',0,.055,0,.023,.125);
+    box(head,'Dudukan sapu',look.ink,0,.093,0,.34,.04,.077);
+    box(head,'Tali ijuk','#af874d',0,.075,0,.331,.013,.065);
+    for(let i=0;i<17;i++){
+      const brush=box(head,'Ijuk',i%3?'#503625':'#765137',(i-8)*.0198,.039,0,.019,.077,.059);
+      brush.rotation.z=(i-8)*.027
     }
+    p.matrixAutoUpdate=false;
   }
   return p
 }
@@ -170,19 +177,54 @@ export function makeNeighbor(i){
   u.cadence=.957+.013*(i%7)+(outfit.role==='parcel'?-.052:outfit.role==='jog'?.026:0);
   return actor
 }
-const down=V(0,-1,0);
-// Posisi benda dan sasaran genggaman berada pada koordinat lokal badan.
-// Siku mengikuti dua ruas lengan tanpa mengubah panjang tulang.
-function hold(u,i,target,grip=true,weight=1){
-  const a=u.arms[i],b=u.fore[i],axis=target.clone().sub(a.position);
-  const d=clamp(axis.length(),.052,.608),pole=V(i?.68:-.68,-1,-.59);
+// Ujung lengan bawah berada 314 mm dari siku, tepat di tengah kepalan.
+export function hold(u,i,target,grip=true,weight=1){
+  const a=u.arms[i],b=u.fore[i],sign=i?1:-1;
+  const axis=target.clone().sub(a.position),d=clamp(axis.length(),.063,.6095);
+  // Siku selalu membuka ke luar rusuk. Arah ke depan diberi ruang bagi manset.
+  const pole=V(sign*.98,-.95,-.36);
   axis.normalize();pole.addScaledVector(axis,-axis.dot(pole)).normalize();
   const along=(.296**2-.314**2+d*d)/(2*d);
-  const elbow=axis.clone().multiplyScalar(along).addScaledVector(pole,Math.sqrt(Math.max(.000001,.296**2-along*along)));
+  const elbow=axis.clone().multiplyScalar(along).addScaledVector(pole,Math.sqrt(Math.max(0,.296**2-along*along)));
+  const down=V(0,-1,0);
   const qa=new T.Quaternion().setFromUnitVectors(down,elbow.clone().normalize());
   const qb=new T.Quaternion().setFromUnitVectors(down,axis.multiplyScalar(d).sub(elbow).normalize()).premultiply(qa.clone().invert());
   a.quaternion.slerp(qa,weight);b.quaternion.slerp(qb,weight);
-  b.userData.closed.visible=grip&&weight>.24;b.userData.open.visible=!b.userData.closed.visible
+  b.userData.closed.visible=grip&&weight>.32;b.userData.open.visible=!b.userData.closed.visible
+}
+function broom(n,u,p,t,dt){
+  const actor=n.model,root=actor.position,yaw=actor.rotation.y;
+  const {shaft,head}=p.userData;
+  const rest=blend(u.stopSweep||0,+(n.attending||n.speaking||n.avoid!==0||Math.abs(n.detour)>.06),dt);
+  u.stopSweep=rest;
+  const speed=1-rest,clock=(u.broomClock??t*3.15)+dt*speed*3.15;
+  u.broomClock=clock;
+  const pull=Math.sin(clock+.17*Math.cos(clock)),wave=pull*speed;
+  const drag=Math.cos(clock)*speed;
+  // Bahu mengawali ayunan. Pangkal gagang menyusuri tanah di depan kaki.
+  u.spine.rotation.x+=.113*speed+.02*drag;
+  u.spine.rotation.z+=.047*wave+.029*speed;
+  u.spine.rotation.y+=.121*wave-.071*speed;
+  u.head.rotation.x+=.36*speed+.07*drag+.06*rest*Math.sin(4*t);
+  u.head.rotation.y+=wave*.18;
+  u.spine.updateMatrix();u.body.updateMatrix();
+  const frame=new T.Matrix4().multiplyMatrices(u.body.matrix,u.spine.matrix);
+  const inv=frame.clone().invert();p.matrix.copy(inv);p.matrixWorldNeedsUpdate=true;
+  const x=-.259+.334*wave-.082*rest;
+  const z=.652+.064*drag-.065*wave*wave-.182*rest;
+  const floor=ground(root.x+x*Math.cos(yaw)+z*Math.sin(yaw),root.z-x*Math.sin(yaw)+z*Math.cos(yaw));
+  // Leher engsel turun setelah kepala sapu mencapai permukaan baru.
+  const y=floor-root.y;
+  head.position.set(x,y,z);head.rotation.y=.12+.21*wave;
+  const upper=V(.071+wave*.046-.058*rest,.414+.024*drag+.016*rest,.275+.03*speed);
+  const top=upper.clone().applyMatrix4(frame),base=head.position.clone().add(V(0,.095,0));
+  const axis=top.clone().sub(base).normalize();
+  shaft.position.copy(base);shaft.quaternion.setFromUnitVectors(V(0,1,0),axis);
+  const low=top.clone().addScaledVector(axis,-.302).applyMatrix4(inv);
+  // Geser tangan bawah di sepanjang gagang, jangan meregangkan ruas lengan.
+  const delta=low.clone().sub(upper);
+  for(let k=0;k<8&&low.distanceTo(u.arms[0].position)>.595;k++)low.addScaledVector(delta,-.065);
+  hold(u,0,low);hold(u,1,upper);
 }
 const blend=(x,r,dt)=>x+(r-x)*(1-Math.exp(-dt*9));
 function gesture(u,k,time){
@@ -209,7 +251,7 @@ export function poseNeighbor(n,dt){
   u.spine.rotation.x+=.044*h;
   if(role==='bag'){u.spine.rotation.z+=.045;u.arms[1].rotation.z+=.073}
   if(role==='jog')for(const a of u.fore)a.rotation.x-=.43*(1-w)*n.pace;
-  if(role==='sweep')u.spine.rotation.x+=.095*w;
+
   u.spine.rotation.y*=role==='parcel'?.22:1;
   if(n.distance<5.2&&t>=(u.nextFace||0)){
     const blink=Math.pow(Math.max(0,Math.cos(t*1.89)),94);
@@ -218,13 +260,13 @@ export function poseNeighbor(n,dt){
   }
   if(role==='parcel'){
     const lift=.017*nod+.043*w;
-    prop.position.set(0,.195+lift,.259);
+    prop.position.set(0,.195+lift,.275);
     u.spine.rotation.x-=.09;u.head.rotation.x+=.071;
-    for(let i=0;i<2;i++)hold(u,i,V((i?1:-1)*.173,.105+lift,.264));
+    for(let i=0;i<2;i++)hold(u,i,V((i?1:-1)*.179,.105+lift,.28));
     u.head.rotation.x+=w*.36
   }else if(role==='coffee'){
     const sip=smooth((tick-.4)/.96)*smooth((n.wait-.22)/1.12)*w;
-    prop.position.set(-.126+.112*sip,.246+.404*sip+.01*roll,.288-.115*sip);
+    prop.position.set(-.126+.112*sip,.246+.404*sip+.01*roll,.304-.125*sip+.066*Math.sin(sip*Math.PI));
     prop.rotation.x=-.64*sip;u.head.rotation.x+=.056*sip;
     hold(u,0,prop.position.clone().add(V(-.056,-.002,.006)))
   }else if(role==='phone'){
@@ -232,27 +274,23 @@ export function poseNeighbor(n,dt){
     prop.position.set(-.197+.106*inspect,-.005+.397*inspect,.219+.082*inspect);
     prop.rotation.x=-.5-.17*inspect;prop.rotation.y=-.21;
     hold(u,0,prop.position.clone().add(V(-.032,-.028,0)));
-    hold(u,1,prop.position.clone().add(V(.064,.012*nod,-.029)),false,inspect);
+    const finger=prop.position.clone().add(V(.075,.012*nod,-.023-.012*Math.sin(11*t)));
+    const attend=inspect*(1-h);
+    finger.lerp(V(.257,.189,.326),1-smooth((attend-.45)/.55));
+    hold(u,1,finger,false,smooth(attend/.48));
     u.head.rotation.x+=.62*inspect;u.head.rotation.y-=.20*inspect
   }else if(role==='bag'){
-    prop.position.set(-.309,-.04+.021*roll,.067+.096*Math.sin(u.walk)*n.pace);
-    prop.rotation.x=-.09*Math.cos(u.walk)*n.pace;prop.rotation.z=-.08;
+    const sway=clamp(u.gait?.weight||0);
+    prop.position.set(-.346,-.04+.021*roll,.067+.107*Math.sin(u.walk)*sway);
+    prop.rotation.x=-.103*Math.cos(u.walk)*sway;prop.rotation.z=-.08;
     hold(u,0,prop.position.clone());
     u.head.rotation.x+=.33*w;u.head.rotation.y-=.38*w
   }else if(role==='sweep'){
-    const sweep=.28*Math.sin(t*3.9)*(1-h);
-    prop.position.set(-.208+sweep,-.915,.344);
-    prop.rotation.set(-.128,0,.09+sweep*.76);
-    const point=y=>V(0,y,0).applyQuaternion(prop.quaternion).add(prop.position);
-    hold(u,0,point(.9));hold(u,1,point(1.219),true,1-h);
-    u.spine.rotation.y+=sweep*.51;u.head.rotation.x+=.41*(1-h);
-    // Jaga agar ijuk tetap menyentuh tanah saat menyapu.
-    u.spine.updateMatrix();u.body.updateMatrix();
-    const frame=u.body.matrix.clone().multiply(u.spine.matrix);
-    prop.position.y-=prop.position.clone().applyMatrix4(frame).y/frame.elements[5]
+    broom(n,u,prop,t,dt)
   }else if(role==='watch'){
-    hold(u,0,V(.087,.303,.28),false,w);
-    hold(u,1,V(.018,.375,.281),false,w);
+    const check=smooth((w-.45)/.55);
+    hold(u,0,V(-.25+.281*check,.135+.161*check,.329),false,smooth(w/.48));
+    hold(u,1,V(.25-.234*check,.173+.175*check,.289),false,smooth(w/.48));
     u.head.rotation.x+=.55*w
   }else if(role==='jog'){
     for(const i of [0,1])hold(u,i,V(i?.236:-.236,.574+.36*(.5+.5*Math.sin(t*2.29+i*Math.PI)),.111),false,w);
@@ -267,7 +305,7 @@ export function poseNeighbor(n,dt){
     if(say)hold(u,0,V(-.175-.084*nod,.249+.12*roll,.282),false,w);
     else u.head.rotation.x+=.098*nod
   }
-  if(h>.01&&role!=='parcel'){
+  if(h>.01&&!['parcel','sweep'].includes(role)){
     const wave=smooth((n.wave-1.53)/.38)*h;
     if(wave>0)gesture(u,wave,t)
   }

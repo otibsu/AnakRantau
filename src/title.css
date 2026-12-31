@@ -201,3 +201,5 @@
 @media(prefers-reduced-motion:reduce){
   #start *,#start *::before{transition:none!important;animation:none!important}
 }
+
+#start[data-offline-ready] .buildID::before{content:'';display:inline-block;width:.45em;height:.45em;margin-right:.45em;vertical-align:middle;border-radius:50%;background:#9be1ad}

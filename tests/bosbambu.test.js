@@ -284,3 +284,25 @@ test('Nama pada layar awal langsung membuka BosBambu dan pilihan wilayah tetap t
   click('jFinal');assert.equal(get('jName').textContent,'BosBambu');
   click('jBack');assert.equal(g.mode,'start');assert.equal(g.profile,null)
 });
+test('Kampung Bambu menjaga posisi, uang, EXP dan menyimpan rekor di kedua kota',()=>{
+  const {g,get,stored}=simulateBundle({name:'Raka',xp:710,cash:50100,position:[8,11]},true);
+  g.enterWorld();
+  for(const id of ['bambuTimur','bambuBarat']){
+    g.travel(id);g.worldMove(.016);g.interact();
+    assert(g.ui.open);assert.equal(g.near.id,id);
+    const back=get('modal');
+    back.onclick({target:back});assert(g.ui.open);
+    const start=g.player.position.clone();
+    get('modalBody').children[1].events.click();
+    assert.equal(g.mode,'bambu');
+    const f=g.festival;
+    for(let i=0;i<24;i++){f.press(i%2);f.update(.21);f.update(.21)}
+    assert(f.play.done&&f.play.won&&g.ui.open);
+    f.leave();assert.equal(g.mode,'world');assert(start.equals(g.player.position));
+    const saved=JSON.parse(stored());
+    assert(saved.bambu.egrang>0);assert.equal(saved.cash,50100);assert.equal(saved.xp,710);
+    assert(!g.player.children.some(o=>o.name.startsWith('Peralatan')))
+  }
+  g.festival.list();const back=get('modal');
+  back.onpointerdown({target:back});back.onclick({target:back});assert(!g.ui.open)
+});

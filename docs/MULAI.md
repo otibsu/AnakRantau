@@ -1,4 +1,4 @@
-# ANAK RANTAU v0.4.8
+# ANAK RANTAU v0.4.9
 
 ## Membuka permainan
 
@@ -6,12 +6,40 @@ Buka `index.html` di Chrome, Edge, atau Firefox untuk mencoba perjalanan, bela d
 
 ## Memperbarui situs GitHub Pages
 
-Gunakan patch ini untuk memperbarui v0.4.7 ke v0.4.8. Paket memuat berkas yang berubah atau baru.
+Gunakan patch ini untuk memperbarui v0.4.8 ke v0.4.9. Paket memuat berkas yang berubah atau baru.
 
 1. Buat cadangan folder game. Ekstrak ZIP di folder yang memuat `index.html` lama. Gabungkan subfolder dan timpa berkas yang namanya sama. Biarkan `src/firebase-config.js` tetap di tempatnya.
 2. Unggah semua isi patch dalam satu commit ke folder yang diterbitkan GitHub Pages. Pastikan `index.html` dan `sw.js` sejajar di folder itu. Jangan menaruhnya di dalam subfolder tambahan.
-3. Setelah GitHub Pages selesai menerbitkan perubahan, tutup tab game dan aplikasi lama. Buka [ANAK RANTAU v0.4.8](https://otibsu.github.io/AnakRantau/?v=0.4.8) satu kali saat terhubung ke internet.
-4. Cek tulisan **v0.4.8** pada halaman awal. Jika masih muncul versi lama, tekan Ctrl+Shift+R di PC atau buka kembali alamat tadi di Chrome Android. Cek juga cabang dan folder publik di pengaturan Pages. Pertahankan data situs dan pilih **Lanjutkan** untuk memuat karakter lama.
+3. Setelah GitHub Pages selesai menerbitkan perubahan, tutup tab game dan aplikasi lama. Buka [ANAK RANTAU v0.4.9](https://otibsu.github.io/AnakRantau/?v=0.4.9) satu kali saat terhubung ke internet.
+4. Cek tulisan **v0.4.9** pada halaman awal. Jika masih muncul versi lama, tekan Ctrl+Shift+R di PC atau buka kembali alamat tadi di Chrome Android. Cek juga cabang dan folder publik di pengaturan Pages. Pertahankan data situs dan pilih **Lanjutkan** untuk memuat karakter lama.
+
+Tunggu sampai titik hijau muncul di samping nomor versi sebelum memutus internet. Titik ini menandakan paket permainan lokal sudah tersedia di cache aplikasi. Siapkan aturan Firebase terpisah untuk pertandingan bambu melalui internet.
+
+## Kampung Bambu
+
+Mulai atau lanjutkan perjalanan sampai masuk kota. Gunakan **Menu → Kampung Bambu** untuk membuka daftar permainan. Untuk berkunjung dahulu, pilih **Menu → Peta lokasi → Kampung Bambu Bekasi** atau **Kampung Bambu Karawang**. Dekati lintasan dan tekan E atau ketuk **Main**. Pos ronda menggunakan anyaman dan lantai bambu. Papan nama BosBambu terpasang pada pos dan pagar. Tiang bendera memakai bambu dan kain Merah Putih tetap polos.
+
+| Permainan | Cara bermain | PC | Gamepad |
+| --- | --- | --- | --- |
+| Egrang | Mulai dari kaki kiri. Lakukan 24 langkah dalam 34 detik. Salah pijak mengurangi nilai. | J dan L atau ← dan → | □ dan ○ atau D-pad |
+| Gasing bambu | Tarik saat jarum berada di bidang hijau. Rekor dihitung dari putaran terlama dalam tiga tarikan. | J atau spasi | ✕ |
+| Kentongan | Di latihan solo, tekan satu tombol untuk mulai. Ingat bunyi atau lampu panjang dan pendek, lalu tirukan tiga pola. Tiga kesalahan mengakhiri sesi. | J dan L atau ← dan → | □ dan ○ |
+
+Di HP, ketuk tombol di tepi layar. Rekor pribadi tersimpan di profil. Uang, EXP, pakaian dan progres cerita tetap seperti semula. Panah kiri atas mengembalikan pemain ke posisi sebelum bermain.
+
+## Tanding bambu berdua
+
+1. Gunakan v0.4.9 di dua perangkat. Buka alamat situs untuk Firebase atau alamat server lokal untuk Wi-Fi. Buka **Menu → Kampung Bambu → Tanding berdua**. Jika sudah bergabung dalam ruang, bisa juga melalui **Menu → Multiplayer online → Tanding bambu**.
+2. Masukkan kode yang sama, misalnya **BAMBU01**. Pilih jenis koneksi yang sama. Firebase memerlukan aturan tambahan di [panduan Firebase](FIREBASE.md). Untuk Wi-Fi, ikuti langkah 1 dan 2 pada bagian server lokal di bawah. Server harus dijalankan ulang setelah pembaruan.
+3. Pilih permainan yang sama. Laga berlangsung di kampung peserta pertama. Tunggu hitung mundur. Saat main egrang, pemainmu ditandai lingkaran kuning. Pada gasing dan kentongan, pemainmu berada di kiri layar. Hasil atau kemajuan lawan tampil di sudut kanan atas.
+4. Waktu tetap berjalan selama tanding. Egrang berlangsung maksimal 34 detik, gasing 45 detik, dan kentongan 60 detik. Kedua pemain menerima pola kentongan yang sama. Jika keduanya menuntaskan pola dengan nilai sama, waktu lebih cepat menentukan pemenang. Hasil gasing yang sama dihitung seri.
+5. Pilih **Tanding ulang** di kedua perangkat untuk memulai laga baru. Menekan Esc, Options atau tanda panah saat laga berjalan mengakhiri pertandingan untuk keduanya. Gangguan koneksi tidak memberikan kemenangan otomatis. Jika putus, sambungkan kembali ke ruang yang sama.
+
+Satu kode menampung paling banyak 12 pemain. Dalam satu kode tersedia satu pasangan per jenis permainan dan satu lapangan futsal untuk enam orang. Gunakan kode lain untuk pertandingan kedua dari jenis yang sama. Jika ingin khusus berdua, bagikan kode baru hanya kepada teman yang akan diajak bermain. Pemain kota dan mode Usil tidak memengaruhi peserta selama berkompetisi.
+
+## Gerak warga
+
+Cari Haris di sisi timur jalan utama Bekasi. Ia menggeser sapu di permukaan jalan dan berhenti untuk mengangguk saat disapa. Kedua tangan tetap memegang gagang. Rendi, Andri dan Umar memakai gerakan yang sama. Gerak mengambil posisi saat melihat ponsel, memeriksa jam, membawa tas, minum dan mengangkat paket juga disesuaikan.
 
 ## Layar awal
 
@@ -157,11 +185,11 @@ Lampu berada di trotoar dan menghadap ke jalan. Setiap kabel memanjang dari isol
 
 ## Pemulihan saat halaman gagal dimuat
 
-Versi ini juga memuat perbaikan ekspresi panco. Bila konsol masih merujuk ke `bootstrap.js?v=0.4.1` atau `panco.js:4`, periksa halaman yang diterbitkan. Berkas `index.html` baru berukuran sekitar 6,8 MB, memiliki penanda `ar-build` 0.4.8 dan berakhir dengan penanda `ar-finish-0.4.8`. Pembaruan PWA tersimpan setelah berkas lengkap tersedia. Jika salah satu server sempat mengirim versi lama, PWA yang sudah memuat v0.4.8 tetap memakai salinan terbaru di perangkat.
+Versi ini juga memuat perbaikan ekspresi panco. Bila konsol masih merujuk ke `bootstrap.js?v=0.4.1` atau `panco.js:4`, periksa halaman yang diterbitkan. Berkas `index.html` baru berukuran sekitar 7,3 MB, memiliki penanda `ar-build` 0.4.9 dan berakhir dengan penanda `ar-finish-0.4.9`. Pembaruan PWA tersimpan setelah berkas lengkap tersedia. Jika salah satu server sempat mengirim versi lama, PWA yang sudah memuat v0.4.9 tetap memakai salinan terbaru di perangkat.
 
 ## Mode daring dan pemeliharaan
 
-Firebase hanya dibaca saat memilih gabung via Firebase atau cadangan profil. Pembaruan gerakan dan suara tidak memerlukan perubahan Authentication atau Rules. Lihat [panduan Firebase](FIREBASE.md) jika memakai fitur daring. Berkas HTML mandiri yang dibuka langsung melalui pengelola berkas hanya mengaktifkan permainan lokal.
+Firebase hanya dibaca saat memilih gabung via Firebase atau cadangan profil. Untuk tanding bambu lewat Firebase, tambahkan cabang aturan bambu. Lihat [panduan Firebase](FIREBASE.md) jika memakai fitur daring. Berkas HTML mandiri yang dibuka langsung melalui pengelola berkas hanya mengaktifkan permainan lokal.
 
 Sumber game tetap terpisah di `src`, `assets` dan `vendor`. Untuk pengembangan berikutnya, ubah sumber atau `tools/template.html` lalu jalankan `node tools/build.mjs` dengan Node.js 22 terbaru atau 24 di komputer pengembang. Ini dilakukan hanya jika mengubah sumber. ZIP ini sudah berisi hasil siap unggah. Ganti versi di sumber, template dan worker saat membuat rilis baru. Pembuat paket memeriksa impor, ekspor dan fungsi ekspresi sebelum menulis halaman. Berkas konfigurasi tidak disisipkan ke hasil pembuatan.
 
@@ -182,9 +210,9 @@ Kedua tim memakai 3 pemain termasuk 1 kiper. Nomor 09 menjadi penyerang, 07 saya
 
 Dekati bola bebas untuk menguasainya. Pemain yang menjadi kiper perlu bergerak menutup jalur tembakan. Jangkauan menangkap lebih luas di depan gawangnya. Setelah bola keluar, wasit memilih pemain terdekat dari tim yang berhak. Lepaskan tombol lari untuk memulihkan stamina. Mode persahabatan tidak memberikan uang atau EXP.
 
-## Enam pemain di Wi-Fi yang sama
+## Server lokal untuk bambu dan futsal melalui Wi-Fi
 
-1. Di satu PC dengan Node.js, buka terminal di folder yang memuat index.html hasil penggabungan kedua ZIP. Pengujian lokal menggunakan Node.js 24.24.0. Jalankan perintah berikut tanpa instalasi paket tambahan.
+1. Di satu PC dengan Node.js, buka terminal di folder proyek yang sudah diperbarui dan memuat index.html. Pengujian lokal menggunakan Node.js 24.24.0. Jalankan perintah berikut tanpa instalasi paket tambahan.
 
    ```sh
    node lan/start.mjs
@@ -205,4 +233,4 @@ Untuk saling senggol, kedua pemain memilih Mode Usil hingga tertulis Aktif di me
 
 ## Batas pengujian
 
-Pengujian otomatis mencakup pemuatan skrip HTML dengan simulasi tombol dan elemen halaman, penyimpanan gelar, gerak lima puluh warga, posisi telapak di tepi trotoar, waktu benturan, gerak sendi, kendali dua pemain, pemutaran efek dengan simulasi Web Audio, letak tiang, simulasi bola, aturan gol, kontrol, data avatar, senggolan dan simulasi pertandingan enam pemain. Layar awal, pembuatan karakter, pemuatan karakter lama dan tombol latihan juga diuji di Chromium dengan ukuran layar PC dan simulasi sentuh. Versi ini belum diuji langsung di peramban perangkat fisik, gamepad fisik atau proyek Firebase aktif. Peramban, jenis perangkat dan kualitas koneksi dapat memengaruhi respons kontrol. Futsal daring memakai perangkat pemandu sehingga ditujukan untuk laga persahabatan. Duel dan panco dapat dimainkan melawan komputer atau berdua pada satu perangkat. Balap sepeda memakai lawan komputer.
+Pengujian tambahan mencakup 12 koneksi ke server Wi-Fi di satu komputer, simulasi Firebase, uji dua sesi Chromium untuk ketiga permainan bambu dan pemeriksaan profil setelah pembaruan PWA. Pengujian otomatis mencakup pemuatan skrip HTML dengan simulasi tombol dan elemen halaman, penyimpanan gelar, gerak lima puluh warga, posisi telapak di tepi trotoar, waktu benturan, gerak sendi, kendali dua pemain, pemutaran efek dengan simulasi Web Audio, letak tiang, simulasi bola, aturan gol, kontrol, data avatar, senggolan dan simulasi pertandingan enam pemain. Layar awal, pembuatan karakter, pemuatan karakter lama dan tombol latihan juga diuji di Chromium dengan ukuran layar PC dan simulasi sentuh. Versi ini belum diuji langsung di peramban perangkat fisik, gamepad fisik atau proyek Firebase aktif. Peramban, jenis perangkat dan kualitas koneksi dapat memengaruhi respons kontrol. Futsal daring memakai perangkat pemandu sehingga ditujukan untuk laga persahabatan. Duel dan panco dapat dimainkan melawan komputer atau berdua pada satu perangkat. Balap sepeda memakai lawan komputer.

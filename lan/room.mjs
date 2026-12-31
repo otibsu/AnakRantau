@@ -1,7 +1,8 @@
+import {topics} from '../src/transport.js';
 import {randomBytes} from 'node:crypto';
 // Server latihan LAN. Token unik per koneksi, batas ruang, urutan paket per saluran.
-export function localRooms(){
-  const peers=new Map(),topics=['city','squad','input','screen'];
+export function localRooms(clock=Date.now){
+  const peers=new Map();
   const send=(res,event)=>{if(!res.destroyed&&!res.writableEnded)res.write(JSON.stringify(event)+'\n')};
   const update=(member,t,v)=>{
     member.state[t]=v;
@@ -29,11 +30,11 @@ export function localRooms(){
       if(list.length>=12||peers.size>=100)return fail(409);
       const id=randomBytes(10).toString('hex'),token=randomBytes(24).toString('hex');
       res.writeHead(200,{'Content-Type':'application/x-ndjson','Cache-Control':'no-store','X-Accel-Buffering':'no'});
-      send(res,{hello:id,token,time:Date.now()});
-      const p={id,token,room,res,state:{},seq:{},window:Date.now(),calls:0};
+      send(res,{hello:id,token,time:clock()});
+      const p={id,token,room,res,state:{},seq:{},window:clock(),calls:0};
       peers.set(id,p);
       for(const m of list)for(const t of topics)if(m.state[t])send(res,{t,k:m.id,v:m.state[t]});
-      p.beat=setInterval(()=>send(res,{ping:Date.now()}),6000);p.beat.unref();
+      p.beat=setInterval(()=>send(res,{ping:clock()}),6000);p.beat.unref();
       res.on('close',()=>end(p));return
     }
     const p=peers.get(data.id);if(!p||p.token!==data.token)return fail(403);
@@ -41,10 +42,16 @@ export function localRooms(){
     if(url!=='/ar/write')return fail(404);
     const {t,v,seq}=data;
     if(!topics.includes(t)||!Number.isSafeInteger(seq)||v!==null&&(!v||typeof v!=='object'||Array.isArray(v)))return fail();
-    if(Date.now()-p.window>1000){p.window=Date.now();p.calls=0}
+    if(clock()-p.window>1000){p.window=clock();p.calls=0}
     if(++p.calls>85)return fail(429);
     if(seq>(p.seq[t]||0)){
-      p.seq[t]=seq;update(p,t,v===null?null:{...v,uid:p.id,ts:Date.now()})
+      const now=clock();
+      if(t==='bambu'&&v){
+        if(!p.state.city||!['egrang','kentong','gasing'].includes(v.game)||
+          typeof v.feed!=='string'||v.feed.length>960||!/^[0-9]*$/.test(v.feed))return fail();
+        if(!v.born)v.born=now
+      }
+      p.seq[t]=seq;update(p,t,v===null?null:{...v,uid:p.id,ts:now})
     }
     return fail(204)
   }

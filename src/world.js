@@ -1,3 +1,4 @@
+import {kampung,mast as bambooMast} from './bambu.js';
 import {courtyard} from './bosbambu.js';
 import {BOSBAMBU} from './jawara.js';
 import {addChampions,updateChampions} from './pesilat.js';
@@ -104,13 +105,13 @@ box(scene,'#ac9472',24,.08,25,11,.16,11,false);box(scene,'#476664',25,.19,26,8.5
 sign(scene,'SIRKUIT SEPEDA','Balap keliling kota',-33,3.0,4);
 for(const [x,z] of [[-21,10],[-12,10],[-21,-8],[-12,-8],[14,-9],[21,8],[11,24],[-10,24]])building(scene,coll,x,z,5.8,5.3,2.5+rnd()*.6,['#cab89c','#b8bfae','#ceb4a3','#a9b5a2'][Math.floor(rnd()*4)],['#855c49','#748078','#987252'][Math.floor(rnd()*3)]);
 for(const x of [-39,-5,5,39])for(let z=-40;z<=40;z+=8){if(Math.abs(z)<5||Math.abs(z-33)<5||Math.abs(z+33)<5)continue;tree(scene,x,z,.75+rnd()*.35)}
-for(const z of [-39,39])for(let x=-28;x<=28;x+=8)if(Math.abs(x)>5)tree(scene,x,z,.9);
+for(const z of [-39,39])for(let x=-28;x<=28;x+=8)if(Math.abs(x)>5)tree(scene,x,z===39&&Math.abs(x)>8?43.2:z,.9);
 const posts=roadside();
 for(const row of posts.rows)for(const pole of row){
   lamppost(scene,pole);postsInView.push({model:pole.model,x:pole.x,z:pole.z,r:.128});coll.push(postBounds(pole.x,pole.z,.126,'lamp'))
 }
 for(const f of posts.flags){
-  const mast=obj(scene,'cyl','#9b9e9a',f.x,f.y+2.05,f.z,.026,4.1,.026);
+  const mast=bambooMast(scene,f);
   mast.name='Tiang umbul';postsInView.push({model:mast,x:f.x,z:f.z,r:.042});coll.push(postBounds(f.x,f.z,.046,'flag'))
 }
 for(let i=0;i<11;i++){
@@ -158,7 +159,9 @@ const fans=[
 const checkpoint=new T.Mesh(new T.TorusGeometry(1.7,.11,8,40),new T.MeshBasicMaterial({color:'#d6ff76',transparent:true,opacity:.9}));checkpoint.visible=false;scene.add(checkpoint);
 const challengers=addChampions(coll);
 courtyard(scene,BOSBAMBU,ground(BOSBAMBU.x,BOSBAMBU.z),coll,postsInView);
-return {scene,coll,posts,postsInView,markers,npcs,challengers,checkpoint,fans,sky:scene.userData.district.sky,labels:scene.children.filter(o=>o.userData.label),update(dt,player=null,profile=null){
+const village=kampung(scene,coll,posts);
+return {scene,village,coll,posts,postsInView,markers,npcs,challengers,checkpoint,fans,sky:scene.userData.district.sky,labels:scene.children.filter(o=>o.userData.label),update(dt,player=null,profile=null){
+  village.update(dt);
   updateChampions(scene,challengers,player,dt,profile);
   for(const [i,c] of fans.entries())if(c.visible){
     animateCharacter(c,dt,{});

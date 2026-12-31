@@ -1,6 +1,6 @@
 // Satu halaman berisi mesin, seluruh logika dan seluruh tekstur.
 // Pemasangan gagal dengan aman jika halaman belum selesai terbit atau terpotong.
-const BUILD='0.4.8';
+const BUILD='0.4.9';
 const base=new URL(self.registration.scope);
 const prefix='anak-rantau-pwa:'+base.href+'@';
 const CACHE=prefix+BUILD;
@@ -36,8 +36,9 @@ self.addEventListener('activate',event=>{
   event.waitUntil((async()=>{
     const ready=await (await caches.open(CACHE)).match(entry);
     if(!ready)return;
+    await self.clients.claim();
     for(const name of await caches.keys()){
-      if(name!==CACHE&&name.startsWith(prefix))await caches.delete(name);
+      if(name!==CACHE&&name.startsWith(prefix)&&!compatible(name.slice(prefix.length)))await caches.delete(name);
       if(/^anak-rantau-v0[.][0-4][.][0-9]+$/.test(name)){
         const old=await caches.open(name);
         for(const key of await old.keys()){
@@ -47,7 +48,6 @@ self.addEventListener('activate',event=>{
         if(!(await old.keys()).length)await caches.delete(name)
       }
     }
-    await self.clients.claim()
   })())
 });
 self.addEventListener('fetch',event=>{
@@ -70,5 +70,13 @@ self.addEventListener('fetch',event=>{
       if(compatible(await version(fresh)))return fresh
     }catch{}
     return saved||Response.error()
+  })())
+});
+// Tampilkan status luring hanya setelah rilis yang benar tersimpan dan aktif.
+self.addEventListener('message',event=>{
+  if(event.data!=='ar-version'||!event.ports?.[0])return;
+  event.waitUntil((async()=>{
+    const complete=await (await caches.open(CACHE)).match(entry);
+    event.ports[0].postMessage(complete?BUILD:'')
   })())
 });

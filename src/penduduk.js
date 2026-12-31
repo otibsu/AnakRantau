@@ -2,8 +2,8 @@
 const tambahan=[
   // Kontrakan dan gang di belakang rumah
   ['Galih','parcel',9.8,5.4,9.8,10.43,'Nomor tujuh rumah yang catnya hijau itu, ya?','Dari tadi muter nyari alamat. Patokannya pohon, di sini pohon semua!'],
-  ['Deni','chat',14.35,4.6,14.35,8.4,'Kami lagi bahas jadwal ronda. Kamu tinggal di blok mana?','Kalau pulang malam, lewat jalan yang banyak lampunya.'],
-  ['Rijal','chat',15.68,5,15.68,8.4,'Deni kebagian ronda, aku yang masak mi. Adil, kan?','Tadi kuminta dua telur. Dikasih dua bungkus bumbu.'],
+  ['Deni','chat',14.35,4.6,14.35,8.4,'Sudah lihat pos ronda bambu BosBambu? Kamu tinggal di blok mana?','Kalau pulang malam, lewat jalan yang banyak lampunya.'],
+  ['Rijal','chat',15.68,5,15.68,8.4,'Coba tirukan ketukan kentongan di Kampung Bambu. Aku sering salah pas ketukan terakhir!','Tadi kuminta dua telur. Dikasih dua bungkus bumbu.'],
   ['Haris','sweep',17.1,4.6,17.1,10.5,'Pelan sedikit, ya. Daun yang kusapu bisa terbang lagi.','Makasih sudah lewat pinggir, tinggal satu sudut lagi.'],
   ['Ilham','phone',26.9,6,26.9,12,'Sebentar, aku lagi kirim lokasi kontrakan ke teman.','Patokannya gang kecil sebelah gelanggang.'],
   ['Adit','bag',4,20,7,20,'Belanja buat anak-anak kontrakan. Satu rumah doyan sambal.','Harga cabai lagi lumayan. Untung tadi sempat nawar.'],

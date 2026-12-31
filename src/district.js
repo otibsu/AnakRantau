@@ -130,7 +130,7 @@ export function district(scene){
       }
     }
   }
-  function street({rows,flags}){
+  function street({rows}){
     for(const row of rows)for(let j=1;j<row.length;j++){
       for(let k=0;k<3;k++){
         const a=row[j-1].pins[k],b=row[j].pins[k];
@@ -142,17 +142,10 @@ export function district(scene){
         }
       }
     }
-    for(const {x,z,y} of flags){
-      for(let i=0;i<11;i++){
-        const point=(v,h)=>[x-v*1.42,y+4-h*.46-.23*v+.06*Math.sin(v*9),z+Math.sin(v*12)*.12];
-        const a=i/11,b=(i+1)/11;
-        for(let h=0;h<2;h++)metal.quad(point(a,h),point(b,h),point(b,h+1),point(a,h+1),-1,h?.98:[.8,.018,.013])
-      }
-    }
     walls.mesh(scene,'Fasad warung dan rumah','kampung');
     roofs.mesh(scene,'Atap genteng','tanah',{bumpMap:texture('tanah'),bumpScale:.08});
     leaves.mesh(scene,'Daun kelapa',null);
-    metal.mesh(scene,'Tiang, kabel dan bendera',null)
+    metal.mesh(scene,'Tiang dan kabel',null)
   }
   return {sky,facade,palm,street}
 }

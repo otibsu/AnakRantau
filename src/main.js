@@ -1,3 +1,4 @@
+import {Festival} from './festival.js';
 import {Roster} from './roster.js';
 import {makeChampion,nearbyJawara} from './pesilat.js';
 import {findJawara,unlocked,awardWin} from './jawara.js';
@@ -25,8 +26,9 @@ const angle=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t;
 export class Game{
 constructor(){
 this.mode='start';this.profile=loadProfile();this.input=new Input();this.studio=makeStudio();this.renderer=makeRenderer(el('scene'));this.camera=new T.PerspectiveCamera(48,1,.065,200);this.target=new T.Vector3();this.player=new T.Group();this.player.position.set(8,.02,11);this.sound=true;this.ui=new UI(this);this.creator=new Creator(this);this.netState='Offline';this.remotes=new Map();this.net=new Network(p=>this.updateRemotes(p),s=>{this.netState=s;if(this.onlineStatus?.isConnected)this.onlineStatus.textContent=s});this.route=ROUTE;this.near=null;this.lastSave=0;this.lastMap=0;this.lastHud=0;this.clock=new T.Clock();this.input.orbit=.38;this.player.rotation.y=-.3;
-this.playful=false;this.football=new Football(this);this.market=new Market(this);this.roster=new Roster(this);
+this.playful=false;this.football=new Football(this);this.market=new Market(this);this.roster=new Roster(this);this.festival=new Festival(this);
 this.net.onDrop=reason=>{this.gesture=null;this.playful=false;this.nudge=null;
+ if(this.festival.pair&&!this.festival.pair.complete){this.festival.pair.abort(reason);return}
  if(this.football.active&&this.football.room)this.football.finish(reason);else this.ui.toast(reason)};
 this.bind();this.resize();this.frame=()=>{this.elapsed=this.clock.getDelta();const dt=Math.min(.10,this.elapsed);this.update(dt,performance.now());requestAnimationFrame(this.frame)};requestAnimationFrame(this.frame);
 }
@@ -80,7 +82,9 @@ refreshCharacter(){const old=this.player;this.player=makeCharacter(this.profile)
 save(){if(this.trial||!this.profile)return;if(this.mode==='world'){this.profile.position=[this.player.position.x,this.player.position.z]}saveProfile(this.profile);this.ui.update()}
 reward(cash,xp){const old=level(this.profile);this.profile.cash+=cash;this.profile.xp+=xp;this.save();if(level(this.profile)>old)this.ui.toast('Level naik! LV. '+level(this.profile))}
 travel(id){if(this.mode!=='world')return;const p=PLACES.find(x=>x.id===id);if(!p)return;this.player.userData.pace=0;this.moveAmount=0;this.near=null;this.talking=null;
-  this.ui.speech();placePlayer(this.world,this.player,p.x,p.z);this.player.rotation.y=0;this.snapCamera();this.save()}
+  this.ui.speech();placePlayer(this.world,this.player,p.x,p.z);this.player.rotation.y=0;
+  if(p.id.startsWith('bambu')){this.input.orbit=Math.PI;this.player.rotation.y=0}
+  this.snapCamera();this.save()}
 pose(){return{visible:this.mode==='world',fun:this.playful&&!this.ui.open,gesture:this.gesture,x:this.player.position.x,z:this.player.position.z,yaw:this.player.rotation.y,move:this.moveAmount||0}}
 updateRemotes(players){const now=this.net?.wire?.now()??Date.now(), entries=Object.entries(players).filter(([,v])=>v&&Number.isFinite(v.x)&&Number.isFinite(v.z)&&Math.abs(v.x)<=44&&Math.abs(v.z)<=44&&Number.isFinite(v.yaw)&&(!v.ts||now-v.ts<60000)).slice(0,24);
 const active=new Set(entries.map(([id])=>id));for(const [id,remote]of this.remotes)if(!active.has(id)){releaseRig(remote.model);this.remotes.delete(id)}for(const [id,v]of entries){let r=this.remotes.get(id),signature=[v.face,v.skin,v.hair,v.body,v.shirt,v.details].join('/');if(!r||r.signature!==signature){if(r)releaseRig(r.model);let model=makeCharacter(normalize({...v,...unpackLook(v.details),inventory:Object.keys(COLORS)}));model.position.set(v.x,.02,v.z);this.world.scene.add(model);r={model,signature};this.remotes.set(id,r)}r.pose=v;r.model.visible=this.mode==='world'}
@@ -88,7 +92,7 @@ const active=new Set(entries.map(([id])=>id));for(const [id,remote]of this.remot
 sfx(freq=220){if(!this.sound)return;try{this.audio??=new (window.AudioContext||window.webkitAudioContext)();if(this.audio.state==='suspended')this.audio.resume().catch(()=>{});let o=this.audio.createOscillator(),g=this.audio.createGain();o.frequency.value=freq;o.type='triangle';g.gain.setValueAtTime(.045,this.audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,this.audio.currentTime+.10);o.connect(g);g.connect(this.audio.destination);o.start();o.stop(this.audio.currentTime+.11)}catch{}}
 interact(){if(this.mode!=='world'||this.ui.open||!this.near)return;if(this.near.kind==='resident')return this.greet(this.near);
   if(this.near.kind==='jawara')return this.roster.open(this.near.id);
-  const p=this.near.id;this.sfx(460);if(p==='futsal')this.ui.futsal();else if(p==='work')this.ui.work();else if(p==='gym')this.ui.training();else if(p==='arena')this.ui.arena();else if(p==='race')this.ui.race();else if(p==='panco')this.ui.panco();else if(p==='shop')this.ui.shop('shirt');else if(p==='coffee')this.ui.shop('food');else this.ui.profile()}
+  const p=this.near.id;this.sfx(460);if(this.near.offset!=null&&p.startsWith('bambu'))return this.festival.list(this.near);if(p==='futsal')this.ui.futsal();else if(p==='work')this.ui.work();else if(p==='gym')this.ui.training();else if(p==='arena')this.ui.arena();else if(p==='race')this.ui.race();else if(p==='panco')this.ui.panco();else if(p==='shop')this.ui.shop('shirt');else if(p==='coffee')this.ui.shop('food');else this.ui.profile()}
 moveModel(model,dx,dz,dt,speed,bounds=null,coll=true){const x=model.position.x+dx*speed*dt,z=model.position.z+dz*speed*dt;const ok=(x,z)=>bounds?Math.abs(x-bounds.x)<bounds.r&&Math.abs(z-bounds.z)<bounds.r:coll?canMove(this.world,x,z):Math.abs(x)<43&&Math.abs(z)<43;if(ok(x,model.position.z))model.position.x=x;if(ok(model.position.x,z))model.position.z=z;if(Math.hypot(dx,dz)>.03)model.rotation.y=angle(model.rotation.y,Math.atan2(dx,dz),Math.min(1,dt*12))}
 greet(n){
   if(this.mode!=='world'||this.ui.open||!n||dist(this.player,n.model)>2.1)return;
@@ -381,15 +385,28 @@ if(this.football?.active)return this.football.step(Math.min(.25,this.elapsed||dt
 if(this.mode==='start'){if(this.input.take('escape')&&this.ui.open)this.ui.close();return}
 if(this.mode==='creator'){this.creator.render(dt,now);return}
 if(this.mode==='market')return this.market.update(dt);
+if(this.mode==='bambu')return this.festival.update(this.elapsed||dt);
 if(this.mode==='roster')return this.roster.update(dt);
 if(this.mode==='panco'){this.pancoUpdate(Math.min(1,this.elapsed||dt));return}
 if(this.input.take('escape')){if(this.ui.open)this.ui.close();else if(this.talking){this.talking=null;this.ui.speech()}else this.ui.menu()}
-if(!this.ui.open){if(this.mode==='world')this.worldMove(dt);else if(this.mode==='fight')this.fightUpdate(dt,now);else if(this.mode==='race')this.raceUpdate(dt,now);if(this.mode==='start'||this.mode==='roster'||this.mode==='market'||this.mode==='panco'||this.mode==='creator')return;this.world.update(dt,this.mode==='world'?this.player.position:null,this.profile)}
+if(!this.ui.open){if(this.mode==='world')this.worldMove(dt);else if(this.mode==='fight')this.fightUpdate(dt,now);else if(this.mode==='race')this.raceUpdate(dt,now);if(this.mode==='bambu'||this.mode==='start'||this.mode==='roster'||this.mode==='market'||this.mode==='panco'||this.mode==='creator')return;this.world.update(dt,this.mode==='world'?this.player.position:null,this.profile)}
 if(this.mode==='fight'){
   duelCamera(this.match,this.camera,dt,this.reducedMotion)
 }else this.worldCamera(dt)
-for(const r of this.remotes.values()){r.model.visible=this.mode==='world';const v=r.pose;r.model.position.lerp(new T.Vector3(v.x,ground(v.x,v.z),v.z),Math.min(1,dt*8));r.model.rotation.y=angle(r.model.rotation.y,v.yaw,Math.min(1,dt*8));animateCharacter(r.model,dt,{move:clamp(Number(v.move)||0,0,1.3),terrain:true});
-  if(this.net?.wire)gesturePose(r.model,v,this.net.wire.now())
+for(const r of this.remotes.values()){
+  const v=r.pose,nowPeer=this.net.wire?.now()??Date.now(),age=nowPeer-v.ts,model=r.model;
+  model.visible=this.mode==='world'&&!(age>15000);
+  if(!model.visible)continue;
+  const point=model.position,gap=Math.hypot(point.x-v.x,point.z-v.z);
+  // Perjalanan cepat tidak membuat tubuh meluncur melewati rumah atau pagar.
+  const snap=gap>3.2,blend=snap?1:1-Math.exp(-dt*11);
+  point.x+=(v.x-point.x)*blend;point.z+=(v.z-point.z)*blend;
+  point.y=ground(point.x,point.z);
+  model.rotation.y=angle(model.rotation.y,v.yaw,blend);
+  const pace=snap||age>530?0:clamp(Number(v.move)||0,0,1.3);
+  r.gait=snap?0:(r.gait||0)+(pace-(r.gait||0))*(1-Math.exp(-dt*19));
+  animateCharacter(model,dt,{move:r.gait,terrain:true});
+  if(this.net?.wire)gesturePose(model,v,nowPeer)
 }
 if(this.mode==='world')this.ui.peers?.(closestPeer(this));else hide('peerDock');
 if(this.mode==='world'){this.net.tick(now,this.profile,this.pose());if(now-this.lastSave>4500){this.save();this.lastSave=now}}

@@ -1,11 +1,13 @@
+import {HAMLETS} from './bambu.js';
 import {cleanWins} from './jawara.js';
 import {RESIDENTS} from './streets.js';
-export const VERSION='0.4.8';
+export const VERSION='0.4.9';
 export const SAVE_KEY='anak-rantau.profile.v1';
 export const COLORS={teal:'#264d48',navy:'#283a60',cream:'#c9bda2',brick:'#a84e38',black:'#292d30',orange:'#e68d35',olive:'#718050'};
 export const SKINS=['#a9714c','#d5aa84','#805137'];
 export const COSTUMES=[{id:'teal',name:'Kaos hijau',price:0},{id:'navy',name:'Kaos dongker',price:0},{id:'cream',name:'Kaos krem',price:0},{id:'brick',name:'Kaos bata',price:3500},{id:'black',name:'Kaos hitam',price:5000},{id:'orange',name:'Jersey oranye',price:6500},{id:'olive',name:'Kaos zaitun',price:4200}];
 export const PLACES=[
+...HAMLETS.map(p=>({...p,desc:'Egrang, gasing dan kentongan',color:'#ffe47e',icon:'▥'})),
 {id:'futsal',name:'Lapangan Futsal',desc:'Futsal 3 lawan 3',x:-8,z:16,color:'#47e0fe',icon:'⚽'},
 {id:'home',name:'Kontrakan',desc:'Istirahat dan ubah karakter',x:8,z:8,color:'#a6c1a6',icon:'⌂'},
 {id:'work',name:'Kawasan Industri',desc:'Kerja harian dan upah',x:-31,z:-23,color:'#eab26b',icon:'▣'},
@@ -31,6 +33,10 @@ v.inventory=[...new Set([...d.inventory,...(Array.isArray(v.inventory)?v.invento
 for(const k of ['cash','xp','work','wins','races','training','panco'])v[k]=Math.floor(finite(v[k],d[k],0,1e8));
 v.fitness=finite(v.fitness,1,1,5);
 v.jawara=cleanWins(v.jawara);
+if(v.bambu&&typeof v.bambu==='object'){
+  v.bambu=Object.fromEntries(['egrang','gasing','kentong'].filter(k=>Number(v.bambu[k])>0)
+    .map(k=>[k,Math.floor(finite(v.bambu[k],0,0,1500))]))
+}else delete v.bambu;
 v.met=RESIDENTS.map(row=>row[0]).filter(id=>Array.isArray(v.met)&&v.met.includes(id));
 v.position=Array.isArray(v.position)&&v.position.length===2?v.position.map((x,i)=>finite(x,d.position[i],-43,43)):d.position;return v;
 }

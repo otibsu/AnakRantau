@@ -48,6 +48,7 @@ export class Creator{
     const g=this.game;
     el('padStatus').onclick=()=>g.ui.padGuide();
     el('guide').onclick=()=>g.ui.modal('Cara bermain',[
+      para('Buka Menu → Kampung Bambu untuk bermain egrang, gasing dan kentongan. Gunakan J dan L, panah kiri dan kanan, atau tombol di tepi layar. Pilih Tanding berdua, lalu masukkan kode ruang dan pilih permainan yang sama dengan teman.'),
       para('Buat karakter, lalu buka peta Lokasi dan pilih Kawasan Industri untuk memulai kerja pertamamu.'),
       para('Pilih gambar di Latihan cepat untuk mencoba duel, futsal, panco atau balap sepeda. Latihan tidak mengubah uang, EXP atau rekor.'),
       para('Pilih nama BosBambu di halaman awal untuk menghadapi sang jawara atau melihat petarung Karawang dan Bekasi. Dari kota, buka Menu → Jawara daerah untuk berburu gelar. Cari tanda wajik di peta atau tekan Temui. Kalahkan tiga preman setempat untuk membuka bosnya. Setelah delapan kemenangan berbeda, tantang BosBambu.'),
