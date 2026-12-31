@@ -24,7 +24,7 @@ const asset=p=>{
 };
 const textures={};
 for(const file of readdirSync(join(base,'assets/rantau')).sort()){
- if(!file.endsWith('.webp')||['senja.webp','peron.webp','warung.webp'].includes(file))continue;
+ if(!file.endsWith('.webp')||file.startsWith('menu-')||['senja.webp','peron.webp','warung.webp'].includes(file))continue;
  textures[basename(file,'.webp')]=asset('assets/rantau/'+file)
 }
 for(const dir of ['vendor','src']){

@@ -45,9 +45,12 @@ function direction(state,dt){
 const available=e=>e&&!e.disabled&&!e.classList?.contains('hidden')&&!e.closest?.('.hidden,[hidden]')&&(!e.getClientRects||e.getClientRects().length);
 const visible=nodes=>Array.from(nodes).filter(available);
 const query=id=>visible($(id)?.querySelectorAll?.('button,input:not([type=hidden]),select')||[]);
+export function titleButtons(){
+  return visible(['continueBtn','startBtn','quickFight','quickBall','quickPanco','quickRace','coverJawara','guide','coverAudio','coverScreen','padStatus'].map($));
+}
 function menuKeys(g){
   if(g.ui.open)return [...query('modalBody'),$('modalClose')];
-  if(g.mode==='start')return visible(['continueBtn','startBtn','quickFight','quickBall','coverJawara','guide','padStatus','coverAudio','coverScreen'].map($));
+  if(g.mode==='start')return titleButtons();
   if(g.mode==='creator')return query('creator');
   if(g.football?.ask)return query('ftAsk');
   if(g.football?.done)return query('ftResults');

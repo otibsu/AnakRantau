@@ -99,7 +99,7 @@ export class Roster{
   constructor(game){
     this.g=game;
     this.observer=new ResizeObserver(()=>this.resize());
-    el('coverJawara').onclick=()=>this.open();
+    el('coverJawara').onclick=()=>this.open('bosbambu');
     el('jBack').onclick=()=>this.close();
     el('jKarawang').onclick=()=>this.city(0);el('jBekasi').onclick=()=>this.city(1);
     el('jFinal').onclick=()=>this.city(2);

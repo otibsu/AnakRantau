@@ -1,4 +1,4 @@
-# ANAK RANTAU v0.4.7
+# ANAK RANTAU v0.4.8
 
 ## Membuka permainan
 
@@ -6,16 +6,30 @@ Buka `index.html` di Chrome, Edge, atau Firefox untuk mencoba perjalanan, bela d
 
 ## Memperbarui situs GitHub Pages
 
-Gunakan patch ini untuk memperbarui v0.4.6 ke v0.4.7. Paket memuat berkas yang berubah atau baru.
+Gunakan patch ini untuk memperbarui v0.4.7 ke v0.4.8. Paket memuat berkas yang berubah atau baru.
 
 1. Buat cadangan folder game. Ekstrak ZIP di folder yang memuat `index.html` lama. Gabungkan subfolder dan timpa berkas yang namanya sama. Biarkan `src/firebase-config.js` tetap di tempatnya.
 2. Unggah semua isi patch dalam satu commit ke folder yang diterbitkan GitHub Pages. Pastikan `index.html` dan `sw.js` sejajar di folder itu. Jangan menaruhnya di dalam subfolder tambahan.
-3. Setelah GitHub Pages selesai menerbitkan perubahan, tutup tab game dan aplikasi lama. Buka [ANAK RANTAU v0.4.7](https://otibsu.github.io/AnakRantau/?v=0.4.7) satu kali saat terhubung ke internet.
-4. Cek tulisan **v0.4.7** pada halaman awal. Jika masih muncul versi lama, tekan Ctrl+Shift+R di PC atau buka kembali alamat tadi di Chrome Android. Cek juga cabang dan folder publik di pengaturan Pages. Pertahankan data situs dan pilih **Lanjutkan** untuk memuat karakter lama.
+3. Setelah GitHub Pages selesai menerbitkan perubahan, tutup tab game dan aplikasi lama. Buka [ANAK RANTAU v0.4.8](https://otibsu.github.io/AnakRantau/?v=0.4.8) satu kali saat terhubung ke internet.
+4. Cek tulisan **v0.4.8** pada halaman awal. Jika masih muncul versi lama, tekan Ctrl+Shift+R di PC atau buka kembali alamat tadi di Chrome Android. Cek juga cabang dan folder publik di pengaturan Pages. Pertahankan data situs dan pilih **Lanjutkan** untuk memuat karakter lama.
+
+## Layar awal
+
+Pilih **Mulai perjalanan** untuk membuat karakter. Bila sudah ada simpanan, **Lanjutkan** menampilkan nama dan level. Tombol **Karakter baru** meminta konfirmasi terlebih dahulu.
+
+Di PC gunakan tombol panah untuk memilih tombol dan tekan Enter untuk membuka. Ikon buku di kanan atas membuka panduan. Di HP, ketuk langsung salah satu gambar.
+
+Keempat gambar **Latihan cepat** dapat dipilih tanpa profil. Duel, futsal 3v3, panco dan balap sepeda menggunakan lawan komputer. Uang, EXP dan catatan kompetisi di kota tetap utuh. Untuk kembali, gunakan panah keluar di panco atau pilih keluar dari menu pertandingan. Panco memakai tombol J atau Dorong. Dalam balapan ikuti lingkaran hijau, lalu tahan Shift atau Kayuh untuk mempercepat sepeda.
+
+Ilustrasi senja dan empat ilustrasi latihan hanya digunakan di menu. Adegan berikutnya memakai model 3D permainan. Saat membangun ulang, simpan seluruh gambar menu di `assets/rantau/` dan jalankan `node tools/build.mjs`.
+
+## Gambar saat tautan dibagikan
+
+Berkas `assets/share/anak-rantau-048.jpg` dipakai untuk pratinjau tautan GitHub Pages. Jika pindah alamat situs, sesuaikan alamat absolut pada `og:image` di `tools/template.html` lalu bangun ulang. Layanan berbagi dapat menyimpan pratinjau lama untuk sementara. Permainan lokal tidak bergantung pada tautan ini.
 
 ## Langsung coba BosBambu
 
-1. Di halaman awal, pilih **Jawara daerah → BosBambu**. Tekan **360°** untuk melihat seluruh badan. Geser pada model untuk mengatur sudut, atau tekan panah kiri dan kanan. Tekan **360°** sekali lagi untuk kembali.
+1. Di halaman awal, pilih **BosBambu**. Tekan **360°** untuk melihat seluruh badan. Geser pada model untuk mengatur sudut, atau tekan panah kiri dan kanan. Tekan **360°** sekali lagi untuk kembali.
 2. Pilih **Lihat jurus** untuk menyaksikan rangkaian pembuka Sabet Tiga Ruas. Pilih **Latihan** untuk masuk ke gelanggang, termasuk jika belum membuat karakter. Latihan tidak mengubah kemenangan, uang, inventaris atau EXP.
 3. Di mode cerita, kalahkan delapan lawan berbeda dari Karawang dan Bekasi. Masuk ke **Menu → Jawara daerah → BosBambu** lalu pilih **Temui** untuk pergi ke Pelataran Bambu atau **Tantang** untuk langsung memulai duel.
 4. BosBambu memulai duel dengan silat. Saat HP tersisa 68 atau kurang, ia beralih ke karate. Pada 32 HP atau kurang ia memakai boxing. Ia menyelesaikan serangan sebelumnya sebelum berganti aliran. Hindari serangan berulang yang mudah dibaca. Balas saat ia menarik kaki.
@@ -29,7 +43,7 @@ Panjang langkah mengikuti perpindahan karakter. Kaki tumpu bertahan di tempat, l
 
 Sambungkan gamepad lewat USB atau Bluetooth. Buka game di tab aktif dan tekan lalu lepaskan satu tombol agar stik dikenali. Gunakan situs HTTPS untuk akses gamepad yang lebih andal. Bila gamepad belum terdeteksi, coba muat ulang sesudah stik tersambung. Periksa juga izin peramban. Panduan di bagian bawah mengikuti perangkat terakhir yang digunakan.
 
-Jika posisi tombol berbeda, buka **Panduan bermain → Kontrol gamepad → Sesuaikan empat tombol**. Pengaturan ini juga tersedia di **Menu → Kontrol & pengaturan**. Tekan dan lepaskan tombol sesuai urutan ✕, ○, □, △. Pemetaan tersimpan di peramban pada perangkat tersebut.
+Jika posisi tombol berbeda, buka **Ikon buku → Kontrol gamepad → Sesuaikan empat tombol**. Pengaturan ini juga tersedia di **Menu → Kontrol & pengaturan**. Tekan dan lepaskan tombol sesuai urutan ✕, ○, □, △. Pemetaan tersimpan di peramban pada perangkat tersebut.
 
 | Aktivitas | Gamepad | Keyboard atau mouse |
 | --- | --- | --- |
@@ -62,7 +76,7 @@ Dekati warga dan tekan **E** atau **✕**. Di HP, ketuk **Sapa**. Mereka menoleh
 
 ## Jawara daerah
 
-Pilih **Jawara daerah** di halaman awal untuk **Latihan bebas**. Pilih kota, pilih lawan, lalu tekan **Lihat jurus** untuk mempelajari gerakan pembukanya. Tekan **Latihan** untuk mencobanya di arena. Hasil latihan tidak menambah uang, EXP atau rekor. Bos yang masih terkunci dapat memperagakan jurusnya.
+Pilih **BosBambu** di halaman awal untuk **Latihan bebas**. Pilih kota, pilih lawan, lalu tekan **Lihat jurus** untuk mempelajari gerakan pembukanya. Tekan **Latihan** untuk mencobanya di arena. Hasil latihan tidak menambah uang, EXP atau rekor. Bos yang masih terkunci dapat memperagakan jurusnya.
 
 Untuk bermain dengan progres, pilih **Buat karakter** atau **Mode cerita** di layar yang sama. Jika sudah berada di kota, buka **Menu → Jawara daerah**. Pilih **Tantang** untuk langsung berduel atau **Temui** untuk berpindah ke dekat lawan. Ketika berada di dekat penanda wajik, tekan **E** atau ketuk **Tantang** untuk membuka kartu lawan.
 
@@ -143,7 +157,7 @@ Lampu berada di trotoar dan menghadap ke jalan. Setiap kabel memanjang dari isol
 
 ## Pemulihan saat halaman gagal dimuat
 
-Versi ini juga memuat perbaikan ekspresi panco. Bila konsol masih merujuk ke `bootstrap.js?v=0.4.1` atau `panco.js:4`, periksa halaman yang diterbitkan. Berkas `index.html` baru berukuran sekitar 6,8 MB, memiliki penanda `ar-build` 0.4.7 dan berakhir dengan penanda `ar-finish-0.4.7`. Pembaruan PWA tersimpan setelah berkas lengkap tersedia. Jika salah satu server sempat mengirim versi lama, PWA yang sudah memuat v0.4.7 tetap memakai salinan terbaru di perangkat.
+Versi ini juga memuat perbaikan ekspresi panco. Bila konsol masih merujuk ke `bootstrap.js?v=0.4.1` atau `panco.js:4`, periksa halaman yang diterbitkan. Berkas `index.html` baru berukuran sekitar 6,8 MB, memiliki penanda `ar-build` 0.4.8 dan berakhir dengan penanda `ar-finish-0.4.8`. Pembaruan PWA tersimpan setelah berkas lengkap tersedia. Jika salah satu server sempat mengirim versi lama, PWA yang sudah memuat v0.4.8 tetap memakai salinan terbaru di perangkat.
 
 ## Mode daring dan pemeliharaan
 
@@ -191,4 +205,4 @@ Untuk saling senggol, kedua pemain memilih Mode Usil hingga tertulis Aktif di me
 
 ## Batas pengujian
 
-Pengujian otomatis mencakup pemuatan skrip HTML dengan simulasi tombol dan elemen halaman, penyimpanan gelar, gerak lima puluh warga, posisi telapak di tepi trotoar, waktu benturan, gerak sendi, kendali dua pemain, pemutaran efek dengan simulasi Web Audio, letak tiang, simulasi bola, aturan gol, kontrol, data avatar, senggolan dan simulasi pertandingan enam pemain. Versi ini belum diuji langsung di peramban perangkat fisik, gamepad fisik atau proyek Firebase aktif. Peramban, jenis perangkat dan kualitas koneksi dapat memengaruhi respons kontrol. Futsal daring memakai perangkat pemandu sehingga ditujukan untuk laga persahabatan. Duel dan panco dapat dimainkan melawan komputer atau berdua pada satu perangkat. Balap sepeda memakai lawan komputer.
+Pengujian otomatis mencakup pemuatan skrip HTML dengan simulasi tombol dan elemen halaman, penyimpanan gelar, gerak lima puluh warga, posisi telapak di tepi trotoar, waktu benturan, gerak sendi, kendali dua pemain, pemutaran efek dengan simulasi Web Audio, letak tiang, simulasi bola, aturan gol, kontrol, data avatar, senggolan dan simulasi pertandingan enam pemain. Layar awal, pembuatan karakter, pemuatan karakter lama dan tombol latihan juga diuji di Chromium dengan ukuran layar PC dan simulasi sentuh. Versi ini belum diuji langsung di peramban perangkat fisik, gamepad fisik atau proyek Firebase aktif. Peramban, jenis perangkat dan kualitas koneksi dapat memengaruhi respons kontrol. Futsal daring memakai perangkat pemandu sehingga ditujukan untuk laga persahabatan. Duel dan panco dapat dimainkan melawan komputer atau berdua pada satu perangkat. Balap sepeda memakai lawan komputer.

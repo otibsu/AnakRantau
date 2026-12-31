@@ -235,3 +235,52 @@ test('Kaki kiri dan kanan mengambil tinggi jalan dan trotoar secara terpisah',()
   assert(Math.abs(feet[0].y-.055-.032)<.008);assert(Math.abs(feet[1].y-.158-.032)<.008);
   releaseRig(actor)
 });
+
+test('Kartu panco tidak membuat simpanan atau memberi hadiah dan bisa diulang',()=>{
+  for(const p of [null,initialProfile('Dewi',{cash:41600,xp:302,panco:7})]){
+    const {g,get,click,stored}=simulateBundle(p,!p),before=stored(),original=g.profile;
+    click('quickPanco');
+    assert.equal(g.mode,'panco');assert.equal(g.trial.kind,'panco');
+    assert.equal(g._world,undefined);assert.equal(get('pancoBack').textContent,'Halaman awal');
+    g.pancoTap(0);g.match.value=100;g.pancoUpdate(.016);
+    assert.equal(g.match.winner,0);
+    assert.equal(g.profile.panco,p?.panco||0);assert.equal(g.profile.cash,p?.cash||2500);
+    assert.doesNotMatch(get('pancoHint').textContent,/Rp|EXP/);
+    g.save();assert.equal(stored(),before);
+    click('pancoAgain');assert.equal(g.match.phase,'ready');
+    click('pancoExit');assert.equal(g.mode,'start');assert.equal(g.trial,null);
+    assert.equal(g.profile,original);assert.equal(stored(),before);
+    click('quickPanco');g.pancoTap(0);g.match.time=.001;g.pancoUpdate(.015);
+    click('pancoBack');assert.equal(g.mode,'start');assert.equal(stored(),before)
+  }
+});
+
+test('Latihan balap membersihkan sepeda, lawan dan penanda saat finis atau batal',()=>{
+  for(const p of [null,initialProfile('Dika',{xp:315,cash:6500,races:2,position:[10,7]})]){
+    const {g,get,click,stored}=simulateBundle(p,!!p),before=stored(),original=g.profile;
+    g.input.orbit=.74;click('quickRace');assert.equal(g.mode,'race');
+    assert.equal(g.match.bots.length,3);assert(g.world.checkpoint.visible);
+    assert.notEqual(g.profile,original);
+    const bikes=[g.player,...g.match.bots.map(b=>b.model)];
+    g.profile.position[0]=100;g.save();assert.equal(stored(),before);
+    g.endMatch(true,false,'Finis pertama',1);
+    assert.equal(g.mode,'start');assert.equal(g.trial,null);assert.equal(g.profile,original);
+    assert(!g.world.checkpoint.visible);assert(bikes.every(r=>!r.parent));
+    assert.equal(g.input.orbit,.74);assert.equal(stored(),before);
+    assert.equal(get('modalTitle').textContent,'Latihan balap selesai');
+    get('modalBody').children[1].events.click();
+    assert.equal(g.mode,'race');assert(!g.ui.open);assert.equal(g.match.next,1);
+    g.endMatch(false,true);
+    assert(!g.ui.open);assert.equal(g.mode,'start');assert(!g.world.checkpoint.visible);
+    assert.equal(stored(),before);assert.equal(JSON.stringify(g.profile),JSON.stringify(p))
+  }
+});
+
+test('Nama pada layar awal langsung membuka BosBambu dan pilihan wilayah tetap tersedia',()=>{
+  const {g,get,click}=simulateBundle(null);
+  click('coverJawara');assert.equal(g.roster.current.id,'bosbambu');
+  click('jKarawang');assert.equal(g.roster.current.city,0);
+  click('jBekasi');assert.equal(g.roster.current.city,1);
+  click('jFinal');assert.equal(get('jName').textContent,'BosBambu');
+  click('jBack');assert.equal(g.mode,'start');assert.equal(g.profile,null)
+});

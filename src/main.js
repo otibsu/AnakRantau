@@ -37,6 +37,8 @@ bind(){
   this.reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
   this.impactCanvas=el('hitFX');
   el('quickFight').onclick=()=>this.quickFight();
+  el('quickPanco').onclick=()=>this.quickSport('panco');
+  el('quickRace').onclick=()=>this.quickSport('race');
   const unlock=()=>{if((this.mode==='fight'||this.mode==='market')&&this.sound&&this.audio?.state!=='running')unlockArena(this)};
   window.addEventListener('pointerdown',unlock,true);
   window.addEventListener('keydown',unlock,true);
@@ -167,21 +169,57 @@ worldCamera(dt,snap=false){
   this.camera.lookAt(this.target)
 }
 prepareMatch(){this.talking=null;this.ui.speech?.();this.player.userData.pace=0;this.returnPos=this.player.position.clone();this.returnYaw=this.player.rotation.y;this.input.reset();this.ui.nearest(null);hide('quest');hide('mapHud');hide('prompt');this.near=null}
+// Hasil latihan, termasuk penyimpanan otomatis, terpisah dari perjalanan.
+beginTrial(kind){
+  if(this.mode!=='start'||this.trial)return false;
+  this.ui.close();
+  this.trial={kind,profile:this.profile,orbit:this.input.orbit};
+  this.profile=this.profile?normalize(this.profile):initialProfile('Kamu');
+  this.mode='world';hide('start');
+  // Arena panco punya panggung dan dua aktor sendiri. Tidak perlu memuat kota.
+  if(kind!=='panco'){
+    this.refreshCharacter();this.ui.update();this.ui.playing(true)
+  }
+  return true
+}
 quickFight(champion=null){
-  if(this.mode!=='start'||this.trial||champion&&(findJawara(champion.id)!==champion||(!champion.final&&!unlocked(this.profile,champion))))return;
-  unlockArena(this);this.ui.close();
-  this.trial={profile:this.profile};
-  this.profile=this.profile?{...this.profile}:initialProfile('Kamu');
-  this.mode='world';hide('start');this.refreshCharacter();this.ui.playing(true);
-  this.startFight(false,champion)
+  if(champion&&(findJawara(champion.id)!==champion||(!champion.final&&!unlocked(this.profile,champion))))return;
+  if(this.beginTrial('fight'))this.startFight(false,champion)
+}
+quickSport(kind){
+  if(!['panco','race'].includes(kind)||!this.beginTrial(kind))return;
+  if(kind==='race')return this.startRace();
+  this.startPanco(false);
+  if(this.mode!=='panco')this.restoreTitle()
+}
+restoreTitle(){
+  const t=this.trial;
+  if(t.kind!=='panco'){
+    releaseRig(this.player);
+    this.player=new T.Group();this.player.position.set(8,.02,11)
+  }
+  this.input.orbit=t.orbit;this.moveAmount=0;this.profile=t.profile;
+  this.trial=null;this.match=null;this.mode='start';
+  this.input.reset();this.ui.playing(false);this.display?.controls();
+  hide('start',false);this.creator.home()
 }
 leaveTrial(cancel,label){
   const m=this.match;
-  releaseRig(m.opp);releaseRig(this.player);quietArena(this);
-  this.player=new T.Group();this.player.position.set(8,.02,11);
-  this.profile=this.trial.profile;this.trial=null;this.match=null;this.mode='start';
-  this.input.reset();this.ui.playing(false);this.display?.controls();
-  hide('start',false);this.creator.home();
+  if(m.type==='race'){
+    this.world.checkpoint.visible=false;
+    for(const b of m.bots)releaseRig(b.model);
+    // Sepeda adalah anak dari rig pemain dan ikut dilepas oleh restoreTitle.
+    this.restoreTitle();
+    if(!cancel)this.ui.modal('Latihan balap selesai',[
+      para(label||'Balapan selesai'),
+      button('Balap lagi',()=>this.quickSport('race')),
+      button('Halaman awal',()=>this.ui.close(),'secondary')
+    ],'BALAP SEPEDA');
+    return
+  }
+  releaseRig(m.opp);quietArena(this);
+  const c=this.impactCanvas;if(c)c.getContext('2d')?.clearRect(0,0,c.width,c.height);
+  this.restoreTitle();
   if(!cancel)this.ui.modal(label||'Latihan selesai',[
     para('HP akhir · '+Math.ceil(m.hp[0])+' – '+Math.ceil(m.hp[1])+' melawan '+(m.champion?.name||'Raka')),
     button('Duel lagi',()=>{this.ui.close();this.quickFight(m.champion)}),
@@ -234,10 +272,13 @@ startPanco(local){
   try{m=makePanco(this.profile,local,!this.renderer?.isSoftware)}
   catch(err){
     console.error('ANAK RANTAU · panco',err);
-    this.ui.toast('Panco belum bisa dibuka. Kamu tetap bisa menjelajah.');
+    this.ui.toast(this.trial?'Panco belum bisa dibuka. Coba latihan lain.':'Panco belum bisa dibuka. Kamu tetap bisa menjelajah.');
     return
   }
   this.save();this.prepareMatch();this.match=m;this.mode='panco';this.ui.playing(false);
+  const exit=el('pancoExit');
+  exit.title=this.trial?'Halaman awal':'Kembali ke kota';
+  exit.setAttribute?.('aria-label',exit.title);text('pancoBack',this.trial?'Halaman awal':'Ke kota');
   text('pancoA',m.actors[0].name);text('pancoB',local?'Pemain 2':'Bambang · AI');
   hide('pancoOverlay',false);el('game').classList.toggle('pancoLive',true);
   if(this.renderer){
@@ -287,7 +328,7 @@ renderPanco(){
   if(m.paused)label=this.input.gamepadActive?'Dijeda · Options untuk lanjut':'Dijeda · Tekan ▶ untuk lanjut';
   if(done){
     const who=m.winner<0?'Seri':m.winner===0?(m.local?'Pemain 1 menang':'Kamu menang'):m.local?'Pemain 2 menang':'Bambang menang';
-    label=who+(!m.local&&m.winner===0?' · Rp1.200 · +35 EXP':'')
+    label=who+(this.trial?' · Latihan':!m.local&&m.winner===0?' · Rp1.200 · +35 EXP':'')
   }
   text('pancoHint',label)
 }
@@ -303,7 +344,7 @@ pancoUpdate(dt){
     if(stepPanco(m,Math.min(.08,remaining))){ended=true;break}
   }
   if(ended){
-    if(!m.local&&m.winner===0){this.profile.panco++;this.reward(1200,35)}
+    if(!this.trial&&!m.local&&m.winner===0){this.profile.panco++;this.reward(1200,35)}
     this.sfx(m.winner===0?480:117)
   }
   this.renderPanco();
@@ -322,9 +363,10 @@ leavePanco(){
     this.renderer.toneMapping=T.ACESFilmicToneMapping;el('game').prepend(el('scene'));
     el('scene').setAttribute('aria-label','Dunia game 3D');this.resize()
   }
+  if(this.trial)return this.restoreTitle();
   this.input.reset();this.ui.playing(true);this.snapCamera();this.save()
 }
-endMatch(won,cancel=false,label='',rank=0){if(this.mode==='panco')return this.leavePanco();const m=this.match;if(!m)return;if(this.trial&&m.type==='fight')return this.leaveTrial(cancel,label);let cash=0,xp=0,bonus=null;if(!cancel){if(m.type==='fight'&&!m.local&&won){this.profile.wins++;
+endMatch(won,cancel=false,label='',rank=0){if(this.mode==='panco')return this.leavePanco();const m=this.match;if(!m)return;if(this.trial)return this.leaveTrial(cancel,label);let cash=0,xp=0,bonus=null;if(!cancel){if(m.type==='fight'&&!m.local&&won){this.profile.wins++;
     if(m.champion){bonus=awardWin(this.profile,m.champion);cash=bonus.cash;xp=bonus.xp}
     else{cash=1800;xp=55}}else if(m.type==='race'&&rank>0){this.profile.races++;cash=rank===1?2500:650;xp=rank===1?65:28}}if(m.opp){
     resetFighter(this.player);releaseRig(m.opp);quietArena(this);
@@ -342,7 +384,7 @@ if(this.mode==='market')return this.market.update(dt);
 if(this.mode==='roster')return this.roster.update(dt);
 if(this.mode==='panco'){this.pancoUpdate(Math.min(1,this.elapsed||dt));return}
 if(this.input.take('escape')){if(this.ui.open)this.ui.close();else if(this.talking){this.talking=null;this.ui.speech()}else this.ui.menu()}
-if(!this.ui.open){if(this.mode==='world')this.worldMove(dt);else if(this.mode==='fight')this.fightUpdate(dt,now);else if(this.mode==='race')this.raceUpdate(dt,now);if(this.mode==='roster'||this.mode==='market'||this.mode==='panco'||this.mode==='creator')return;this.world.update(dt,this.mode==='world'?this.player.position:null,this.profile)}
+if(!this.ui.open){if(this.mode==='world')this.worldMove(dt);else if(this.mode==='fight')this.fightUpdate(dt,now);else if(this.mode==='race')this.raceUpdate(dt,now);if(this.mode==='start'||this.mode==='roster'||this.mode==='market'||this.mode==='panco'||this.mode==='creator')return;this.world.update(dt,this.mode==='world'?this.player.position:null,this.profile)}
 if(this.mode==='fight'){
   duelCamera(this.match,this.camera,dt,this.reducedMotion)
 }else this.worldCamera(dt)
@@ -372,6 +414,6 @@ if(this.mode==='fight'&&this.impactCanvas){
 }
 if(typeof window!=='undefined'&&typeof document!=='undefined'){
   const game=new Game();window.__AR_GAME__=game;
-  for(const id of ['guide','coverJawara','quickFight','quickBall','coverAudio','startBtn','continueBtn','coverScreen'])el(id).disabled=false;
+  for(const id of ['guide','coverJawara','quickFight','quickBall','quickPanco','quickRace','coverAudio','startBtn','continueBtn','coverScreen'])el(id).disabled=false;
   el('start').setAttribute('aria-busy','false');
 }

@@ -87,7 +87,7 @@ export function setupDisplay(g){
     if(touch)try{await screen.orientation?.lock?.('landscape')}catch{}
     schedule()
   }
-  for(const id of ['startBtn','continueBtn','launchBtn','quickBall','quickFight','coverJawara'])$(id).addEventListener('click',()=>{
+  for(const id of ['startBtn','continueBtn','launchBtn','quickBall','quickFight','quickPanco','quickRace','coverJawara'])$(id).addEventListener('click',()=>{
     if(!native())expand();
     else{started=true;schedule()}
   },true);
